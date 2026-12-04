@@ -72,6 +72,7 @@ section{padding:72px 0}
 .stage svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
 .stage .tag{font-size:12px;color:var(--dim2);margin-top:6px}
 .stage .sum{margin-top:12px;font-size:14px;color:var(--cream)}
+.stage .save{margin-top:12px;padding:9px 18px;font-size:13px}
 .stage .sum b{color:var(--gold);font-weight:700}
 
 .step{margin-bottom:34px}
@@ -166,6 +167,7 @@ footer b{display:block;font-family:'Noto Kufi Arabic',sans-serif;color:var(--cre
           <svg id="preview" viewBox="0 0 240 400" role="img" aria-label="معاينة الساعة"></svg>
           <div class="sum" id="sum"></div>
           <div class="tag">تصور مبدئي — التصميم النهائي يُرسم لك في الموعد</div>
+          <button class="btn btn-line save" id="saveBtn" type="button">احفظ صورة تصميمك</button>
         </div>
 
         <div>
@@ -274,6 +276,18 @@ footer b{display:block;font-family:'Noto Kufi Arabic',sans-serif;color:var(--cre
     { name: 'فيروزي', c: '#2E8C8C', t: '#F4F2EC' }
   ];
   var S = { shape: 1, strap: 'steel', dial: 0, mv: 'auto' };
+  var FROM_LINK = false;
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var sh = +q.get('s'), st = q.get('st'), di = q.get('d'), mv = q.get('m');
+    if (SHAPES.indexOf(sh) > -1) { S.shape = sh; FROM_LINK = true; }
+    if (STRAPS.some(function (x) { return x.id === st; })) S.strap = st;
+    if (di !== null && DIALS[+di]) S.dial = +di;
+    if (MOVEMENTS.some(function (x) { return x.id === mv; })) S.mv = mv;
+  })();
+  function designLink() {
+    return location.origin + location.pathname + '?s=' + S.shape + '&st=' + S.strap + '&d=' + S.dial + '&m=' + S.mv + '#design';
+  }
 
   /* ---------- drawing ---------- */
   var STEEL = '<linearGradient id="g-steel" x1="0" x2="1"><stop offset="0" stop-color="#6E7276"/><stop offset=".35" stop-color="#E4E6E8"/><stop offset=".55" stop-color="#A9ADB1"/><stop offset="1" stop-color="#5F6367"/></linearGradient>' +
@@ -448,11 +462,45 @@ footer b{display:block;font-family:'Noto Kufi Arabic',sans-serif;color:var(--cre
             '• لون المينا: ' + DIALS[S.dial].name + '\n' +
             '• المكينة: ' + mvName() + '\n' +
             (idea ? '• الفكرة: ' + idea + '\n' : '') +
+            '• رابط تصميمي: ' + designLink() + '\n' +
             'متى يناسبكم الموعد؟';
     window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(m), '_blank');
   });
 
+  // save / share the design as an image
+  function designPNG(cb) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 400" width="480" height="800">' + watchSVG(S.shape, S.strap, DIALS[S.dial], 400) + '</svg>';
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+      var x = c.getContext('2d');
+      var g = x.createRadialGradient(540, 560, 60, 540, 560, 760); g.addColorStop(0, '#1E1B16'); g.addColorStop(1, '#0A0A0A');
+      x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+      x.drawImage(img, 300, 90, 480, 800);
+      x.textAlign = 'center'; x.direction = 'rtl';
+      x.fillStyle = '#C9A84C'; x.font = '700 64px "Noto Kufi Arabic", Tajawal, sans-serif'; x.fillText('معاليك', 540, 1020);
+      x.fillStyle = '#F5EDD6'; x.font = '500 36px Tajawal, sans-serif';
+      x.fillText('تصميم ' + ar(S.shape) + ' · سوار ' + strapName() + ' · مينا ' + DIALS[S.dial].name, 540, 1110);
+      x.fillText('المكينة: ' + mvName(), 540, 1165);
+      x.fillStyle = '#8A8170'; x.font = '400 28px Tajawal, sans-serif'; x.fillText('تصور مبدئي · ساعات One of One · الكويت', 540, 1265);
+      c.toBlob(cb, 'image/png');
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  $('saveBtn').addEventListener('click', function () {
+    designPNG(function (blob) {
+      var file = new File([blob], 'maalik-design.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: 'تصميمي من معاليك: ' + designLink() }).catch(function () {});
+      } else {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'maalik-design.png';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+    });
+  });
+
   render();
+  if (FROM_LINK) setTimeout(function () { var d = $('design'); if (d) d.scrollIntoView(); }, 50);
 })();
 </script>
 </body>
