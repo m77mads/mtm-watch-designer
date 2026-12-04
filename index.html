@@ -380,7 +380,7 @@ footer b{display:block;font-family:'Noto Kufi Arabic',sans-serif;color:var(--cre
       b += brandMark(cx, 176, t) + hands(cx, cy, 30, t);
       return { x: 90, w: 60, top: 124, bottom: 276, body: b };
     }
-    if (n === 4) { // octagonal bezel, integrated bracelet, textured dial
+    if (n === 4) { // octagonal case, integrated bracelet, plain dial
       b += '<path d="M64 168 Q64 138 94 134 L146 134 Q176 138 176 168 L176 232 Q176 262 146 266 L94 266 Q64 262 64 232 Z" fill="url(#g-case)"/>';
       var oct = [];
       for (var j = 0; j < 8; j++) { var aa = Math.PI / 8 + j * Math.PI / 4; oct.push((cx + Math.cos(aa) * 60).toFixed(1) + ',' + (cy + Math.sin(aa) * 60).toFixed(1)); }
