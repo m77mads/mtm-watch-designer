@@ -87,6 +87,7 @@ section{padding:72px 0}
 .opt span{display:block;font-size:13px;margin-top:4px;font-weight:700}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#movements .opt:nth-child(3){grid-column:1/-1}
 .opt.strap{padding:16px 8px}
 .opt.strap small{display:block;color:var(--dim);font-size:12px;font-weight:400}
 .sw{display:flex;flex-wrap:wrap;gap:12px}
@@ -205,7 +206,7 @@ footer b{display:block;font-family:'Noto Kufi Arabic',sans-serif;color:var(--cre
                 <input id="idea" placeholder="مثال: هدية تخرج، اسم وتاريخ على الظهر">
               </div>
               <button class="btn btn-gold" id="bookBtn" type="button">احجز موعد عبر الواتساب</button>
-              <div class="note">كوارتز من ٢٥٠ د.ك، وأوتوماتيك من ٣٥٠ د.ك. السعر النهائي يتحدد بعد اعتماد التصميم.</div>
+              <div class="note">كوارتز من ٢٥٠ د.ك، وأوتوماتيك أو ميكانيكي من ٣٥٠ د.ك، والمدى من ٢٥٠ إلى ٥٠٠ د.ك. السعر النهائي يتحدد بعد اعتماد التصميم.</div>
             </div>
           </div>
         </div>
@@ -223,12 +224,12 @@ footer b{display:block;font-family:'Noto Kufi Arabic',sans-serif;color:var(--cre
         <div class="card"><div class="n">I</div><h3>الموعد</h3><p>نجلس معك (حضورياً أو عبر واتساب) ونفهم المناسبة والذوق والميزانية.</p></div>
         <div class="card"><div class="n">II</div><h3>الرسم والاعتماد</h3><p>نرسم لك التصميم ونطوّره لين تعتمده مع السعر النهائي.</p></div>
         <div class="card"><div class="n">III</div><h3>الصنع</h3><p>تنصنع ساعتك قطعة وحدة، وتشوف مراحلها وهي تنصنع.</p></div>
-        <div class="card"><div class="n">IV</div><h3>التسليم</h3><p>تستلمها مع شهادة «١ من ١» باسمك، والتصميم ما يتكرر.</p></div>
+        <div class="card"><div class="n">IV</div><h3>التسليم</h3><p>تستلمها واسمك محفور على ظهرها، مع شهادة «١ من ١»، والتصميم ما يتكرر.</p></div>
       </div>
       <div class="promise">
         <div class="card"><div class="big">١ من ١</div><p>تصميم واحد يُسجَّل باسمك وما يُعاد لأي عميل ثاني.</p></div>
         <div class="card"><div class="big">٣٠ يوم</div><p>من اعتماد التصميم إلى يدك، مثبتة كتابياً.</p></div>
-        <div class="card"><div class="big">٢٥٠ د.ك</div><p>نقطة البداية بمكينة كوارتز، والأوتوماتيك من ٣٥٠ د.ك. السعر النهائي حسب الخامات والتفاصيل.</p></div>
+        <div class="card"><div class="big">٢٥٠ د.ك</div><p>نقطة البداية بمكينة كوارتز، والأوتوماتيك والميكانيكي من ٣٥٠ د.ك. الساعات من ٢٥٠ إلى ٥٠٠ د.ك حسب المكينة والتفاصيل.</p></div>
       </div>
       <p class="fine">يُدفع ٥٠٪ عند اعتماد التصميم والباقي عند التسليم. القطعة تُصنع لك خصيصاً، فما تنرجع ولا تنستبدل بعد الاعتماد إلا في حال عيب صناعة.</p>
     </div>
@@ -262,7 +263,8 @@ footer b{display:block;font-family:'Noto Kufi Arabic',sans-serif;color:var(--cre
   ];
   var MOVEMENTS = [
     { id: 'auto', name: 'أوتوماتيك', sub: 'بدون بطارية، تتحرك مع يدك · من ٣٥٠ د.ك' },
-    { id: 'quartz', name: 'كوارتز', sub: 'بطارية، دقيقة وخفيفة · من ٢٥٠ د.ك' }
+    { id: 'quartz', name: 'كوارتز', sub: 'بطارية، دقيقة وخفيفة · من ٢٥٠ د.ك' },
+    { id: 'manual', name: 'ميكانيكي', sub: 'تعبئة يدوية، تكوكها بيدك كل يوم · من ٣٥٠ د.ك' }
   ];
   var DIALS = [
     { name: 'أسود', c: '#121212', t: '#E9E1CC' },
