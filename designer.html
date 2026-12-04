@@ -316,7 +316,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
         <div class="scard-num">١</div>
         <div class="scard-ico">⌚</div>
         <div class="scard-title">اختر القالب</div>
-        <div class="scard-desc">Tank كلاسيك بجلد أسود أو Octagonal سبورت بستيل فضي</div>
+        <div class="scard-desc">المستطيل الكلاسيكي بجلد أسود، أو الثماني الرياضي بستيل فضي</div>
       </div>
       <div class="scard">
         <div class="scard-num">٢</div>
@@ -367,12 +367,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
           <div class="wopt active" id="opt1" onclick="selWatch(1)">
             <div class="chk">✓</div>
             <img id="th1" src="" alt="كلاسيك">
-            <div class="wlbl"><div class="wname">كلاسيك</div><div class="wdesc">Tank · جلد</div></div>
+            <div class="wlbl"><div class="wname">كلاسيك</div><div class="wdesc">المستطيل الكلاسيكي · جلد</div></div>
           </div>
           <div class="wopt" id="opt2" onclick="selWatch(2)">
             <div class="chk">✓</div>
             <img id="th2" src="" alt="سبورت">
-            <div class="wlbl"><div class="wname">سبورت</div><div class="wdesc">Octagonal · ستيل</div></div>
+            <div class="wlbl"><div class="wname">سبورت</div><div class="wdesc">الثماني · ستيل</div></div>
           </div>
         </div>
       </div>
@@ -485,7 +485,7 @@ var DIAL={
   2:{type:'circ',cx:.500,cy:.450,r:.293}
 };
 
-var S={watchIdx:1,dialColor:'#1a3a7a',dialColorName:'أزرق كويتي',templateName:'كلاسيك — Tank'};
+var S={watchIdx:1,dialColor:'#1a3a7a',dialColorName:'أزرق كويتي',templateName:'المستطيل الكلاسيكي'};
 var TO={text:'',x:CW/2,y:CH*.455,font:'Amiri',size:28,color:'#ffffff',vis:false,drag:false,ox:0,oy:0};
 var IO={img:null,x:CW/2-50,y:CH*.38,w:100,h:100,vis:false,drag:false,resize:false,ox:0,oy:0,layer:1};
 
@@ -603,7 +603,7 @@ function selWatch(i){
   S.watchIdx=i;
   document.querySelectorAll('.wopt').forEach(function(o){o.classList.remove('active')});
   document.getElementById('opt'+i).classList.add('active');
-  S.templateName=i===1?'كلاسيك — Tank':'سبورت — Octagonal';
+  S.templateName=i===1?'المستطيل الكلاسيكي':'الثماني الرياضي';
   draw();
 }
 function setDial(btn){
