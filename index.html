@@ -385,11 +385,9 @@ footer b{display:block;font-family:'Noto Kufi Arabic',sans-serif;color:var(--cre
       var oct = [];
       for (var j = 0; j < 8; j++) { var aa = Math.PI / 8 + j * Math.PI / 4; oct.push((cx + Math.cos(aa) * 60).toFixed(1) + ',' + (cy + Math.sin(aa) * 60).toFixed(1)); }
       b += '<polygon points="' + oct.join(' ') + '" fill="#D4D7DA" stroke="#8D9195" stroke-width="1.5"/>';
-      for (var m = 0; m < 8; m++) { var am = Math.PI / 8 + m * Math.PI / 4; var sx = cx + Math.cos(am) * 53, sy = cy + Math.sin(am) * 53; b += '<polygon points="' + hex(sx, sy, 3.6) + '" fill="#7C8084"/>'; }
       b += '<rect x="176" y="194" width="9" height="12" rx="3" fill="url(#g-steel)"/>';
       b += '<circle cx="' + cx + '" cy="' + cy + '" r="44" fill="' + c + '"/>';
-      b += '<defs><pattern id="tap" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="' + c + '"/><rect x="1" y="1" width="4" height="4" fill="#000" fill-opacity=".22"/></pattern></defs>';
-      b += '<circle cx="' + cx + '" cy="' + cy + '" r="44" fill="url(#tap)"/><circle cx="' + cx + '" cy="' + cy + '" r="44" fill="url(#g-dial)"/>';
+      b += '<circle cx="' + cx + '" cy="' + cy + '" r="44" fill="url(#g-dial)"/>';
       b += markers(cx, cy, 40, t) + brandMark(cx, cy - 16, t) + hands(cx, cy, 34, t);
       return { x: 72, w: 96, top: 140, bottom: 260, body: b };
     }
@@ -402,7 +400,6 @@ footer b{display:block;font-family:'Noto Kufi Arabic',sans-serif;color:var(--cre
     for (var q = 0; q < 12; q++) { var aq = q * Math.PI / 6; b += '<circle cx="' + (cx + Math.sin(aq) * 44).toFixed(1) + '" cy="' + (cy - Math.cos(aq) * 44).toFixed(1) + '" r="' + (q % 3 === 0 ? 2.6 : 1.6) + '" fill="' + t + '"/>'; }
     b += brandMark(cx, cy - 20, t) + hands(cx, cy, 40, t);
     return { x: 94, w: 52, top: 140, bottom: 260, body: b };
-    function hex(x, y, r) { var p = []; for (var i2 = 0; i2 < 6; i2++) { var a2 = i2 * Math.PI / 3; p.push((x + Math.cos(a2) * r).toFixed(1) + ',' + (y + Math.sin(a2) * r).toFixed(1)); } return p.join(' '); }
   }
 
   function watchSVG(shape, strap, dial, H) {
