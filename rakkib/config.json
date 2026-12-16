@@ -1,0 +1,134 @@
+{
+  "currency": "د.ك",
+  "whatsapp": "96599427030",
+  "basePrice": 45,
+  "quoteNote": "+ عرض سعر حسب سعر اليوم",
+  "giftPrice": 20,
+  "giftLabel": "صندوق مع لوحة خط وورد",
+  "photoPrice": 5,
+  "textPrice": 3,
+  "textMax": 20,
+  "engravingPrice": 10,
+  "engravingMax": 24,
+  "minPhotoPx": 800,
+
+  "tones": {
+    "silver":    ["#f7f8f9", "#b4b8bd", "#eceef0", "#868a8f", "#d6d9dc"],
+    "black":     ["#5b5b5e", "#1d1d1f", "#3e3e41", "#0b0b0c", "#2b2b2d"],
+    "warm":      ["#f6dcb6", "#c3935c", "#efd0a6", "#94683b", "#d9b183"],
+    "silver925": ["#ffffff", "#c7cbd1", "#f7f8fa", "#9ba0a7", "#e7e9ec"],
+    "gold":      ["#fff1b3", "#d1a02f", "#f9de86", "#a27315", "#e6c058"]
+  },
+
+  "shapes": [
+    { "id": "round",   "label": "دائري",  "price": 0, "kind": "circle", "wf": 1, "hf": 1 },
+    { "id": "rect",    "label": "مستطيل", "price": 6, "kind": "polygon", "n": 4, "rot": 45, "corner": 2.4, "wf": 0.8, "hf": 1.12 },
+    { "id": "square",  "label": "مربع",   "price": 5, "kind": "polygon", "n": 4, "rot": 45, "corner": 3.2, "wf": 0.94, "hf": 0.94 },
+    { "id": "hex",     "label": "سداسي",  "price": 7, "kind": "polygon", "n": 6, "rot": 30, "corner": 1.8, "wf": 1.04, "hf": 0.9 },
+    { "id": "oct",     "label": "ثماني",  "price": 7, "kind": "polygon", "n": 8, "rot": 22.5, "corner": 1.4, "wf": 1, "hf": 1 },
+    { "id": "tonneau", "label": "برميلي", "price": 9, "kind": "superellipse", "n": 3.2, "taper": 0.14, "wf": 0.88, "hf": 1.16 },
+    { "id": "cushion", "label": "وسادي",  "price": 8, "kind": "superellipse", "n": 3.6, "taper": 0, "wf": 0.96, "hf": 0.96 }
+  ],
+
+  "sizes": [
+    { "id": "s", "label": "صغير", "mm": 34, "price": 0 },
+    { "id": "m", "label": "وسط",  "mm": 38, "price": 0 },
+    { "id": "l", "label": "كبير", "mm": 42, "price": 4 }
+  ],
+
+  "metals": [
+    { "id": "steel",     "label": "ستيل فضي",       "price": 0, "tone": "silver",    "back": "STAINLESS STEEL" },
+    { "id": "black",     "label": "ستيل أسود",      "price": 6, "tone": "black",     "back": "STAINLESS STEEL" },
+    { "id": "warm",      "label": "ستيل بلون دافئ", "price": 6, "tone": "warm",      "back": "STAINLESS STEEL" },
+    { "id": "silver925", "label": "فضة",            "lux": true, "tone": "silver925", "back": "SILVER 925" },
+    { "id": "gold",      "label": "ذهب",            "lux": true, "tone": "gold",      "back": "GOLD" }
+  ],
+
+  "bezels": [
+    { "id": "smooth",   "label": "ناعم",        "price": 0, "width": 1.6 },
+    { "id": "coin",     "label": "مسنن",        "price": 3, "width": 1.9 },
+    { "id": "rotating", "label": "مدرّج دوّار", "price": 8, "width": 3.4 },
+    { "id": "diamond",  "label": "مرصّع بالألماس", "lux": true, "width": 2.6 }
+  ],
+
+  "dialColors": [
+    { "hex": "#0E0E0E", "name": "أسود" },
+    { "hex": "#F3EBDD", "name": "كريمي" },
+    { "hex": "#1B2A4A", "name": "كحلي" },
+    { "hex": "#2F4A3A", "name": "أخضر زيتي" },
+    { "hex": "#6B1F2A", "name": "عنابي" },
+    { "hex": "#8C8F94", "name": "رمادي" },
+    { "hex": "#1F4FA3", "name": "أزرق ملكي" },
+    { "hex": "#D8C29A", "name": "شامبين" }
+  ],
+
+  "finishes": [
+    { "id": "matte",    "label": "مطفي",        "price": 0 },
+    { "id": "sunburst", "label": "لمعة شعاعية", "price": 4 },
+    { "id": "grid",     "label": "ملمس شبكي",   "price": 5 }
+  ],
+
+  "numerals": [
+    { "id": "none",    "label": "بدون",            "price": 0 },
+    { "id": "lines",   "label": "مؤشرات خطوط",     "price": 2 },
+    { "id": "arabic",  "label": "أرقام عربية",     "price": 3, "glyphs": ["١٢","١","٢","٣","٤","٥","٦","٧","٨","٩","١٠","١١"], "font": "Amiri" },
+    { "id": "english", "label": "أرقام إنجليزية",  "price": 3, "glyphs": ["12","1","2","3","4","5","6","7","8","9","10","11"], "font": "Cinzel" },
+    { "id": "roman",   "label": "أرقام رومانية",   "price": 3, "glyphs": ["XII","I","II","III","IIII","V","VI","VII","VIII","IX","X","XI"], "font": "Cinzel" }
+  ],
+  "diamondIndices": { "label": "مؤشرات ألماس", "lux": true },
+
+  "textFonts": [
+    { "id": "amiri",   "label": "نسخ",     "family": "Amiri" },
+    { "id": "kufi",    "label": "كوفي",    "family": "Reem Kufi" },
+    { "id": "ruqaa",   "label": "رقعة",    "family": "Aref Ruqaa" },
+    { "id": "messiri", "label": "حديث",    "family": "El Messiri" },
+    { "id": "en",      "label": "English", "family": "Cinzel" }
+  ],
+  "textColors": [
+    { "id": "auto",  "label": "تلقائي", "hex": "" },
+    { "id": "gold",  "label": "ذهبي",   "hex": "#C9A84C" },
+    { "id": "white", "label": "أبيض",   "hex": "#FFFFFF" },
+    { "id": "black", "label": "أسود",   "hex": "#111111" }
+  ],
+
+  "dates": [
+    { "id": "none", "label": "بدون",   "price": 0 },
+    { "id": "at3",  "label": "عند ٣", "price": 3 },
+    { "id": "at6",  "label": "عند ٦", "price": 3 }
+  ],
+
+  "hands": [
+    { "id": "sword",    "label": "سيف",   "price": 0 },
+    { "id": "baton",    "label": "عصا",   "price": 0 },
+    { "id": "arrow",    "label": "سهم",   "price": 2 },
+    { "id": "leaf",     "label": "ورقة",  "price": 2 },
+    { "id": "skeleton", "label": "هيكلي", "price": 4 }
+  ],
+  "handColors": [
+    { "id": "silver", "label": "فضي",  "price": 0, "stops": ["#ffffff", "#9fa3a8"] },
+    { "id": "black",  "label": "أسود", "price": 0, "stops": ["#4a4a4a", "#050505"] },
+    { "id": "warm",   "label": "دافئ", "price": 2, "stops": ["#f8dcae", "#a87540"] },
+    { "id": "blue",   "label": "أزرق", "price": 3, "stops": ["#6f9df0", "#173a96"] }
+  ],
+  "seconds": [
+    { "id": "none", "label": "بدون",        "price": 0 },
+    { "id": "red",  "label": "أحمر",        "price": 0 },
+    { "id": "same", "label": "بنفس اللون",  "price": 0 }
+  ],
+
+  "movements": [
+    { "id": "quartz", "label": "كوارتز",   "price": 0,  "desc": "دقيقة وخفيفة، بطارية تدوم سنوات." },
+    { "id": "auto",   "label": "أوتوماتيك", "price": 35, "desc": "تتعبأ من حركة يدك، وتشوف الروتور من ظهر الساعة." }
+  ],
+
+  "straps": [
+    { "id": "leather_black", "label": "جلد أسود",       "price": 0,  "type": "leather", "color": "#191919" },
+    { "id": "leather_brown", "label": "جلد بني",        "price": 0,  "type": "leather", "color": "#5b341f" },
+    { "id": "leather_tan",   "label": "جلد عسلي",       "price": 0,  "type": "leather", "color": "#a86f3c" },
+    { "id": "leather_navy",  "label": "جلد كحلي",       "price": 0,  "type": "leather", "color": "#1e2a44" },
+    { "id": "rubber",        "label": "مطاط",           "price": 2,  "type": "rubber",  "color": "#161616" },
+    { "id": "nylon",         "label": "نايلون",         "price": 0,  "type": "nylon",   "color": "#2b3a55" },
+    { "id": "links",         "label": "سوار ستيل حلقات", "price": 12, "type": "links" },
+    { "id": "mesh",          "label": "شبكي",           "price": 9,  "type": "mesh" }
+  ]
+}
