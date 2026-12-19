@@ -185,7 +185,7 @@ var CONFIG = {
  "photoPrice": 5,
  "textPrice": 3,
  "textMax": 20,
- "engravingPrice": 10,
+ "engravingPrice": 0,
  "engravingMax": 24,
  "minPhotoPx": 800,
  "tones": {
@@ -1477,7 +1477,7 @@ function buildPanes() {
     <div class="grid g2" style="grid-template-columns:1fr">${C.movements.map(m => `<button type="button" class="opt row" data-set="movement" data-val="${m.id}" aria-pressed="false">${mvIcon(m.id)}<span class="tx"><span class="l">${m.label}</span><span class="p" style="font-size:12px">${m.desc}</span></span>${priceTag(m)}</button>`).join("")}</div>`);
   P.push(`<h2>الحزام</h2><p class="hint">سوار الستيل والشبكي يأخذ لون المعدن اللي اخترته.</p>
     <div class="grid">${C.straps.map(s => optBtn("strap", s.id, s.label, s, strapIcon(s))).join("")}</div>`);
-  P.push(`<h2>النقش الخلفي <span style="font-size:13px;color:var(--dim);font-weight:500">+${money(C.engravingPrice)}</span></h2><p class="hint">نص على ظهر الساعة حتى ${fmt(C.engravingMax)} حرف. المعاينة تنتقل للظهر.</p>
+  P.push(`<h2>النقش الخلفي <span style="font-size:13px;color:var(--dim);font-weight:500">${C.engravingPrice ? "+" + money(C.engravingPrice) : "مجاناً"}</span></h2><p class="hint">نص على ظهر الساعة حتى ${fmt(C.engravingMax)} حرف. المعاينة تنتقل للظهر.</p>
     <label class="field"><span>نص النقش <b id="engCount"></b></span><input class="tin" id="engIn" maxlength="${C.engravingMax}" autocomplete="off" placeholder="مثلاً: إلى أبوي الغالي ٢٠٢٦"></label>`);
   P.push(`<h2>باقة الهدية</h2><p class="hint">${C.giftLabel}.</p>
     <div class="grid g2">${optBtn("gift", "true", "أبيها هدية", { price: C.giftPrice }, giftIcon())}${optBtn("gift", "false", "بدون باقة", null, mini("-24 -24 48 48", `<rect x="-15" y="-10" width="30" height="22" rx="2" fill="none" stroke="#777" stroke-width="1.4"/>`))}</div>`);

@@ -8,7 +8,7 @@
   "photoPrice": 5,
   "textPrice": 3,
   "textMax": 20,
-  "engravingPrice": 10,
+  "engravingPrice": 0,
   "engravingMax": 24,
   "minPhotoPx": 800,
 
