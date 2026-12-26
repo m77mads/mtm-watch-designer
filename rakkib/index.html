@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ركّب ساعتك — MTM</title>
+<meta name="description" content="ركّب ساعتك — وشوفها قبل ما تطلب. صمّم ساعة MTM بنفسك خطوة خطوة: الشكل والمقاس والمعدن والمينا والعقارب والحزام، وأرسل التصميم بالواتساب.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cinzel:wght@500;700&family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;700&family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0A0A0A;--gold:#C9A84C;--cream:#F5EDD6;--ink2:#141414;--ink3:#1c1c1c;--line:rgba(201,168,76,.24);--dim:rgba(245,237,214,.64);--ok:#7fc48a;--warn:#e8b04a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--black);color:var(--cream);font-family:Tajawal,"IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--black)}
+.brand{font-family:Cinzel,serif;color:var(--gold);font-weight:700;letter-spacing:.14em;font-size:19px;direction:ltr}
+.ttl{flex:1;min-width:0}
+.ttl h1{margin:0;font-size:15px;font-weight:800;line-height:1.3}
+.ttl h1 span{color:var(--gold);font-weight:500;font-size:12px;display:block}
+@media (min-width:520px){.ttl h1 span{display:inline;font-size:inherit}}
+.ibtn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--ink2);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:14px}
+.ibtn:disabled{opacity:.35;cursor:default}
+.ibtn svg{width:18px;height:18px}@media (max-width:400px){.ibtn .ul{display:none}}
+.app{display:block}
+.stage{position:sticky;top:0;z-index:6;background:radial-gradient(120% 80% at 50% 35%,#211c12 0%,#0d0d0d 55%,#0A0A0A 100%);border-bottom:1px solid var(--line);padding:4px 10px 6px}
+#preview{display:block;width:100%;height:max(250px,min(40vh,440px));touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#preview.grab{touch-action:none;cursor:grab}
+.srow{display:flex;align-items:center;gap:6px}
+.views{display:flex;gap:4px;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:3px}
+.views button{min-height:44px;min-width:58px;border:0;border-radius:11px;background:transparent;font-size:13px;padding:0 8px}
+.views button[aria-pressed=true]{background:var(--gold);color:#0A0A0A;font-weight:700}
+.pill{margin-inline-start:auto;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--ink2);padding:0 10px;font-size:13px;display:flex;gap:8px;align-items:center}
+.pill .pl{opacity:.7;white-space:nowrap}@media (max-width:400px){.pill .pl{display:none}}
+.pill .o{color:var(--ok)}.pill .w{color:var(--warn)}
+.checks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.checks li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.checks li b{flex:0 0 auto;min-width:64px;font-weight:700}
+.checks li.ok b{color:var(--ok)}.checks li.w b{color:var(--warn)}
+.stage .checks{display:none}
+.panel{padding:10px 12px 20px;max-width:760px;margin:0 auto}
+.steps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;scroll-snap-type:x proximity}
+.steps::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--ink2);font-size:14px;white-space:nowrap;scroll-snap-align:center;display:inline-flex;align-items:center;gap:6px}
+.chip i{font-style:normal;font-size:11px;opacity:.7}
+.chip.seen{border-color:rgba(201,168,76,.55)}
+.chip.on{background:var(--gold);color:#0A0A0A;font-weight:700;border-color:var(--gold)}
+.pane{display:none;animation:fade .25s ease}
+.pane.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pane h2{font-size:19px;margin:4px 0 2px;font-weight:800}
+.pane h3{font-size:15px;margin:16px 0 8px;font-weight:700}
+.hint{color:var(--dim);font-size:13px;margin:0 0 10px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.grid.g2{grid-template-columns:repeat(2,1fr)}
+.grid.g3{grid-template-columns:repeat(3,1fr)}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:8px 4px;border-radius:14px;border:1px solid var(--line);background:var(--ink2);text-align:center;transition:border-color .15s,background .15s}
+.opt svg{width:46px;height:46px;flex:0 0 auto}
+.opt .l{font-size:13px;font-weight:700;line-height:1.3}
+.opt .p{font-size:11px;color:var(--dim)}
+.opt .p.q{color:var(--gold)}
+.opt[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:#1c170b}
+.opt.row{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 12px;text-align:start}
+.opt.row .tx{display:flex;flex-direction:column;flex:1}
+.lux{margin-top:16px;border:1px solid rgba(201,168,76,.5);border-radius:16px;padding:10px;background:linear-gradient(160deg,rgba(201,168,76,.12),rgba(201,168,76,.02))}
+.lux .lh{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+.lux .lh b{font-size:16px;color:var(--gold)}
+.lux .lh span{font-size:12px;color:var(--dim)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.swb{width:44px;height:44px;border-radius:50%;border:2px solid rgba(245,237,214,.18);padding:0;position:relative}
+.swb[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--black),0 0 0 4px var(--gold)}
+.colorin{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:22px;border:1px dashed var(--line);background:var(--ink2);font-size:13px}
+.colorin input{width:34px;height:34px;border:0;padding:0;background:none;border-radius:50%}
+.seg{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:3px;margin:8px 0 4px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;min-height:44px;border:0;border-radius:11px;background:transparent;font-size:13px;padding:0 10px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#2a2414;color:var(--gold);font-weight:700}
+.sub{display:none}.sub.on{display:block}
+.field{display:block;margin:10px 0}
+.field>span{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-bottom:4px}
+.tin{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#111;padding:0 12px;font-size:17px;color:var(--cream)}
+.tin:focus{outline:2px solid var(--gold);outline-offset:1px}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);background:transparent}
+.btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--ink2);padding:0 16px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.gold{background:var(--gold);color:#0A0A0A;border-color:var(--gold)}
+.btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.btn.full{width:100%}
+.btn svg{width:20px;height:20px}
+.upl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border:1.5px dashed rgba(201,168,76,.55);border-radius:16px;background:rgba(201,168,76,.05);text-align:center;padding:12px;cursor:pointer}
+.upl b{color:var(--gold)}
+.upl input{position:absolute;width:1px;height:1px;opacity:0}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.row2>*{flex:1}
+.nav{display:flex;gap:8px;margin-top:18px}
+.nav .btn{flex:1}
+.sumt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.sumt td{padding:7px 4px;border-bottom:1px solid rgba(201,168,76,.12);vertical-align:top}
+.sumt td:first-child{color:var(--dim);white-space:nowrap;width:1%;padding-inline-end:12px}
+.sumt td:last-child{text-align:left;white-space:nowrap;color:var(--dim);font-size:12px}
+.sumt tr.tot td{color:var(--gold);font-weight:800;font-size:16px;border-bottom:0}
+.acts{display:grid;gap:8px;margin-top:14px}
+.bar{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(10,10,10,.97);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;backdrop-filter:blur(8px)}
+.tot{flex:1;min-width:0;line-height:1.25}
+.tot small{display:block;font-size:11px;color:var(--dim)}
+.tot b{font-size:21px;color:var(--gold);font-weight:800}
+.tot em{display:block;font-style:normal;font-size:11px;color:var(--cream)}
+.bar .btn{min-height:50px;padding:0 14px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d1a12;border:1px solid var(--gold);color:var(--cream);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.note{font-size:12px;color:var(--dim);line-height:1.6;margin-top:8px}
+.hidden{display:none!important}
+.mini-font{font-size:20px;line-height:46px;height:46px;color:var(--gold)}
+@media (min-width:920px){
+  body{padding-bottom:84px}
+  .app{display:grid;grid-template-columns:minmax(380px,560px) minmax(0,1fr);grid-template-areas:"panel stage";align-items:start}
+  .panel{grid-area:panel;padding:18px 22px 40px;max-width:none;margin:0}
+  .stage{grid-area:stage;top:0;height:calc(100vh - 78px);border-bottom:0;border-inline-end:1px solid var(--line);display:flex;flex-direction:column;padding:12px 20px;overflow:auto}
+  #preview{height:auto;flex:1;min-height:360px}
+  .stage .checks{display:grid}
+  .pill{display:none}
+  .top{padding:10px 22px}
+  .ttl h1{font-size:18px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">MTM</div>
+  <div class="ttl"><h1>ركّب ساعتك <span>— وشوفها قبل ما تطلب</span></h1></div>
+  <button class="ibtn" id="undoBtn" type="button" title="تراجع خطوة" aria-label="تراجع خطوة" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 7H8.5A4.5 4.5 0 0 0 8.5 16H15"/><path d="M11 4 14 7 11 10" transform="matrix(-1 0 0 1 25 0)"/></svg>
+    <span class="ul">تراجع</span>
+  </button>
+</header>
+
+<main class="app">
+  <section class="stage" aria-label="معاينة الساعة">
+    <svg id="preview" viewBox="-29 -36 58 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="معاينة حية لتصميم الساعة"></svg>
+    <div class="srow">
+      <div class="views" role="group" aria-label="زاوية العرض">
+        <button type="button" data-view="front" aria-pressed="true">الواجهة</button>
+        <button type="button" data-view="back" aria-pressed="false">الظهر</button>
+        <button type="button" data-view="side" aria-pressed="false">الجانب</button>
+      </div>
+      <button type="button" class="pill" id="pill" aria-label="فحص التوافق"></button>
+    </div>
+    <ul class="checks" id="checksStage"></ul>
+  </section>
+
+  <section class="panel" id="panel">
+    <nav class="steps" id="steps" aria-label="الخطوات"></nav>
+    <div id="panes"></div>
+  </section>
+</main>
+
+<footer class="bar">
+  <div class="tot"><small>المجموع</small><b id="total">—</b><em id="quote" class="hidden"></em></div>
+  <button type="button" class="btn wa" id="waBar">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.4-.3Z"/></svg>
+    أرسل تصميمي واتساب
+  </button>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="icDefs"></defs></svg>
+
+<script>
+/* =====================================================================
+   ركّب ساعتك — MTM
+   كل الأسعار والخيارات في الكائن CONFIG تحت. إذا وُجد ملف config.json
+   بجانب الصفحة (CONFIG_URL) يُقرأ ويحل محل القيم هنا. لتشغيل الصفحة
+   بدون ملف خارجي (مثل Shopify) اجعل CONFIG_URL = "" وعدّل CONFIG هنا.
+   ===================================================================== */
+var CONFIG_URL = "config.json";
+var CONFIG = {
+ "currency": "د.ك",
+ "whatsapp": "96599427030",
+ "basePrice": 45,
+ "quoteNote": "+ عرض سعر حسب سعر اليوم",
+ "giftPrice": 20,
+ "giftLabel": "صندوق مع لوحة خط وورد",
+ "photoPrice": 5,
+ "textPrice": 3,
+ "textMax": 20,
+ "engravingPrice": 0,
+ "engravingMax": 24,
+ "minPhotoPx": 800,
+ "tones": {
+  "silver": [
+   "#f7f8f9",
+   "#b4b8bd",
+   "#eceef0",
+   "#868a8f",
+   "#d6d9dc"
+  ],
+  "black": [
+   "#5b5b5e",
+   "#1d1d1f",
+   "#3e3e41",
+   "#0b0b0c",
+   "#2b2b2d"
+  ],
+  "warm": [
+   "#f6dcb6",
+   "#c3935c",
+   "#efd0a6",
+   "#94683b",
+   "#d9b183"
+  ],
+  "silver925": [
+   "#ffffff",
+   "#c7cbd1",
+   "#f7f8fa",
+   "#9ba0a7",
+   "#e7e9ec"
+  ],
+  "gold": [
+   "#fff1b3",
+   "#d1a02f",
+   "#f9de86",
+   "#a27315",
+   "#e6c058"
+  ]
+ },
+ "shapes": [
+  {
+   "id": "round",
+   "label": "دائري",
+   "price": 0,
+   "kind": "circle",
+   "wf": 1,
+   "hf": 1
+  },
+  {
+   "id": "rect",
+   "label": "مستطيل",
+   "price": 6,
+   "kind": "polygon",
+   "n": 4,
+   "rot": 45,
+   "corner": 2.4,
+   "wf": 0.8,
+   "hf": 1.12
+  },
+  {
+   "id": "square",
+   "label": "مربع",
+   "price": 5,
+   "kind": "polygon",
+   "n": 4,
+   "rot": 45,
+   "corner": 3.2,
+   "wf": 0.94,
+   "hf": 0.94
+  },
+  {
+   "id": "hex",
+   "label": "سداسي",
+   "price": 7,
+   "kind": "polygon",
+   "n": 6,
+   "rot": 30,
+   "corner": 1.8,
+   "wf": 1.04,
+   "hf": 0.9
+  },
+  {
+   "id": "oct",
+   "label": "ثماني",
+   "price": 7,
+   "kind": "polygon",
+   "n": 8,
+   "rot": 22.5,
+   "corner": 1.4,
+   "wf": 1,
+   "hf": 1
+  },
+  {
+   "id": "tonneau",
+   "label": "برميلي",
+   "price": 9,
+   "kind": "superellipse",
+   "n": 3.2,
+   "taper": 0.14,
+   "wf": 0.88,
+   "hf": 1.16
+  },
+  {
+   "id": "cushion",
+   "label": "وسادي",
+   "price": 8,
+   "kind": "superellipse",
+   "n": 3.6,
+   "taper": 0,
+   "wf": 0.96,
+   "hf": 0.96
+  }
+ ],
+ "sizes": [
+  {
+   "id": "s",
+   "label": "صغير",
+   "mm": 34,
+   "price": 0
+  },
+  {
+   "id": "m",
+   "label": "وسط",
+   "mm": 38,
+   "price": 0
+  },
+  {
+   "id": "l",
+   "label": "كبير",
+   "mm": 42,
+   "price": 4
+  }
+ ],
+ "metals": [
+  {
+   "id": "steel",
+   "label": "ستيل فضي",
+   "price": 0,
+   "tone": "silver",
+   "back": "STAINLESS STEEL"
+  },
+  {
+   "id": "black",
+   "label": "ستيل أسود",
+   "price": 6,
+   "tone": "black",
+   "back": "STAINLESS STEEL"
+  },
+  {
+   "id": "warm",
+   "label": "ستيل بلون دافئ",
+   "price": 6,
+   "tone": "warm",
+   "back": "STAINLESS STEEL"
+  },
+  {
+   "id": "silver925",
+   "label": "فضة",
+   "lux": true,
+   "tone": "silver925",
+   "back": "SILVER 925"
+  },
+  {
+   "id": "gold",
+   "label": "ذهب",
+   "lux": true,
+   "tone": "gold",
+   "back": "GOLD"
+  }
+ ],
+ "bezels": [
+  {
+   "id": "smooth",
+   "label": "ناعم",
+   "price": 0,
+   "width": 1.6
+  },
+  {
+   "id": "coin",
+   "label": "مسنن",
+   "price": 3,
+   "width": 1.9
+  },
+  {
+   "id": "rotating",
+   "label": "مدرّج دوّار",
+   "price": 8,
+   "width": 3.4
+  },
+  {
+   "id": "diamond",
+   "label": "مرصّع بالألماس",
+   "lux": true,
+   "width": 2.6
+  }
+ ],
+ "dialColors": [
+  {
+   "hex": "#0E0E0E",
+   "name": "أسود"
+  },
+  {
+   "hex": "#F3EBDD",
+   "name": "كريمي"
+  },
+  {
+   "hex": "#1B2A4A",
+   "name": "كحلي"
+  },
+  {
+   "hex": "#2F4A3A",
+   "name": "أخضر زيتي"
+  },
+  {
+   "hex": "#6B1F2A",
+   "name": "عنابي"
+  },
+  {
+   "hex": "#8C8F94",
+   "name": "رمادي"
+  },
+  {
+   "hex": "#1F4FA3",
+   "name": "أزرق ملكي"
+  },
+  {
+   "hex": "#D8C29A",
+   "name": "شامبين"
+  }
+ ],
+ "finishes": [
+  {
+   "id": "matte",
+   "label": "مطفي",
+   "price": 0
+  },
+  {
+   "id": "sunburst",
+   "label": "لمعة شعاعية",
+   "price": 4
+  },
+  {
+   "id": "grid",
+   "label": "ملمس شبكي",
+   "price": 5
+  }
+ ],
+ "numerals": [
+  {
+   "id": "none",
+   "label": "بدون",
+   "price": 0
+  },
+  {
+   "id": "lines",
+   "label": "مؤشرات خطوط",
+   "price": 2
+  },
+  {
+   "id": "arabic",
+   "label": "أرقام عربية",
+   "price": 3,
+   "glyphs": [
+    "١٢",
+    "١",
+    "٢",
+    "٣",
+    "٤",
+    "٥",
+    "٦",
+    "٧",
+    "٨",
+    "٩",
+    "١٠",
+    "١١"
+   ],
+   "font": "Amiri"
+  },
+  {
+   "id": "english",
+   "label": "أرقام إنجليزية",
+   "price": 3,
+   "glyphs": [
+    "12",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11"
+   ],
+   "font": "Cinzel"
+  },
+  {
+   "id": "roman",
+   "label": "أرقام رومانية",
+   "price": 3,
+   "glyphs": [
+    "XII",
+    "I",
+    "II",
+    "III",
+    "IIII",
+    "V",
+    "VI",
+    "VII",
+    "VIII",
+    "IX",
+    "X",
+    "XI"
+   ],
+   "font": "Cinzel"
+  }
+ ],
+ "diamondIndices": {
+  "label": "مؤشرات ألماس",
+  "lux": true
+ },
+ "textFonts": [
+  {
+   "id": "amiri",
+   "label": "نسخ",
+   "family": "Amiri"
+  },
+  {
+   "id": "kufi",
+   "label": "كوفي",
+   "family": "Reem Kufi"
+  },
+  {
+   "id": "ruqaa",
+   "label": "رقعة",
+   "family": "Aref Ruqaa"
+  },
+  {
+   "id": "messiri",
+   "label": "حديث",
+   "family": "El Messiri"
+  },
+  {
+   "id": "en",
+   "label": "English",
+   "family": "Cinzel"
+  }
+ ],
+ "textColors": [
+  {
+   "id": "auto",
+   "label": "تلقائي",
+   "hex": ""
+  },
+  {
+   "id": "gold",
+   "label": "ذهبي",
+   "hex": "#C9A84C"
+  },
+  {
+   "id": "white",
+   "label": "أبيض",
+   "hex": "#FFFFFF"
+  },
+  {
+   "id": "black",
+   "label": "أسود",
+   "hex": "#111111"
+  }
+ ],
+ "dates": [
+  {
+   "id": "none",
+   "label": "بدون",
+   "price": 0
+  },
+  {
+   "id": "at3",
+   "label": "عند ٣",
+   "price": 3
+  },
+  {
+   "id": "at6",
+   "label": "عند ٦",
+   "price": 3
+  }
+ ],
+ "hands": [
+  {
+   "id": "sword",
+   "label": "سيف",
+   "price": 0
+  },
+  {
+   "id": "baton",
+   "label": "عصا",
+   "price": 0
+  },
+  {
+   "id": "arrow",
+   "label": "سهم",
+   "price": 2
+  },
+  {
+   "id": "leaf",
+   "label": "ورقة",
+   "price": 2
+  },
+  {
+   "id": "skeleton",
+   "label": "هيكلي",
+   "price": 4
+  }
+ ],
+ "handColors": [
+  {
+   "id": "silver",
+   "label": "فضي",
+   "price": 0,
+   "stops": [
+    "#ffffff",
+    "#9fa3a8"
+   ]
+  },
+  {
+   "id": "black",
+   "label": "أسود",
+   "price": 0,
+   "stops": [
+    "#4a4a4a",
+    "#050505"
+   ]
+  },
+  {
+   "id": "warm",
+   "label": "دافئ",
+   "price": 2,
+   "stops": [
+    "#f8dcae",
+    "#a87540"
+   ]
+  },
+  {
+   "id": "blue",
+   "label": "أزرق",
+   "price": 3,
+   "stops": [
+    "#6f9df0",
+    "#173a96"
+   ]
+  }
+ ],
+ "seconds": [
+  {
+   "id": "none",
+   "label": "بدون",
+   "price": 0
+  },
+  {
+   "id": "red",
+   "label": "أحمر",
+   "price": 0
+  },
+  {
+   "id": "same",
+   "label": "بنفس اللون",
+   "price": 0
+  }
+ ],
+ "movements": [
+  {
+   "id": "quartz",
+   "label": "كوارتز",
+   "price": 0,
+   "desc": "دقيقة وخفيفة، بطارية تدوم سنوات."
+  },
+  {
+   "id": "auto",
+   "label": "أوتوماتيك",
+   "price": 35,
+   "desc": "تتعبأ من حركة يدك، وتشوف الروتور من ظهر الساعة."
+  }
+ ],
+ "straps": [
+  {
+   "id": "leather_black",
+   "label": "جلد أسود",
+   "price": 0,
+   "type": "leather",
+   "color": "#191919"
+  },
+  {
+   "id": "leather_brown",
+   "label": "جلد بني",
+   "price": 0,
+   "type": "leather",
+   "color": "#5b341f"
+  },
+  {
+   "id": "leather_tan",
+   "label": "جلد عسلي",
+   "price": 0,
+   "type": "leather",
+   "color": "#a86f3c"
+  },
+  {
+   "id": "leather_navy",
+   "label": "جلد كحلي",
+   "price": 0,
+   "type": "leather",
+   "color": "#1e2a44"
+  },
+  {
+   "id": "rubber",
+   "label": "مطاط",
+   "price": 2,
+   "type": "rubber",
+   "color": "#161616"
+  },
+  {
+   "id": "nylon",
+   "label": "نايلون",
+   "price": 0,
+   "type": "nylon",
+   "color": "#2b3a55"
+  },
+  {
+   "id": "links",
+   "label": "سوار ستيل حلقات",
+   "price": 12,
+   "type": "links"
+  },
+  {
+   "id": "mesh",
+   "label": "شبكي",
+   "price": 9,
+   "type": "mesh"
+  }
+ ]
+};
+</script>
+<script>
+"use strict";
+(function(){
+let C = CONFIG;
+const STORE_KEY = "mtm-rakkib-v1", PHOTO_KEY = "mtm-rakkib-photo-v1";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const NF = new Intl.NumberFormat("ar-u-nu-arab");
+const fmt = n => NF.format(n);
+const byId = (a, id) => (a || []).find(o => o.id === id);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const isAr = s => /[؀-ۿ]/.test(s);
+const D2R = Math.PI / 180;
+const f2 = n => (Math.round(n * 1000) / 1000);
+
+/* ------------------------------ state ------------------------------ */
+const DEFAULTS = () => ({
+  shape: "round", size: "m", metal: "steel", bezel: "smooth",
+  dialColor: null, finish: "matte", numerals: "none", numCount: 12, diamonds: false,
+  photoOn: false, ph: { x: 0, y: 0, s: 1, r: 0, o: 100 },
+  text: "", textFont: "amiri", textPos: "top", textSize: 100, textColor: "auto",
+  date: "none", hands: null, handColor: "silver", seconds: "red",
+  movement: "quartz", strap: null, engraving: "", gift: false
+});
+let S = DEFAULTS();
+let photo = null;          // {url (data URL), blobUrl, w, h, ow, oh}
+let view = "front";
+let step = 0, dialTab = "color";
+const seen = new Set([0]);
+const hist = [];
+
+/* ------------------------------ geometry ------------------------------ */
+function polyRaw(n, rot) { const p = []; for (let i = 0; i < n; i++) { const a = (rot + i * 360 / n) * D2R; p.push([Math.sin(a), -Math.cos(a)]); } return p; }
+function fitBox(pts, w, h) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const sx = w / (x1 - x0), sy = h / (y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return pts.map(([x, y]) => [(x - cx) * sx, (y - cy) * sy]);
+}
+function roundCorners(pts, rc) {
+  const n = pts.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const P = pts[i], A = pts[(i - 1 + n) % n], B = pts[(i + 1) % n];
+    const la = Math.hypot(A[0] - P[0], A[1] - P[1]), lb = Math.hypot(B[0] - P[0], B[1] - P[1]);
+    const da = [(A[0] - P[0]) / la, (A[1] - P[1]) / la], db = [(B[0] - P[0]) / lb, (B[1] - P[1]) / lb];
+    const ang = Math.acos(Math.max(-1, Math.min(1, da[0] * db[0] + da[1] * db[1])));
+    const t = Math.min(rc / Math.tan(ang / 2), la * 0.48, lb * 0.48);
+    const p1 = [P[0] + da[0] * t, P[1] + da[1] * t], p2 = [P[0] + db[0] * t, P[1] + db[1] * t];
+    for (let k = 0; k <= 10; k++) { const u = k / 10, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; out.push([a * p1[0] + b * P[0] + c * p2[0], a * p1[1] + b * P[1] + c * p2[1]]); }
+  }
+  return out;
+}
+function outlinePts(sh, W, H, inset) {
+  const w = Math.max(1, W - 2 * inset), h = Math.max(1, H - 2 * inset);
+  if (sh.kind === "polygon") return roundCorners(fitBox(polyRaw(sh.n || 6, sh.rot || 0), w, h), Math.max(0.35, (sh.corner || 1) - inset * 0.55));
+  const pts = [], N = 256;
+  if (sh.kind === "superellipse") {
+    const a = w / 2, b = h / 2, e = 2 / (sh.n || 4), tp = sh.taper || 0;
+    for (let i = 0; i < N; i++) { const t = i / N * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); let y = b * Math.sign(s) * Math.pow(Math.abs(s), e), x = a * Math.sign(c) * Math.pow(Math.abs(c), e); x *= 1 - tp * (y / b) * (y / b); pts.push([x, y]); }
+    return pts;
+  }
+  for (let i = 0; i < N; i++) { const t = i / N * Math.PI * 2; pts.push([w / 2 * Math.cos(t), h / 2 * Math.sin(t)]); }
+  return pts;
+}
+const pathD = pts => "M" + pts.map(p => f2(p[0]) + " " + f2(p[1])).join("L") + "Z";
+function rayHit(pts, ang) { // ang: radians clockwise from 12 o'clock
+  const dx = Math.sin(ang), dy = -Math.cos(ang); let best = Infinity;
+  for (let i = 0, n = pts.length; i < n; i++) {
+    const A = pts[i], B = pts[(i + 1) % n], ex = B[0] - A[0], ey = B[1] - A[1];
+    const den = dx * ey - dy * ex; if (Math.abs(den) < 1e-12) continue;
+    const t = (A[0] * ey - A[1] * ex) / den, u = (A[0] * dy - A[1] * dx) / den;
+    if (u >= -1e-9 && u <= 1 + 1e-9 && t > 0 && t < best) best = t;
+  }
+  return best === Infinity ? 0 : best;
+}
+const polar = (ang, r) => [Math.sin(ang) * r, -Math.cos(ang) * r];
+function edgeY(pts, x, top) {
+  let best = null;
+  for (let i = 0, n = pts.length; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) { const y = a[1] + (x - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); if (best === null || (top ? y < best : y > best)) best = y; }
+  }
+  return best;
+}
+function bbox(pts) { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { x0, x1, y0, y1, w: x1 - x0, h: y1 - y0 }; }
+function samplePerimeter(pts, count) {
+  const segs = []; let L = 0;
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push([a, b, l]); L += l; }
+  const out = []; let si = 0, acc = 0;
+  for (let k = 0; k < count; k++) {
+    const target = k * L / count;
+    while (si < segs.length - 1 && acc + segs[si][2] < target) { acc += segs[si][2]; si++; }
+    const [a, b, l] = segs[si], u = l ? (target - acc) / l : 0;
+    out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
+  }
+  return { pts: out, length: L };
+}
+
+const allBezels = () => C.bezels;
+function geom() {
+  const sh = byId(C.shapes, S.shape) || C.shapes[0];
+  const sz = byId(C.sizes, S.size) || C.sizes[0];
+  const bz = byId(C.bezels, S.bezel) || C.bezels[0];
+  const W = sz.mm * sh.wf, H = sz.mm * sh.hf, bw = bz.width || 1.6;
+  const g = { sh, sz, bz, W, H, bw };
+  g.caseP = outlinePts(sh, W, H, 0);
+  g.bezO = outlinePts(sh, W, H, 0.7);
+  g.bezM = outlinePts(sh, W, H, 0.7 + bw / 2);
+  g.bezI = outlinePts(sh, W, H, 0.7 + bw);
+  g.dial = outlinePts(sh, W, H, 0.7 + bw + 0.55);
+  g.db = bbox(g.dial);
+  let rmin = Infinity; for (let i = 0; i < 72; i++) rmin = Math.min(rmin, rayHit(g.dial, i * 5 * D2R));
+  g.rmin = rmin;
+  g.L = Math.round(sz.mm * 0.52 / 2) * 2;
+  g.lugX = g.L / 2 + 1.1;
+  const cb = bbox(g.caseP);
+  g.caseTop = cb.y0; g.caseBot = cb.y1;
+  g.lugTop = cb.y0 - 3.4; g.lugBot = cb.y1 + 3.4;
+  return g;
+}
+
+/* ------------------------------ colours ------------------------------ */
+function hexRgb(h) { h = (h || "#000").replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function lum(h) { const [r, g, b] = hexRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+function contrast(a, b) { const A = lum(a), B = lum(b); return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); }
+function shade(h, k) { const [r, g, b] = hexRgb(h); const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return "#" + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
+const tone = () => C.tones[(byId(C.metals, S.metal) || C.metals[0]).tone] || C.tones.silver;
+function grad(id, stops, x1 = 0, y1 = 0, x2 = 1, y2 = 1, extra = "") {
+  const n = stops.length;
+  return `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}>` + stops.map((c, i) => `<stop offset="${f2(i / (n - 1))}" stop-color="${c}"/>`).join("") + `</linearGradient>`;
+}
+function inkFor(bg) { return lum(bg) > 0.42 ? "#161616" : "#F3EBDA"; }
+
+/* ------------------------------ hands ------------------------------ */
+function handPath(style, L, w) {
+  const t = L * 0.14;
+  switch (style) {
+    case "baton": { const h = w * 0.3; return `M${-h} ${t}L${-h} ${-L + h}Q0 ${-L - h * 0.4} ${h} ${-L + h}L${h} ${t}Z`; }
+    case "arrow": { const h = w * 0.16; return `M${-h} ${t}L${-h} ${-L * 0.74}L${-w * 0.62} ${-L * 0.72}L0 ${-L}L${w * 0.62} ${-L * 0.72}L${h} ${-L * 0.74}L${h} ${t}Z`; }
+    case "leaf": return `M0 ${t}C${-w * 0.9} ${-L * 0.2} ${-w * 0.7} ${-L * 0.72} 0 ${-L}C${w * 0.7} ${-L * 0.72} ${w * 0.9} ${-L * 0.2} 0 ${t}Z`;
+    case "skeleton": {
+      const o = `M0 ${t}L${-w * 0.4} 0L${-w / 2} ${-L * 0.28}L0 ${-L}L${w / 2} ${-L * 0.28}L${w * 0.4} 0Z`;
+      const k = 0.5; const i = `M0 ${-L * 0.06}L${-w / 2 * k} ${-L * 0.28}L0 ${-L * 0.84}L${w / 2 * k} ${-L * 0.28}Z`;
+      return o + i;
+    }
+    default: return `M0 ${t}L${-w * 0.36} 0L${-w / 2} ${-L * 0.28}L0 ${-L}L${w / 2} ${-L * 0.28}L${w * 0.36} 0Z`; // sword
+  }
+}
+function lumePath(style, L, w) {
+  if (style === "sword") return `M0 ${-L * 0.1}L${-w * 0.22} ${-L * 0.3}L0 ${-L * 0.86}L${w * 0.22} ${-L * 0.3}Z`;
+  if (style === "baton") return `M${-w * 0.14} ${-L * 0.18}L${-w * 0.14} ${-L * 0.9}L${w * 0.14} ${-L * 0.9}L${w * 0.14} ${-L * 0.18}Z`;
+  if (style === "arrow") return `M0 ${-L * 0.93}L${-w * 0.34} ${-L * 0.76}L${w * 0.34} ${-L * 0.76}Z`;
+  return "";
+}
+
+/* ------------------------------ defs ------------------------------ */
+function defsCommon(g, pref) {
+  const T = tone(), p = pref;
+  const hc = (byId(C.handColors, S.handColor) || C.handColors[0]).stops;
+  return `
+  ${grad(p + "mCase", T, 0, 0, 1, 1)}
+  ${grad(p + "mBez", [T[2], T[3], T[0], T[1], T[4]], 1, 0, 0, 1)}
+  ${grad(p + "mLug", [T[3], T[0], T[1], T[4]], 0, 0, 1, 0)}
+  ${grad(p + "mV", [T[0], T[2], T[1], T[3], T[1]], 0, 0, 0, 1)}
+  ${grad(p + "mH", [T[3], T[1], T[0], T[2], T[1], T[3]], 0, 0, 1, 0)}
+  ${grad(p + "mFlat", [T[1], T[4], T[2], T[4], T[1]], 0, 0, 1, 0)}
+  ${grad(p + "hand", [hc[0], hc[0], hc[1], hc[1]].map((c, i) => c), 0, 0, 1, 0)}
+  <radialGradient id="${p}gem" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#eef6ff"/><stop offset=".7" stop-color="#a9c3e0"/><stop offset="1" stop-color="#5f7d9e"/></radialGradient>
+  <filter id="${p}shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.4" flood-color="#000" flood-opacity=".55"/></filter>
+  <filter id="${p}hshadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx=".35" dy=".6" stdDeviation=".35" flood-color="#000" flood-opacity=".45"/></filter>
+  <filter id="${p}blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".7"/></filter>
+  <linearGradient id="${p}fadeG" x1="0" y1="-50" x2="0" y2="50" gradientUnits="userSpaceOnUse"><stop offset=".04" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/><stop offset=".78" stop-color="#fff" stop-opacity="1"/><stop offset=".96" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <mask id="${p}fade" maskUnits="userSpaceOnUse" x="-60" y="-60" width="120" height="120"><rect x="-60" y="-60" width="120" height="120" fill="url(#${p}fadeG)"/></mask>
+  <pattern id="${p}mesh" width=".55" height=".55" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".55" height=".55" fill="none"/><path d="M0 .275H.55M.275 0V.55" stroke="#000" stroke-opacity=".32" stroke-width=".14"/><path d="M0 .12H.55" stroke="#fff" stroke-opacity=".22" stroke-width=".08"/></pattern>
+  <pattern id="${p}weave" width=".6" height=".5" patternUnits="userSpaceOnUse"><rect width=".6" height=".25" fill="#000" fill-opacity=".16"/><rect y=".25" width=".3" height=".25" fill="#fff" fill-opacity=".05"/></pattern>
+  `;
+}
+
+/* ------------------------------ strap ------------------------------ */
+function strapSVG(g, p) {
+  const st = byId(C.straps, S.strap);
+  const L = g.L;
+  if (!st) {
+    // spring bars only — the case is still empty
+    return [g.lugTop + 1.3, g.lugBot - 1.3].map(y => `<rect x="${-L / 2 - 0.3}" y="${y - 0.4}" width="${L + 0.6}" height=".8" rx=".4" fill="url(#${p}mV)"/>`).join("");
+  }
+  const endW = L * 0.84, Y = 52;
+  const half = sgn => {
+    const yl = sgn < 0 ? g.lugTop : g.lugBot, ye = sgn * Y;
+    const d = `M${-L / 2} 0L${-L / 2} ${yl}L${-endW / 2} ${ye}L${endW / 2} ${ye}L${L / 2} ${yl}L${L / 2} 0Z`;
+    const wAt = y => Math.abs(y) <= Math.abs(yl) ? L : L + (endW - L) * (Math.abs(y) - Math.abs(yl)) / (Y - Math.abs(yl));
+    const cid = p + "sc" + (sgn < 0 ? "t" : "b");
+    let inner = "";
+    const edge = `<rect x="${-L / 2}" y="-60" width="${L}" height="120" fill="url(#${p}edge)"/>`;
+    if (st.type === "leather" || st.type === "rubber" || st.type === "nylon") {
+      inner += `<path d="${d}" fill="${st.color}"/>`;
+      if (st.type === "nylon") inner += `<path d="${d}" fill="url(#${p}weave)"/>`;
+      if (st.type === "rubber") {
+        for (let y = yl + sgn * 2.2; Math.abs(y) < Y; y += sgn * 2.3) { const w = wAt(y) / 2 - 1.2; inner += `<path d="M${-w} ${f2(y)}H${w}" stroke="#000" stroke-opacity=".7" stroke-width=".55"/><path d="M${-w} ${f2(y + .5 * sgn)}H${w}" stroke="#fff" stroke-opacity=".07" stroke-width=".2"/>`; }
+      }
+      inner += edge;
+      if (st.type === "leather") {
+        const sc = lum(st.color) > 0.12 ? "#3a2414" : "#d9c9a8";
+        const a = L / 2 - 0.95, b = endW / 2 - 0.95;
+        inner += `<path d="M${-a} ${yl}L${-b} ${ye}M${a} ${yl}L${b} ${ye}" stroke="${sc}" stroke-opacity=".8" stroke-width=".22" stroke-dasharray=".9 .55" fill="none"/>`;
+        inner += `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>`;
+        if (sgn > 0) for (let k = 0; k < 4; k++) { const y = yl + 17 + k * 3.6; inner += `<circle cy="${y}" r=".6" fill="#000" fill-opacity=".7"/><circle cy="${y}" r=".75" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width=".2"/>`; }
+      }
+      if (st.type === "nylon") {
+        const y0 = yl + sgn * 1.5, y1 = yl + sgn * 7;
+        inner += `<rect x="${-L / 2 + 1.6}" y="${Math.min(y0, y1)}" width="${L - 3.2}" height="${Math.abs(y1 - y0)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".2" stroke-dasharray=".6 .4"/>`;
+      }
+    } else if (st.type === "links") {
+      inner += `<path d="${d}" fill="#0e0e0e"/>`;
+      inner += `<rect x="${-L / 2}" y="${Math.min(0, yl)}" width="${L}" height="${Math.abs(yl)}" fill="url(#${p}mH)"/>`;
+      for (let y = yl + sgn * 0.3, i = 0; Math.abs(y) < Y + 4; y += sgn * 3.5, i++) {
+        const w = wAt(y) / 2, yy = sgn < 0 ? y - 3.1 : y, cw = w * 0.36;
+        inner += `<rect x="${-w}" y="${f2(yy)}" width="${f2(w - cw - 0.2)}" height="3.1" rx=".5" fill="url(#${p}mFlat)"/>`;
+        inner += `<rect x="${f2(cw + 0.2)}" y="${f2(yy)}" width="${f2(w - cw - 0.2)}" height="3.1" rx=".5" fill="url(#${p}mFlat)"/>`;
+        inner += `<rect x="${f2(-cw)}" y="${f2(yy)}" width="${f2(2 * cw)}" height="3.1" rx=".6" fill="url(#${p}mCase)"/>`;
+      }
+    } else if (st.type === "mesh") {
+      inner += `<path d="${d}" fill="url(#${p}mH)"/><path d="${d}" fill="url(#${p}mesh)"/>`;
+      const y0 = yl + (sgn < 0 ? -2.6 : 0);
+      inner += `<rect x="${-L / 2}" y="${Math.min(0, yl)}" width="${L}" height="${Math.abs(yl)}" fill="url(#${p}mH)"/><rect x="${-L / 2}" y="${y0}" width="${L}" height="2.6" fill="url(#${p}mCase)"/>`;
+      inner += edge;
+    }
+    return `<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})">${inner}</g>`;
+  };
+  const edgeDef = `<linearGradient id="${p}edge" x1="${-L / 2}" x2="${L / 2}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".13" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset=".87" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>`;
+  return `<defs>${edgeDef}</defs><g mask="url(#${p}fade)">${half(-1)}${half(1)}</g>`;
+}
+
+function lugsSVG(g, p) {
+  let s = "";
+  for (const sx of [-1, 1]) for (const top of [true, false]) {
+    const x = sx * g.lugX, ye = edgeY(g.caseP, x, top);
+    const yIn = (ye === null ? (top ? g.caseTop : g.caseBot) : ye) + (top ? 2 : -2);
+    const yOut = top ? g.lugTop : g.lugBot;
+    s += `<path d="M${x - 1.15} ${yIn}L${x + 1.15} ${yIn}L${x + 0.95} ${yOut + (top ? 0.4 : -0.4)}Q${x} ${yOut + (top ? -0.5 : 0.5)} ${x - 0.95} ${yOut + (top ? 0.4 : -0.4)}Z" fill="url(#${p}mLug)" stroke="#000" stroke-opacity=".25" stroke-width=".12"/>`;
+  }
+  return s;
+}
+function crownSVG(g, p, mirror) {
+  const xr = rayHit(g.caseP, 90 * D2R);
+  let s = `<rect x="${xr - 1}" y="-1.3" width="1.6" height="2.6" fill="url(#${p}mV)"/>`;
+  s += `<rect x="${xr + 0.4}" y="-2.4" width="2.8" height="4.8" rx=".7" fill="url(#${p}mV)" stroke="#000" stroke-opacity=".3" stroke-width=".12"/>`;
+  for (let y = -2; y <= 2.01; y += 0.5) s += `<path d="M${xr + 0.6} ${f2(y)}H${xr + 3}" stroke="#000" stroke-opacity=".28" stroke-width=".12"/>`;
+  return mirror ? `<g transform="scale(-1 1)">${s}</g>` : s;
+}
+
+/* ------------------------------ bezel ------------------------------ */
+function bezelSVG(g, p) {
+  const ring = pathD(g.bezO) + pathD(g.bezI);
+  let s = `<path d="${ring}" fill-rule="evenodd" fill="url(#${p}mBez)"/>`;
+  const id = S.bezel;
+  if (id === "coin") {
+    const md = pathD(g.bezM);
+    s += `<path d="${md}" fill="none" stroke="#000" stroke-opacity=".42" stroke-width="${g.bw * 0.82}" stroke-dasharray=".26 .26"/>`;
+    s += `<path d="${md}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="${g.bw * 0.82}" stroke-dasharray=".1 .42" stroke-dashoffset=".08"/>`;
+  } else if (id === "rotating") {
+    const io = outlinePts(g.sh, g.W, g.H, 0.7 + 0.45), ii = outlinePts(g.sh, g.W, g.H, 0.7 + g.bw - 0.35);
+    s += `<path d="${pathD(io) + pathD(ii)}" fill-rule="evenodd" fill="#121212" stroke="#000" stroke-opacity=".5" stroke-width=".1"/>`;
+    let m = "";
+    for (let i = 0; i < 60; i++) {
+      const a = i * 6 * D2R, ro = rayHit(io, a), ri = rayHit(ii, a), dw = ro - ri;
+      if (i === 0) { const t1 = polar(a, ro - 0.25), l = polar(a - 0.07, ri + 0.15), r = polar(a + 0.07, ri + 0.15); m += `<path d="M${f2(t1[0])} ${f2(t1[1])}L${f2(l[0])} ${f2(l[1])}L${f2(r[0])} ${f2(r[1])}Z" fill="#f3ead6"/>`; continue; }
+      if (i % 10 === 0) { const c = polar(a, (ro + ri) / 2); m += `<text x="${f2(c[0])}" y="${f2(c[1])}" transform="rotate(${i * 6} ${f2(c[0])} ${f2(c[1])})" font-family="Cinzel, serif" font-weight="700" font-size="${f2(dw * 0.55)}" fill="#f3ead6" text-anchor="middle" dy=".36em">${i}</text>`; continue; }
+      const len = i % 5 === 0 ? dw * 0.55 : (i < 15 ? dw * 0.35 : dw * 0.22);
+      const a1 = polar(a, ro - 0.2), a2 = polar(a, ro - 0.2 - len);
+      m += `<path d="M${f2(a1[0])} ${f2(a1[1])}L${f2(a2[0])} ${f2(a2[1])}" stroke="#f3ead6" stroke-width="${i % 5 === 0 ? .32 : .18}"/>`;
+    }
+    s += m;
+  } else if (id === "diamond") {
+    const gr = g.bw * 0.36, sp = samplePerimeter(g.bezM, 1);
+    const n = Math.max(12, Math.floor(sp.length / (gr * 2.15)));
+    const pts = samplePerimeter(g.bezM, n).pts;
+    s += `<path d="${pathD(g.bezM)}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="${g.bw * 0.8}"/>`;
+    for (const [x, y] of pts) s += `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(gr)}" fill="url(#${p}gem)" stroke="#dfe6ee" stroke-width=".08"/><path d="M${f2(x - gr * .5)} ${f2(y)}L${f2(x)} ${f2(y - gr * .5)}L${f2(x + gr * .5)} ${f2(y)}L${f2(x)} ${f2(y + gr * .5)}Z" fill="#fff" fill-opacity=".55"/>`;
+  }
+  s += `<path d="${pathD(g.bezO)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".14"/>`;
+  s += `<path d="${pathD(g.bezI)}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width=".18"/>`;
+  // flange (rehaut)
+  s += `<path d="${pathD(g.bezI) + pathD(g.dial)}" fill-rule="evenodd" fill="url(#${p}mV)" opacity=".9"/>`;
+  return s;
+}
+
+/* ------------------------------ dial ------------------------------ */
+function seeded(n) { let x = n; return () => (x = (x * 16807) % 2147483647) / 2147483647; }
+function dialInner(g, p, forPrint) {
+  const dd = pathD(g.dial), db = g.db, R = Math.hypot(db.w, db.h) / 2 + 1, rm = g.rmin;
+  const base = S.dialColor;
+  let s = "";
+  if (!base) {
+    s += `<radialGradient id="${p}cav" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#030303"/></radialGradient>`;
+    s += `<path d="${dd}" fill="url(#${p}cav)"/>`;
+    s += `<path d="${pathD(outlinePts(g.sh, g.W, g.H, 0.7 + g.bw + 2))}" fill="none" stroke="#C9A84C" stroke-opacity=".35" stroke-width=".18" stroke-dasharray=".8 .6"/>`;
+    if (!forPrint && !photo && !S.text) s += `<text y="${f2(rm * 0.42)}" font-family="Tajawal, sans-serif" font-size="${f2(rm * 0.13)}" fill="#F5EDD6" fill-opacity=".4" text-anchor="middle" direction="rtl">مينا فاضية</text>`;
+  } else {
+    s += `<path d="${dd}" fill="${base}"/>`;
+    const light = lum(base) > 0.42;
+    if (S.finish === "sunburst") {
+      const rnd = seeded(7), N = 180;
+      for (let i = 0; i < N; i++) {
+        const a0 = i / N * Math.PI * 2, a1 = (i + 1.02) / N * Math.PI * 2, mid = (a0 + a1) / 2;
+        const I = Math.cos(2 * (mid - Math.PI / 4)), op = (light ? 0.1 : 0.17) * Math.pow(Math.abs(I), 2) * (0.6 + 0.8 * rnd());
+        const A = polar(a0, R), B = polar(a1, R);
+        s += `<path d="M0 0L${f2(A[0])} ${f2(A[1])}L${f2(B[0])} ${f2(B[1])}Z" fill="${I > 0 ? "#fff" : "#000"}" fill-opacity="${f2(op)}"/>`;
+      }
+    } else if (S.finish === "grid") {
+      s += `<pattern id="${p}grid" width="1.3" height="1.3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H1.3V1.3" fill="none" stroke="#000" stroke-opacity="${light ? .18 : .45}" stroke-width=".2"/><path d="M.15 1.15V.15H1.15" fill="none" stroke="#fff" stroke-opacity="${light ? .35 : .12}" stroke-width=".12"/></pattern>`;
+      s += `<path d="${dd}" fill="url(#${p}grid)"/>`;
+    }
+    s += `<radialGradient id="${p}vig" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity="${light ? .1 : .07}"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${light ? .18 : .4}"/></radialGradient>`;
+    s += `<path d="${dd}" fill="url(#${p}vig)"/>`;
+  }
+  // photo
+  if (photo && S.photoOn) s += photoSVG(g, forPrint);
+
+  const ink = base ? inkFor(base) : "#F3EBDA";
+  const nm = byId(C.numerals, S.numerals) || C.numerals[0];
+  const skipIdx = S.date === "at3" ? 3 : S.date === "at6" ? 6 : -1;
+  const posAll = [...Array(12).keys()];
+  const main = S.numCount === 4 ? [0, 3, 6, 9] : posAll;
+  let mk = "";
+  // minute track
+  if (S.numerals !== "none") {
+    for (let i = 0; i < 60; i++) {
+      if (i % 5 === 0) continue;
+      const a = i * 6 * D2R, r = rayHit(g.dial, a), q1 = polar(a, r - 0.45), q2 = polar(a, r - 1.15);
+      mk += `<path d="M${f2(q1[0])} ${f2(q1[1])}L${f2(q2[0])} ${f2(q2[1])}" stroke="${ink}" stroke-opacity=".55" stroke-width=".14"/>`;
+    }
+  }
+  const bar = (i, len, wid, op = 1) => { const a = i * 30 * D2R, r = rayHit(g.dial, a), q1 = polar(a, r - 0.5), q2 = polar(a, r - 0.5 - len); return `<path d="M${f2(q1[0])} ${f2(q1[1])}L${f2(q2[0])} ${f2(q2[1])}" stroke="${ink}" stroke-opacity="${op}" stroke-width="${f2(wid)}" stroke-linecap="butt"/>`; };
+  const diamondSpots = [];
+  if (S.numerals === "lines") {
+    for (const i of main) { if (i === skipIdx) continue; if (S.diamonds) { diamondSpots.push(i); continue; } mk += bar(i, rm * (i % 3 === 0 ? 0.17 : 0.12), i % 3 === 0 ? rm * 0.05 : rm * 0.03); }
+  } else if (nm.glyphs) {
+    const fs = rm * (S.numCount === 4 ? 0.22 : (S.numerals === "roman" ? 0.125 : 0.16));
+    for (const i of main) {
+      if (i === skipIdx) continue;
+      const a = i * 30 * D2R, r = rayHit(g.dial, a), gl = nm.glyphs[i];
+      const off = 1.5 + fs * (S.numerals === "roman" ? 0.5 + gl.length * 0.12 : 0.68);
+      const c = polar(a, r - off);
+      mk += `<text x="${f2(c[0])}" y="${f2(c[1])}" font-family="${nm.font}, serif" font-weight="700" font-size="${f2(fs)}" fill="${ink}" text-anchor="middle" dy=".36em" direction="${S.numerals === "arabic" ? "rtl" : "ltr"}">${gl}</text>`;
+    }
+    for (const i of posAll) if (!main.includes(i) && i !== skipIdx) { if (S.diamonds) diamondSpots.push(i); else mk += bar(i, rm * 0.09, rm * 0.028, 0.9); }
+    if (S.diamonds && S.numCount === 12) for (const i of posAll) if (i !== skipIdx) diamondSpots.push(-1 - i);
+  } else if (S.diamonds) {
+    for (const i of posAll) if (i !== skipIdx) diamondSpots.push(i);
+  }
+  for (const k of diamondSpots) {
+    const tiny = k < 0, i = tiny ? -1 - k : k, a = i * 30 * D2R, r = rayHit(g.dial, a);
+    const gr = rm * (tiny ? 0.028 : 0.05), c = polar(a, r - (tiny ? 0.8 : 1.2) - gr);
+    mk += `<circle cx="${f2(c[0])}" cy="${f2(c[1])}" r="${f2(gr * 1.18)}" fill="url(#${p}mCase)"/><circle cx="${f2(c[0])}" cy="${f2(c[1])}" r="${f2(gr)}" fill="url(#${p}gem)"/><path d="M${f2(c[0] - gr * .55)} ${f2(c[1])}L${f2(c[0])} ${f2(c[1] - gr * .55)}L${f2(c[0] + gr * .55)} ${f2(c[1])}L${f2(c[0])} ${f2(c[1] + gr * .55)}Z" fill="#fff" fill-opacity=".6"/>`;
+  }
+  s += mk;
+  // date window
+  if (S.date !== "none") {
+    const a = (S.date === "at3" ? 90 : 180) * D2R, r = rayHit(g.dial, a);
+    const ww = rm * 0.24, hh = rm * 0.17, d = (S.date === "at3" ? ww : hh) / 2 + 1.7;
+    const c = polar(a, r - d);
+    s += `<rect x="${f2(c[0] - ww / 2 - .25)}" y="${f2(c[1] - hh / 2 - .25)}" width="${f2(ww + .5)}" height="${f2(hh + .5)}" rx=".35" fill="url(#${p}mCase)"/><rect x="${f2(c[0] - ww / 2)}" y="${f2(c[1] - hh / 2)}" width="${f2(ww)}" height="${f2(hh)}" rx=".2" fill="#fbfaf6"/>`;
+    s += `<text x="${f2(c[0])}" y="${f2(c[1])}" font-family="Cinzel, serif" font-weight="700" font-size="${f2(hh * 0.78)}" fill="#111" text-anchor="middle" dy=".36em" direction="ltr">${new Date().getDate()}</text>`;
+  }
+  // text
+  if (S.text.trim()) {
+    const tf = byId(C.textFonts, S.textFont) || C.textFonts[0];
+    const tc = (byId(C.textColors, S.textColor) || {}).hex || ink;
+    const n = Array.from(S.text).length;
+    let fs = rm * 0.15 * S.textSize / 100; fs = Math.min(fs, (rm * 1.5) / Math.max(1, n * 0.55) * S.textSize / 100);
+    const y = (S.textPos === "top" ? -1 : 1) * rm * 0.4;
+    s += `<text x="0" y="${f2(y)}" font-family="${tf.family}, serif" font-weight="700" font-size="${f2(fs)}" fill="${tc}" text-anchor="middle" dy=".36em" direction="${isAr(S.text) ? "rtl" : "ltr"}">${esc(S.text)}</text>`;
+  }
+  return `<clipPath id="${p}dclip"><path d="${dd}"/></clipPath><g clip-path="url(#${p}dclip)">${s}</g>`;
+}
+function photoBase(g) {
+  const dw = g.db.w, dh = g.db.h, iw = photo.w, ih = photo.h;
+  return iw / ih > dw / dh ? [dh * iw / ih, dh] : [dw, dw * ih / iw];
+}
+function photoSVG(g, forPrint) {
+  const [bw, bh] = photoBase(g), P = S.ph;
+  const href = forPrint ? photo.url : (photo.blobUrl || photo.url);
+  return `<g id="phG" transform="translate(${f2(P.x)} ${f2(P.y)}) rotate(${f2(P.r)}) scale(${f2(P.s)})" opacity="${P.o / 100}"><image id="phImg" x="${f2(-bw / 2)}" y="${f2(-bh / 2)}" width="${f2(bw)}" height="${f2(bh)}" preserveAspectRatio="none" href="${href}" xlink:href="${href}"/></g>`;
+}
+function handsSVG(g, p) {
+  const rm = g.rmin;
+  let s = "";
+  if (S.hands) {
+    const hw = rm * 0.1, mw = rm * 0.078;
+    const hl = rm * 0.56, ml = rm * 0.86;
+    const lume = "#f2ead0", A = handAngles();
+    const one = (id, L, w) => { const lp = lumePath(S.hands, L, w); return `<g id="${id}" transform="rotate(${f2(A[id])})"><path d="${handPath(S.hands, L, w)}" fill="url(#${p}hand)" fill-rule="evenodd" stroke="#000" stroke-opacity=".35" stroke-width=".08"/>${lp ? `<path d="${lp}" fill="${lume}" fill-opacity=".92"/>` : ""}<path d="M0 ${-L * 0.02}V${-L * 0.96}" stroke="#fff" stroke-opacity=".25" stroke-width=".06"/></g>`; };
+    s += one("hH", hl, hw) + one("hM", ml, mw);
+    if (S.seconds !== "none") {
+      const sc = S.seconds === "red" ? "#c8202a" : (byId(C.handColors, S.handColor) || C.handColors[0]).stops[0];
+      s += `<g id="hS" transform="rotate(${f2(A.hS)})"><path d="M0 ${rm * 0.2}V${-rm * 0.92}" stroke="${sc}" stroke-width=".26" stroke-linecap="round"/><circle cy="${rm * 0.15}" r="${rm * 0.045}" fill="${sc}"/></g>`;
+    }
+    s += `<circle r="${f2(rm * 0.05)}" fill="url(#${p}hand)" stroke="#000" stroke-opacity=".3" stroke-width=".06"/>`;
+    if (S.seconds !== "none") s += `<circle r="${f2(rm * 0.022)}" fill="${S.seconds === "red" ? "#c8202a" : "#ddd"}"/>`;
+  } else {
+    s += `<circle r=".7" fill="url(#${p}mCase)"/>`;
+  }
+  return `<g filter="url(#${p}hshadow)">${s}</g>`;
+}
+function glassSVG(g, p) {
+  const d = pathD(g.bezI), db = bbox(g.bezI);
+  return `<clipPath id="${p}gclip"><path d="${d}"/></clipPath><g clip-path="url(#${p}gclip)" pointer-events="none">
+    <path d="${d}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.6" filter="url(#${p}blur)"/>
+    <linearGradient id="${p}gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <ellipse cx="${f2(db.x0 + db.w * 0.25)}" cy="${f2(db.y0 + db.h * 0.12)}" rx="${f2(db.w * 0.72)}" ry="${f2(db.h * 0.42)}" transform="rotate(-32 ${f2(db.x0 + db.w * .25)} ${f2(db.y0 + db.h * .12)})" fill="url(#${p}gl)"/>
+  </g>`;
+}
+
+/* ------------------------------ views ------------------------------ */
+function frontSVG(p = "w") {
+  const g = geom();
+  return `<defs>${defsCommon(g, p)}</defs>
+  <g>${strapSVG(g, p)}</g>
+  <g filter="url(#${p}shadow)">${lugsSVG(g, p)}${crownSVG(g, p)}<path d="${pathD(g.caseP)}" fill="url(#${p}mCase)" stroke="#fff" stroke-opacity=".3" stroke-width=".15"/></g>
+  ${bezelSVG(g, p)}
+  ${dialInner(g, p, false)}
+  ${handsSVG(g, p)}
+  ${glassSVG(g, p)}`;
+}
+function backSVG(p = "w") {
+  const g = geom(), T = tone();
+  const plate = outlinePts(g.sh, g.W, g.H, 1.1), step2 = outlinePts(g.sh, g.W, g.H, 2.3);
+  const rr = Math.min(g.W, g.H) / 2 - 2.3; // safe circle inside the back plate
+  let rmin = Infinity; for (let i = 0; i < 72; i++) rmin = Math.min(rmin, rayHit(step2, i * 5 * D2R));
+  const mtl = byId(C.metals, S.metal) || C.metals[0];
+  let s = `<defs>${defsCommon(g, p)}
+    <radialGradient id="${p}brush" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="${T[2]}"/><stop offset=".6" stop-color="${T[4]}"/><stop offset="1" stop-color="${T[1]}"/></radialGradient></defs>`;
+  s += `<g>${strapSVG(g, p)}</g>`;
+  s += `<g filter="url(#${p}shadow)"><g transform="scale(-1 1)">${lugsSVG(g, p)}</g>${crownSVG(g, p, true)}<path d="${pathD(g.caseP)}" fill="url(#${p}mCase)"/></g>`;
+  s += `<path d="${pathD(plate)}" fill="url(#${p}brush)" stroke="#000" stroke-opacity=".3" stroke-width=".15"/>`;
+  // brushed circular grain
+  let grain = ""; for (let r = 1; r < rmin; r += 0.6) grain += `<circle r="${f2(r)}" fill="none" stroke="#fff" stroke-opacity="${(r * 7 % 3) > 1.5 ? .07 : .03}" stroke-width=".18"/>`;
+  s += `<clipPath id="${p}bclip"><path d="${pathD(plate)}"/></clipPath><g clip-path="url(#${p}bclip)">${grain}</g>`;
+  s += `<path d="${pathD(step2)}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".25"/><path d="${pathD(outlinePts(g.sh, g.W, g.H, 2.5))}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".12"/>`;
+  const eng = S.engraving.trim();
+  const engFill = shade(T[3], -0.35);
+  const engrave = (x, y, txt, fs, fam, extra = "") => `<text x="${x}" y="${y + .12}" font-family="${fam}" font-weight="700" font-size="${fs}" fill="#fff" fill-opacity=".5" text-anchor="middle" dy=".36em" ${extra}>${esc(txt)}</text><text x="${x}" y="${y}" font-family="${fam}" font-weight="700" font-size="${fs}" fill="${engFill}" fill-opacity=".85" text-anchor="middle" dy=".36em" ${extra}>${esc(txt)}</text>`;
+  const famFor = t => isAr(t) ? "Amiri, serif" : "Cinzel, serif";
+  const dirFor = t => `direction="${isAr(t) ? "rtl" : "ltr"}"`;
+  const label = `MTM · ${mtl.back}`;
+  if (S.movement === "auto") {
+    const rw = Math.min(rmin, rr) * 0.66;
+    s += `<circle r="${f2(rw + .6)}" fill="url(#${p}mV)"/><circle r="${f2(rw)}" fill="#0d0d0d"/>`;
+    // movement plate with stripes
+    s += `<clipPath id="${p}wclip"><circle r="${f2(rw)}"/></clipPath><g clip-path="url(#${p}wclip)">`;
+    s += `<circle r="${f2(rw)}" fill="#cbbf9f"/>`;
+    for (let x = -rw; x < rw; x += 1.1) s += `<rect x="${f2(x)}" y="${f2(-rw)}" width=".55" height="${f2(rw * 2)}" fill="#fff" fill-opacity=".14" transform="rotate(-30)"/>`;
+    s += `<circle cx="${f2(rw * .45)}" cy="${f2(-rw * .35)}" r="${f2(rw * .28)}" fill="none" stroke="#8d7f5e" stroke-width=".5"/><circle cx="${f2(rw * .45)}" cy="${f2(-rw * .35)}" r="${f2(rw * .2)}" fill="none" stroke="#e8dcbb" stroke-width=".25"/>`;
+    for (const [jx, jy] of [[-.5, .2], [.1, .55], [.45, -.35], [-.2, -.55], [.6, .3]]) s += `<circle cx="${f2(rw * jx)}" cy="${f2(rw * jy)}" r=".45" fill="#b0202d"/><circle cx="${f2(rw * jx - .12)}" cy="${f2(rw * jy - .12)}" r=".13" fill="#fff" fill-opacity=".7"/>`;
+    s += `<g id="rotor"><path d="M${f2(-rw * .97)} 0A${f2(rw * .97)} ${f2(rw * .97)} 0 0 1 ${f2(rw * .97)} 0L${f2(rw * .18)} 0A${f2(rw * .18)} ${f2(rw * .18)} 0 0 0 ${f2(-rw * .18)} 0Z" fill="url(#${p}mCase)" stroke="#000" stroke-opacity=".3" stroke-width=".12"/><path d="M${f2(-rw * .9)} ${f2(-rw * .02)}A${f2(rw * .9)} ${f2(rw * .9)} 0 0 1 ${f2(rw * .9)} ${f2(-rw * .02)}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".6"/><text y="${f2(-rw * .55)}" font-family="Cinzel, serif" font-weight="700" font-size="${f2(rw * .16)}" fill="${engFill}" text-anchor="middle" direction="ltr">MTM</text></g><circle r="${f2(rw * .12)}" fill="url(#${p}mV)"/>`;
+    s += `</g><circle r="${f2(rw)}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".2"/>`;
+    // glass shine
+    s += `<path d="M${f2(-rw * .7)} ${f2(-rw * .45)}A${f2(rw * .85)} ${f2(rw * .85)} 0 0 1 ${f2(rw * .35)} ${f2(-rw * .78)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".7" stroke-linecap="round"/>`;
+    const tr = (rw + Math.min(rmin, rr)) / 2 + 0.3;
+    s += `<path id="${p}arcT" d="M${f2(-tr)} 0A${f2(tr)} ${f2(tr)} 0 0 1 ${f2(tr)} 0" fill="none"/><path id="${p}arcB" d="M${f2(-tr - .8)} 0A${f2(tr + .8)} ${f2(tr + .8)} 0 0 0 ${f2(tr + .8)} 0" fill="none"/>`;
+    const fs = Math.min(2.1, (Math.min(rmin, rr) - rw) * 0.55);
+    if (eng) s += `<text font-family="${famFor(eng)}" font-weight="700" font-size="${f2(fs)}" fill="${engFill}" ${dirFor(eng)}><textPath href="#${p}arcT" xlink:href="#${p}arcT" startOffset="50%" text-anchor="middle">${esc(eng)}</textPath></text>`;
+    s += `<text font-family="Cinzel, serif" font-weight="700" font-size="${f2(fs * .62)}" fill="${engFill}" fill-opacity=".7" direction="ltr" dy="${f2(fs * .2)}"><textPath href="#${p}arcB" xlink:href="#${p}arcB" startOffset="50%" text-anchor="middle">${label} · AUTOMATIC</textPath></text>`;
+  } else {
+    const r0 = Math.min(rmin, rr);
+    s += `<circle r="${f2(r0 * .28)}" fill="none" stroke="${engFill}" stroke-opacity=".4" stroke-width=".25"/><text y="${f2(-r0 * .62)}" font-family="Cinzel, serif" font-weight="700" font-size="${f2(r0 * .1)}" fill="${engFill}" fill-opacity=".75" text-anchor="middle" direction="ltr">MTM</text>`;
+    if (eng) {
+      const words = eng.split(/\s+/); const lines = [""]; for (const w of words) { const cur = lines[lines.length - 1]; if ((cur + " " + w).trim().length > 13 && cur) lines.push(w); else lines[lines.length - 1] = (cur + " " + w).trim(); }
+      const fs = Math.min(r0 * 0.2, (r0 * 1.5) / Math.max(4, Math.max(...lines.map(l => Array.from(l).length)) * 0.6));
+      lines.forEach((ln, i) => { s += engrave(0, f2((i - (lines.length - 1) / 2) * fs * 1.35), ln, f2(fs), famFor(ln), dirFor(ln)); });
+    } else {
+      s += `<text y="0" font-family="Tajawal, sans-serif" font-size="${f2(r0 * .1)}" fill="${engFill}" fill-opacity=".45" text-anchor="middle" dy=".36em" direction="rtl">مكان النقش</text>`;
+    }
+    s += `<text y="${f2(r0 * .72)}" font-family="Cinzel, serif" font-weight="700" font-size="${f2(r0 * .075)}" fill="${engFill}" fill-opacity=".7" text-anchor="middle" direction="ltr">${label} · QUARTZ</text>`;
+  }
+  return s;
+}
+function sideSVG(p = "w") {
+  const g = geom(), T = tone();
+  const Lc = g.H, T0 = (S.movement === "auto" ? 11.5 : 9.2) + (S.bezel === "rotating" ? 0.8 : 0);
+  const midH = T0 * 0.5, top = -T0 * 0.55;
+  const st = byId(C.straps, S.strap);
+  let s = `<defs>${defsCommon(g, p)}${grad(p + "sv", [T[3], T[0], T[2], T[1], T[3]], 0, 0, 0, 1)}</defs>`;
+  const xe = Lc / 2 + 3.2;
+  // strap
+  if (st) {
+    const th = { leather: 3, rubber: 3.4, nylon: 1.4, links: 3.6, mesh: 2.2 }[st.type] || 3;
+    const col = st.color || null;
+    for (const sx of [-1, 1]) {
+      const d = `M${sx * (xe - 1)} ${-1}C${sx * (xe + 7)} ${0} ${sx * (xe + 10)} ${8} ${sx * 33} ${26}`;
+      s += `<path d="${d}" fill="none" stroke="${col || `url(#${p}sv)`}" stroke-width="${th}" stroke-linecap="butt" mask="url(#${p}fade)"/>`;
+      if (st.type === "links") s += `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="${th}" stroke-dasharray=".35 3.1" mask="url(#${p}fade)"/>`;
+      if (st.type === "leather") s += `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="${th}" stroke-dasharray="0" mask="url(#${p}fade)" transform="translate(0 .9)" opacity=".5"/>`;
+    }
+  }
+  // lugs
+  for (const sx of [-1, 1]) s += `<path d="M${sx * (Lc / 2 - 3)} ${-midH / 2}L${sx * xe} ${-midH / 2 + .4}Q${sx * (xe + 1.2)} ${midH / 2} ${sx * (xe - .6)} ${midH / 2 + 2}L${sx * (Lc / 2 - 3)} ${midH / 2}Z" fill="url(#${p}sv)"/>`;
+  // caseback
+  s += `<rect x="${f2(-Lc * .42)}" y="${f2(midH / 2 - .5)}" width="${f2(Lc * .84)}" height="${f2(T0 * .25)}" rx="1.6" fill="url(#${p}sv)" opacity=".92"/>`;
+  // middle case
+  s += `<rect x="${f2(-Lc / 2)}" y="${f2(-midH / 2)}" width="${f2(Lc)}" height="${f2(midH)}" rx="1.4" fill="url(#${p}sv)" stroke="#000" stroke-opacity=".25" stroke-width=".12" filter="url(#${p}shadow)"/>`;
+  // bezel
+  const bh = S.bezel === "rotating" ? 2.2 : 1.4, bx = Lc / 2 - 0.6, by = -midH / 2 - bh;
+  s += `<rect x="${f2(-bx)}" y="${f2(by)}" width="${f2(bx * 2)}" height="${f2(bh + .2)}" rx=".6" fill="url(#${p}sv)"/>`;
+  if (S.bezel === "coin" || S.bezel === "rotating") s += `<path d="M${f2(-bx + .4)} ${f2(by + bh / 2)}H${f2(bx - .4)}" stroke="#000" stroke-opacity=".4" stroke-width="${f2(bh * .7)}" stroke-dasharray=".22 .22"/>`;
+  if (S.bezel === "diamond") for (let x = -bx + 1; x < bx - .5; x += 1.15) s += `<circle cx="${f2(x)}" cy="${f2(by + bh / 2)}" r=".5" fill="url(#${p}gem)"/>`;
+  // crystal
+  const cx = bx - 1.2;
+  s += `<path d="M${f2(-cx)} ${f2(by)}Q0 ${f2(by - 2.2)} ${f2(cx)} ${f2(by)}Z" fill="#cfe6ff" fill-opacity=".22" stroke="#fff" stroke-opacity=".55" stroke-width=".15"/>`;
+  // crown facing the viewer
+  s += `<rect x="-1.4" y="${f2(-1.2)}" width="2.8" height="1.6" fill="url(#${p}mV)"/>`;
+  s += `<circle cx="0" cy="${f2(-.2)}" r="2.5" fill="url(#${p}mCase)" stroke="#000" stroke-opacity=".35" stroke-width=".12"/><circle cx="0" cy="${f2(-.2)}" r="2.2" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".35" stroke-dasharray=".18 .2"/><circle cx="0" cy="${f2(-.2)}" r="1.1" fill="url(#${p}mBez)"/>`;
+  return `<g transform="translate(0 4) scale(1.15)">${s}</g>`;
+}
+
+/* ------------------------------ render ------------------------------ */
+const svg = $("#preview");
+function render() {
+  svg.innerHTML = view === "back" ? backSVG() : view === "side" ? sideSVG() : frontSVG();
+  svg.classList.toggle("grab", view === "front" && !!(photo && S.photoOn));
+  tick(true);
+}
+let lastSec = -1, rotorA = 0, lastT = performance.now();
+function handAngles() {
+  const now = new Date(), sec = now.getSeconds() + (S.movement === "auto" ? now.getMilliseconds() / 1000 : 0);
+  const m = now.getMinutes() + sec / 60, h = (now.getHours() % 12) + m / 60;
+  return { hH: h * 30, hM: m * 6, hS: sec * 6 };
+}
+function setRot(id, deg) { const el = document.getElementById(id); if (el) el.setAttribute("transform", `rotate(${f2(deg)})`); }
+function tick(force) {
+  const now = new Date(), auto = S.movement === "auto";
+  const sec = now.getSeconds() + (auto ? now.getMilliseconds() / 1000 : 0);
+  if (force === true || auto || sec !== lastSec) {
+    lastSec = sec;
+    const m = now.getMinutes() + sec / 60, h = (now.getHours() % 12) + m / 60;
+    setRot("hH", h * 30); setRot("hM", m * 6); setRot("hS", sec * 6);
+  }
+  const t = performance.now();
+  if (view === "back" && auto) { rotorA += (t - lastT) * 0.04; setRot("rotor", 35 * Math.sin(rotorA * D2R) + rotorA * 0.25); }
+  lastT = t;
+}
+(function loop() { tick(); requestAnimationFrame(loop); })();
+
+function updatePhotoTransform() {
+  const el = document.getElementById("phG"); if (!el) return render();
+  const P = S.ph;
+  el.setAttribute("transform", `translate(${f2(P.x)} ${f2(P.y)}) rotate(${f2(P.r)}) scale(${f2(P.s)})`);
+  el.setAttribute("opacity", P.o / 100);
+}
+
+/* ------------------------------ pricing ------------------------------ */
+function lines() {
+  const out = [], add = (k, v, o) => out.push({ k, v, price: o && !o.lux ? (o.price || 0) : 0, lux: !!(o && o.lux) });
+  const sh = byId(C.shapes, S.shape), sz = byId(C.sizes, S.size), mt = byId(C.metals, S.metal), bz = byId(C.bezels, S.bezel);
+  const g = geom();
+  out.push({ k: "الأساس", v: "علبة وزجاج وتركيب", price: C.basePrice });
+  add("الشكل", sh.label, sh);
+  add("المقاس", `${sz.label} ${fmt(sz.mm)} مم (${fmt(Math.round(g.W))}×${fmt(Math.round(g.H))})`, sz);
+  add("المعدن", mt.label, mt);
+  add("الإطار", bz.label, bz);
+  if (S.dialColor) {
+    const qc = C.dialColors.find(c => c.hex.toLowerCase() === S.dialColor.toLowerCase());
+    const fin = byId(C.finishes, S.finish);
+    add("المينا", `${qc ? qc.name : S.dialColor.toUpperCase()} · ${fin.label}`, fin);
+  } else out.push({ k: "المينا", v: "لم تُحدد بعد", price: 0 });
+  const nm = byId(C.numerals, S.numerals);
+  add("الأرقام", nm.label + (S.numerals !== "none" ? ` (${fmt(S.numCount)})` : ""), nm);
+  if (S.diamonds) add("مؤشرات", C.diamondIndices.label, { lux: true });
+  if (photo && S.photoOn) out.push({ k: "صورة المينا", v: "نعم — مرفقة مع الرسالة", price: C.photoPrice });
+  if (S.text.trim()) { const tf = byId(C.textFonts, S.textFont); out.push({ k: "نص المينا", v: `«${S.text.trim()}» · خط ${tf.label} · ${S.textPos === "top" ? "فوق" : "تحت"}`, price: C.textPrice }); }
+  const dt = byId(C.dates, S.date); add("التاريخ", dt.label, dt);
+  if (S.hands) {
+    const hs = byId(C.hands, S.hands), hc = byId(C.handColors, S.handColor), sc = byId(C.seconds, S.seconds);
+    out.push({ k: "العقارب", v: `${hs.label} · ${hc.label} · ثواني: ${sc.label}`, price: (hs.price || 0) + (hc.price || 0) + (sc.price || 0) });
+  } else out.push({ k: "العقارب", v: "لم تُحدد بعد", price: 0 });
+  const mv = byId(C.movements, S.movement); add("الحركة", mv.label, mv);
+  const st = byId(C.straps, S.strap); if (st) add("الحزام", st.label, st); else out.push({ k: "الحزام", v: "لم يُحدد بعد", price: 0 });
+  if (S.engraving.trim()) out.push({ k: "النقش الخلفي", v: `«${S.engraving.trim()}»`, price: C.engravingPrice });
+  if (S.gift) out.push({ k: "باقة الهدية", v: C.giftLabel, price: C.giftPrice });
+  return out;
+}
+function totals() { const L = lines(); return { total: L.reduce((a, l) => a + (l.price || 0), 0), lux: L.filter(l => l.lux).map(l => l.v), L }; }
+const money = n => `${fmt(n)} ${C.currency}`;
+
+/* ------------------------------ checks ------------------------------ */
+function checks() {
+  const out = [], ok = t => out.push({ ok: true, t }), warn = t => out.push({ ok: false, t });
+  if (!S.dialColor) warn("لون المينا لم يُحدد بعد");
+  if (!S.hands) warn("لم تختر شكل العقارب بعد");
+  if (!S.strap) warn("لم تختر الحزام بعد");
+  if (S.hands === "skeleton") (S.movement === "quartz" ? warn("العقارب الهيكلية مع كوارتز: تحقق — الطابع الهيكلي يبرز أكثر مع حركة أوتوماتيك") : ok("العقارب الهيكلية مع حركة أوتوماتيك"));
+  const st = byId(C.straps, S.strap);
+  if (S.bezel === "rotating" && st) (st.type === "leather" ? warn("حزام جلد مع إطار غوص: تحقق — الجلد ما يناسب الماء، نقترح مطاط أو ستيل") : ok("الحزام يناسب إطار الغوص"));
+  if (S.bezel === "rotating" && S.shape !== "round") warn("الإطار المدرّج الدوّار مصمم للعلبة الدائرية: تحقق مع الشكل المختار");
+  if (photo && S.photoOn) {
+    const m = Math.min(photo.ow, photo.oh);
+    m < C.minPhotoPx ? warn(`دقة الصورة ${fmt(m)} بكسل: تحقق — الجودة ضعيفة في الطباعة (يفضل ${fmt(C.minPhotoPx)} فأكثر)`) : ok(`دقة الصورة ممتازة للطباعة (${fmt(m)} بكسل)`);
+    if (S.ph.o > 85 && S.numerals !== "none") warn("الصورة قوية فوق الأرقام: خفف الشفافية حتى تبين الأرقام");
+  }
+  if (S.text.trim() && S.textPos === "bottom" && S.date === "at6") warn("النص تحت يتداخل مع نافذة التاريخ عند ٦: انقل النص فوق أو التاريخ عند ٣");
+  if (S.size === "s" && S.numCount === 12 && S.numerals === "roman") warn("١٢ رقم روماني على المقاس الصغير مزدحمة: جرّب ٤ أرقام");
+  if (S.diamonds && S.numCount === 12 && ["arabic", "english", "roman"].includes(S.numerals)) warn("مؤشرات الألماس مع ١٢ رقم تصير صغيرة: جرّب ٤ أرقام أو مؤشرات خطوط");
+  if (S.hands && S.dialColor) {
+    const hc = (byId(C.handColors, S.handColor) || C.handColors[0]).stops[0];
+    contrast(hc, S.dialColor) < 1.6 ? warn("لون العقارب قريب من لون المينا: قد تصعب القراءة") : ok("العقارب واضحة على المينا");
+  }
+  if (S.dialColor && S.text.trim()) { const tc = (byId(C.textColors, S.textColor) || {}).hex; if (tc && contrast(tc, S.dialColor) < 1.6) warn("لون النص قريب من لون المينا"); }
+  if (S.movement === "auto" && (S.size === "s")) ok("الأوتوماتيك يتوفر بالمقاس الصغير، والعلبة تكون أسمك قليلاً");
+  if (out.every(c => c.ok) && out.length < 2) ok("كل الاختيارات متوافقة");
+  return out;
+}
+
+/* ------------------------------ UI build ------------------------------ */
+const STEPS = ["الشكل", "المقاس", "المعدن", "الإطار", "المينا", "العقارب", "الحركة", "الحزام", "النقش", "الهدية", "الإرسال"];
+const priceTag = o => o.lux ? `<span class="p q">عرض سعر</span>` : `<span class="p">${o.price ? "+" + money(o.price) : "مشمول"}</span>`;
+const optBtn = (key, val, label, o, icon, cls = "") => `<button type="button" class="opt ${cls}" data-set="${key}" data-val="${val}" aria-pressed="false">${icon || ""}<span class="l">${label}</span>${o ? priceTag(o) : ""}</button>`;
+const mini = (vb, inner) => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+
+function iconDefs() {
+  let s = "";
+  for (const [k, T] of Object.entries(C.tones)) s += grad("ic_" + k, T, 0, 0, 1, 1);
+  s += `<radialGradient id="ic_gem" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#cfe0f2"/><stop offset="1" stop-color="#5f7d9e"/></radialGradient>`;
+  $("#icDefs").innerHTML = s;
+}
+function shapeIcon(sh) {
+  const W = 38 * sh.wf, H = 38 * sh.hf, o = outlinePts(sh, W, H, 0), i = outlinePts(sh, W, H, 3.2);
+  return mini("-25 -25 50 50", `<path d="${pathD(o)}" fill="url(#ic_silver)"/><path d="${pathD(i)}" fill="#0b0b0b" stroke="#C9A84C" stroke-opacity=".5" stroke-width=".6" stroke-dasharray="1.4 1"/>`);
+}
+function bezelIcon(id) {
+  const base = `<circle r="21" fill="url(#ic_silver)"/>`;
+  if (id === "smooth") return mini("-24 -24 48 48", base + `<circle r="15" fill="#111"/>`);
+  if (id === "coin") return mini("-24 -24 48 48", base + `<circle r="18" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-dasharray="1 1"/><circle r="15" fill="#111"/>`);
+  if (id === "rotating") { let t = ""; for (let i = 0; i < 12; i++) { const a = i * 30 * D2R, p = polar(a, 19), q = polar(a, i % 3 ? 17.5 : 16); t += `<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" stroke="#eee" stroke-width="1"/>`; } return mini("-24 -24 48 48", base + `<circle r="18.5" fill="none" stroke="#151515" stroke-width="5"/>${t}<circle r="14" fill="#1a1a1a"/>`); }
+  let d = ""; for (let i = 0; i < 20; i++) { const p = polar(i * 18 * D2R, 18); d += `<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="url(#ic_gem)"/>`; }
+  return mini("-24 -24 48 48", `<circle r="21" fill="url(#ic_gold)"/>${d}<circle r="15" fill="#111"/>`);
+}
+function finishIcon(id) {
+  let s = `<circle r="21" fill="#1B2A4A"/>`;
+  if (id === "sunburst") for (let i = 0; i < 36; i++) { const a = polar(i * 10 * D2R, 22), b = polar((i + 1) * 10 * D2R, 22), I = Math.cos(2 * ((i + .5) * 10 * D2R - Math.PI / 4)); s += `<path d="M0 0L${a[0]} ${a[1]}L${b[0]} ${b[1]}Z" fill="${I > 0 ? "#fff" : "#000"}" fill-opacity="${f2(.25 * I * I)}"/>`; }
+  if (id === "grid") { for (let k = -24; k < 24; k += 3.2) s += `<path d="M${k} -24L${k + 48} 24M${k} 24L${k + 48} -24" stroke="#000" stroke-opacity=".45" stroke-width=".6" transform="translate(-24 0)"/>`; }
+  return mini("-24 -24 48 48", `<clipPath id="fc_${id}"><circle r="21"/></clipPath><g clip-path="url(#fc_${id})">${s}</g><circle r="21" fill="none" stroke="url(#ic_silver)" stroke-width="2.4"/>`);
+}
+function numIcon(n) {
+  let s = `<circle r="21" fill="#F3EBDD" stroke="url(#ic_silver)" stroke-width="2.4"/>`;
+  [0, 3, 6, 9].forEach(i => {
+    const a = i * 30 * D2R;
+    if (n.id === "lines") { const p = polar(a, 18), q = polar(a, 13); s += `<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" stroke="#111" stroke-width="2.2"/>`; }
+    else if (n.glyphs) { const c = polar(a, n.id === "roman" ? 13.5 : 14); s += `<text x="${c[0]}" y="${c[1]}" font-family="${n.font}" font-weight="700" font-size="${n.id === "roman" ? 6 : 8}" text-anchor="middle" dy=".36em" fill="#111">${n.glyphs[i]}</text>`; }
+  });
+  if (n.id === "none") s += `<circle r="1.4" fill="#111"/>`;
+  return mini("-24 -24 48 48", s);
+}
+function dateIcon(id) {
+  let s = `<circle r="21" fill="#1B2A4A" stroke="url(#ic_silver)" stroke-width="2.4"/>`;
+  if (id === "at3") s += `<rect x="9" y="-3.5" width="9" height="7" rx="1" fill="#fff"/><text x="13.5" y="0" font-size="5.5" text-anchor="middle" dy=".36em" font-family="Cinzel" font-weight="700">16</text>`;
+  if (id === "at6") s += `<rect x="-4.5" y="10" width="9" height="7" rx="1" fill="#fff"/><text x="0" y="13.5" font-size="5.5" text-anchor="middle" dy=".36em" font-family="Cinzel" font-weight="700">16</text>`;
+  return mini("-24 -24 48 48", s);
+}
+function handIcon(id) {
+  return mini("-24 -24 48 48", `<circle r="21" fill="#1a1a1a"/><g transform="rotate(-50)"><path d="${handPath(id, 12, 4.4)}" fill="url(#ic_silver)" fill-rule="evenodd"/></g><g transform="rotate(60)"><path d="${handPath(id, 18, 3.4)}" fill="url(#ic_silver)" fill-rule="evenodd"/></g><circle r="1.6" fill="url(#ic_silver)"/>`);
+}
+function strapIcon(st) {
+  let fill = st.color || "url(#ic_silver)", ex = "";
+  if (st.type === "leather") ex = `<path d="M-6.6 -22V22M6.6 -22V22" stroke="#d9c9a8" stroke-opacity=".7" stroke-width=".7" stroke-dasharray="2 1.4"/><circle cy="10" r="1.2" fill="#000"/><circle cy="15" r="1.2" fill="#000"/>`;
+  if (st.type === "rubber") for (let y = -20; y < 22; y += 4) ex += `<path d="M-6 ${y}H6" stroke="#000" stroke-width="1.2"/>`;
+  if (st.type === "nylon") for (let y = -21; y < 22; y += 1.6) ex += `<path d="M-8 ${y}H8" stroke="#000" stroke-opacity=".25" stroke-width=".6"/>`;
+  if (st.type === "links") for (let y = -22; y < 22; y += 5.5) ex += `<rect x="-8" y="${y}" width="5" height="5" rx="1" fill="url(#ic_silver)" stroke="#333" stroke-width=".4"/><rect x="-2.6" y="${y}" width="5.2" height="5" rx="1" fill="url(#ic_silver)" stroke="#333" stroke-width=".4"/><rect x="3" y="${y}" width="5" height="5" rx="1" fill="url(#ic_silver)" stroke="#333" stroke-width=".4"/>`;
+  if (st.type === "mesh") for (let k = -30; k < 30; k += 1.6) ex += `<path d="M${k} -24L${k + 20} 24" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>`;
+  return mini("-24 -24 48 48", `<clipPath id="sc_${st.id}"><rect x="-8" y="-22" width="16" height="44" rx="2"/></clipPath><g clip-path="url(#sc_${st.id})"><rect x="-8" y="-22" width="16" height="44" fill="${st.type === "links" ? "#222" : fill}"/>${ex}</g>`);
+}
+const sizeIcon = (mm) => mini("-24 -24 48 48", `<circle r="${(mm - 26) * 1.25}" fill="url(#ic_silver)"/><circle r="${(mm - 26) * 1.25 - 2.6}" fill="#111"/>`);
+const metalIcon = m => mini("-24 -24 48 48", `<circle r="20" fill="url(#ic_${m.tone})"/><circle r="13" fill="#0e0e0e"/><path d="M-11 -12A16 16 0 0 1 8 -16" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" fill="none" stroke-linecap="round"/>`);
+const mvIcon = id => id === "auto" ? mini("-24 -24 48 48", `<circle r="20" fill="#cbbf9f"/><path d="M-18 0A18 18 0 0 1 18 0L3 0A3 3 0 0 0 -3 0Z" fill="url(#ic_silver)" stroke="#333" stroke-width=".5"/><circle r="2.4" fill="url(#ic_silver)"/><circle cx="7" cy="9" r="1.4" fill="#b0202d"/><circle cx="-8" cy="7" r="1.4" fill="#b0202d"/>`) : mini("-24 -24 48 48", `<circle r="20" fill="url(#ic_silver)"/><circle r="11" fill="#d9dbde" stroke="#888" stroke-width=".8"/><text y="0" text-anchor="middle" dy=".36em" font-family="Cinzel" font-weight="700" font-size="9" fill="#333">Q</text>`);
+const giftIcon = () => mini("-24 -24 48 48", `<rect x="-17" y="-6" width="34" height="24" rx="2" fill="#151515" stroke="#C9A84C" stroke-width="1.2"/><rect x="-19" y="-13" width="38" height="8" rx="1.5" fill="#1d1d1d" stroke="#C9A84C" stroke-width="1.2"/><path d="M0 -13V18" stroke="#C9A84C" stroke-width="2.2"/><path d="M0 -13C-6 -22 -13 -16 0 -13C13 -16 6 -22 0 -13" fill="none" stroke="#C9A84C" stroke-width="1.6"/><circle cx="-14" cy="-20" r="3" fill="#b8323f"/><circle cx="-11" cy="-22" r="2.2" fill="#d6505e"/>`);
+
+function luxBox(inner) { return `<div class="lux"><div class="lh"><b>معاليك</b><span>خامات ثمينة · ${C.quoteNote.replace("+ ", "")}</span></div>${inner}</div>`; }
+function nav(i) { return `<div class="nav">${i > 0 ? `<button type="button" class="btn" data-go="${i - 1}">السابق</button>` : ""}${i < STEPS.length - 1 ? `<button type="button" class="btn gold" data-go="${i + 1}">التالي: ${STEPS[i + 1]}</button>` : ""}</div>`; }
+
+function buildPanes() {
+  const P = [];
+  P.push(`<h2>شكل العلبة</h2><p class="hint">تبدأ بعلبة معدنية فاضية بدون مينا. اختر الشكل، والمينا يتقص تلقائياً على نفس الشكل.</p>
+    <div class="grid">${C.shapes.map(s => optBtn("shape", s.id, s.label, s, shapeIcon(s))).join("")}</div>`);
+  P.push(`<h2>المقاس</h2><p class="hint">المقاس هو عرض العلبة. شوف الفرق في المعاينة.</p>
+    <div class="grid g3">${C.sizes.map(s => optBtn("size", s.id, `${s.label} · ${fmt(s.mm)} مم`, s, sizeIcon(s.mm))).join("")}</div>
+    <p class="note" id="dimNote"></p>`);
+  const std = C.metals.filter(m => !m.lux), lux = C.metals.filter(m => m.lux);
+  P.push(`<h2>المعدن</h2><p class="hint">لون العلبة والإطار، وينطبق على سوار الستيل والشبكي.</p>
+    <div class="grid g3">${std.map(m => optBtn("metal", m.id, m.label, m, metalIcon(m))).join("")}</div>
+    ${lux.length ? luxBox(`<div class="grid g3">${lux.map(m => optBtn("metal", m.id, m.label, m, metalIcon(m))).join("")}</div>`) : ""}`);
+  const bstd = C.bezels.filter(b => !b.lux), blux = C.bezels.filter(b => b.lux);
+  P.push(`<h2>الإطار</h2><p class="hint">الإطار يحيط بالزجاج ويتبع شكل العلبة.</p>
+    <div class="grid g3">${bstd.map(b => optBtn("bezel", b.id, b.label, b, bezelIcon(b.id))).join("")}</div>
+    ${blux.length ? luxBox(`<div class="grid g3">${blux.map(b => optBtn("bezel", b.id, b.label, b, bezelIcon(b.id))).join("")}</div>`) : ""}`);
+  // dial
+  const tabs = [["color", "اللون"], ["nums", "الأرقام"], ["photo", "صورة"], ["text", "نص"], ["date", "التاريخ"]];
+  P.push(`<h2>المينا — ابنها بنفسك</h2>
+    <div class="seg" role="tablist">${tabs.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="false">${l}</button>`).join("")}</div>
+    <div class="sub" data-sub="color">
+      <h3>اللون الأساسي</h3>
+      <div class="sw">${C.dialColors.map(c => `<button type="button" class="swb" style="background:${c.hex}" data-set="dialColor" data-val="${c.hex}" aria-pressed="false" title="${c.name}" aria-label="${c.name}"></button>`).join("")}</div>
+      <label class="colorin" style="margin-top:10px"><input type="color" id="dialPick" value="#0E0E0E"> لون حر من عندك</label>
+      <h3>التشطيب</h3>
+      <div class="grid g3">${C.finishes.map(f => optBtn("finish", f.id, f.label, f, finishIcon(f.id))).join("")}</div>
+    </div>
+    <div class="sub" data-sub="nums">
+      <h3>الأرقام والمؤشرات</h3>
+      <div class="grid">${C.numerals.map(n => optBtn("numerals", n.id, n.label, n, numIcon(n))).join("")}</div>
+      <h3>كم رقم يظهر؟</h3>
+      <div class="grid g2">${optBtn("numCount", "4", "٤ أرقام", null, "")}${optBtn("numCount", "12", "١٢ رقم", null, "")}</div>
+      ${luxBox(`<div class="grid g2">${optBtn("diamonds", "true", C.diamondIndices.label, { lux: true }, mini("-24 -24 48 48", `<circle r="21" fill="#111" stroke="url(#ic_gold)" stroke-width="2.4"/>${[0, 3, 6, 9].map(i => { const c = polar(i * 30 * D2R, 15); return `<circle cx="${c[0]}" cy="${c[1]}" r="3" fill="url(#ic_gem)"/>`; }).join("")}`))}${optBtn("diamonds", "false", "بدون ألماس", null, mini("-24 -24 48 48", `<circle r="21" fill="#111" stroke="url(#ic_silver)" stroke-width="2.4"/>`))}</div>`)}
+    </div>
+    <div class="sub" data-sub="photo">
+      <h3>صورة داخل المينا <span class="p" style="font-size:12px;color:var(--dim)">+${money(C.photoPrice)}</span></h3>
+      <label class="upl" id="uplBox"><input type="file" id="fileIn" accept="image/*,.heic,.heif"><b>ارفع صورة</b><span class="note" style="margin:0">JPG أو PNG أو HEIC — تبقى في جهازك فقط ولا تُرفع لأي مكان</span></label>
+      <div id="phCtl" class="hidden">
+        <p class="hint" style="margin-top:10px">اسحب الصورة في المعاينة لتحريكها، وبإصبعين كبّرها ودوّرها.</p>
+        <label class="field"><span>التكبير <b id="phSv"></b></span><input type="range" id="phS" min="30" max="400" step="1"></label>
+        <label class="field"><span>التدوير <b id="phRv"></b></span><input type="range" id="phR" min="-180" max="180" step="1"></label>
+        <label class="field"><span>الشفافية <b id="phOv"></b></span><input type="range" id="phO" min="10" max="100" step="1"></label>
+        <div class="row2"><button type="button" class="btn" id="phCenter">توسيط الصورة</button><button type="button" class="btn" id="phToggle">إخفاء الصورة</button><button type="button" class="btn" id="phRemove">حذف</button></div>
+      </div>
+    </div>
+    <div class="sub" data-sub="text">
+      <h3>نص على المينا <span class="p" style="font-size:12px;color:var(--dim)">+${money(C.textPrice)}</span></h3>
+      <label class="field"><span>اسم أو كلمة <b id="txtCount"></b></span><input class="tin" id="txtIn" maxlength="${C.textMax}" autocomplete="off" placeholder="مثلاً: أبو محمد"></label>
+      <h3>الخط</h3>
+      <div class="grid">${C.textFonts.map(f => optBtn("textFont", f.id, f.label, null, `<span class="mini-font" style="font-family:'${f.family}'">${f.id === "en" ? "Abc" : "أبجد"}</span>`)).join("")}</div>
+      <h3>المكان</h3>
+      <div class="grid g2">${optBtn("textPos", "top", "فوق", null, "")}${optBtn("textPos", "bottom", "تحت", null, "")}</div>
+      <label class="field"><span>حجم النص <b id="tsV"></b></span><input type="range" id="tsIn" min="50" max="170" step="1"></label>
+      <h3>لون النص</h3>
+      <div class="sw">${C.textColors.map(c => `<button type="button" class="swb" style="background:${c.hex || "conic-gradient(#111 0 50%,#F3EBDD 0)"}" data-set="textColor" data-val="${c.id}" aria-pressed="false" title="${c.label}" aria-label="${c.label}"></button>`).join("")}</div>
+    </div>
+    <div class="sub" data-sub="date">
+      <h3>نافذة التاريخ</h3>
+      <div class="grid g3">${C.dates.map(d => optBtn("date", d.id, d.label, d, dateIcon(d.id))).join("")}</div>
+    </div>`);
+  P.push(`<h2>العقارب</h2><p class="hint">تمشي على الوقت الحقيقي في المعاينة.</p>
+    <div class="grid">${C.hands.map(h => optBtn("hands", h.id, h.label, h, handIcon(h.id))).join("")}</div>
+    <h3>لون العقارب</h3>
+    <div class="grid">${C.handColors.map(h => optBtn("handColor", h.id, h.label, h, mini("-24 -24 48 48", `<defs>${grad("hc_" + h.id, [h.stops[0], h.stops[1]], 0, 0, 1, 0)}</defs><g transform="rotate(30)"><path d="${handPath("sword", 20, 7)}" fill="url(#hc_${h.id})"/></g>`))).join("")}</div>
+    <h3>عقرب الثواني</h3>
+    <div class="grid g3">${C.seconds.map(s => optBtn("seconds", s.id, s.label, s, mini("-24 -24 48 48", s.id === "none" ? `<circle r="2" fill="#888"/>` : `<path d="M0 6V-20" stroke="${s.id === "red" ? "#c8202a" : "#ddd"}" stroke-width="1.6"/><circle cy="4" r="3" fill="${s.id === "red" ? "#c8202a" : "#ddd"}"/>`))).join("")}</div>`);
+  P.push(`<h2>الحركة</h2><p class="hint">الأوتوماتيك يضيف روتور تشوفه في عرض الظهر.</p>
+    <div class="grid g2" style="grid-template-columns:1fr">${C.movements.map(m => `<button type="button" class="opt row" data-set="movement" data-val="${m.id}" aria-pressed="false">${mvIcon(m.id)}<span class="tx"><span class="l">${m.label}</span><span class="p" style="font-size:12px">${m.desc}</span></span>${priceTag(m)}</button>`).join("")}</div>`);
+  P.push(`<h2>الحزام</h2><p class="hint">سوار الستيل والشبكي يأخذ لون المعدن اللي اخترته.</p>
+    <div class="grid">${C.straps.map(s => optBtn("strap", s.id, s.label, s, strapIcon(s))).join("")}</div>`);
+  P.push(`<h2>النقش الخلفي <span style="font-size:13px;color:var(--dim);font-weight:500">${C.engravingPrice ? "+" + money(C.engravingPrice) : "مجاناً"}</span></h2><p class="hint">نص على ظهر الساعة حتى ${fmt(C.engravingMax)} حرف. المعاينة تنتقل للظهر.</p>
+    <label class="field"><span>نص النقش <b id="engCount"></b></span><input class="tin" id="engIn" maxlength="${C.engravingMax}" autocomplete="off" placeholder="مثلاً: إلى أبوي الغالي ٢٠٢٦"></label>`);
+  P.push(`<h2>باقة الهدية</h2><p class="hint">${C.giftLabel}.</p>
+    <div class="grid g2">${optBtn("gift", "true", "أبيها هدية", { price: C.giftPrice }, giftIcon())}${optBtn("gift", "false", "بدون باقة", null, mini("-24 -24 48 48", `<rect x="-15" y="-10" width="30" height="22" rx="2" fill="none" stroke="#777" stroke-width="1.4"/>`))}</div>`);
+  P.push(`<h2>راجع وأرسل</h2>
+    <ul class="checks" id="checksReview"></ul>
+    <table class="sumt" id="sumT"></table>
+    <div class="acts">
+      <button type="button" class="btn wa full" id="waBtn">أرسل تصميمي واتساب</button>
+      <button type="button" class="btn gold full" id="dlDesign">حمّل صورة تصميمي</button>
+      <button type="button" class="btn full" id="dlDial">احفظ صورة المينا للطباعة</button>
+      <button type="button" class="btn full" id="shareBtn">انسخ رابط التصميم</button>
+      <button type="button" class="btn full" id="resetBtn" style="opacity:.7">ابدأ من جديد</button>
+    </div>
+    <p class="note">رابط الواتساب ما يقدر يرفق صوراً، فحمّل صورة تصميمك وأرفقها بنفسك في المحادثة${"،"} ومعها صورة المينا إذا رفعت صورة. رابط التصميم يحفظ كل اختياراتك ما عدا الصورة المرفوعة.</p>`);
+  $("#panes").innerHTML = P.map((h, i) => `<section class="pane" data-pane="${i}">${h}${nav(i)}</section>`).join("");
+  $("#steps").innerHTML = STEPS.map((l, i) => `<button type="button" class="chip" data-step="${i}"><i>${fmt(i + 1)}</i>${l}</button>`).join("");
+}
+
+/* ------------------------------ sync ------------------------------ */
+function syncUI() {
+  for (const el of $$("[data-set]")) el.setAttribute("aria-pressed", String(String(S[el.dataset.set]).toLowerCase() === el.dataset.val.toLowerCase()));
+  for (const el of $$("[data-tab]")) el.setAttribute("aria-pressed", String(el.dataset.tab === dialTab));
+  for (const el of $$("[data-sub]")) el.classList.toggle("on", el.dataset.sub === dialTab);
+  for (const el of $$("[data-step]")) { const i = +el.dataset.step; el.classList.toggle("on", i === step); el.classList.toggle("seen", seen.has(i)); }
+  for (const el of $$("[data-pane]")) el.classList.toggle("on", +el.dataset.pane === step);
+  for (const el of $$("[data-view]")) el.setAttribute("aria-pressed", String(el.dataset.view === view));
+  const setv = (id, v) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = v; };
+  if (S.dialColor) setv("dialPick", S.dialColor);
+  setv("txtIn", S.text); setv("engIn", S.engraving); setv("tsIn", S.textSize);
+  $("#txtCount").textContent = `${fmt(Array.from(S.text).length)}/${fmt(C.textMax)}`;
+  $("#engCount").textContent = `${fmt(Array.from(S.engraving).length)}/${fmt(C.engravingMax)}`;
+  $("#tsV").textContent = fmt(S.textSize) + "٪";
+  const has = !!photo;
+  $("#phCtl").classList.toggle("hidden", !has);
+  $("#uplBox b").textContent = has ? "غيّر الصورة" : "ارفع صورة";
+  if (has) {
+    setv("phS", Math.round(S.ph.s * 100)); setv("phR", Math.round(S.ph.r)); setv("phO", S.ph.o);
+    $("#phSv").textContent = fmt(Math.round(S.ph.s * 100)) + "٪"; $("#phRv").textContent = fmt(Math.round(S.ph.r)) + "°"; $("#phOv").textContent = fmt(S.ph.o) + "٪";
+    $("#phToggle").textContent = S.photoOn ? "إخفاء الصورة" : "إظهار الصورة";
+  }
+  const g = geom();
+  $("#dimNote").textContent = `مقاس علبتك: ${fmt(Math.round(g.W * 10) / 10)} × ${fmt(Math.round(g.H * 10) / 10)} مم · عرض الحزام ${fmt(g.L)} مم · مقاس المينا ${fmt(Math.round(g.db.w * 10) / 10)} × ${fmt(Math.round(g.db.h * 10) / 10)} مم`;
+  // price
+  const t = totals();
+  $("#total").textContent = money(t.total);
+  const q = $("#quote"); q.classList.toggle("hidden", !t.lux.length); q.textContent = t.lux.length ? `${C.quoteNote} (${t.lux.join("، ")})` : "";
+  // checks
+  const cs = checks();
+  const li = cs.map(c => `<li class="${c.ok ? "ok" : "w"}"><b>${c.ok ? "✓ متوافق" : "! تحقق"}</b><span>${c.t}</span></li>`).join("");
+  $("#checksStage").innerHTML = li; $("#checksReview").innerHTML = li;
+  const nOk = cs.filter(c => c.ok).length, nW = cs.length - nOk;
+  $("#pill").innerHTML = `<span class="o">✓ ${fmt(nOk)}</span><span class="w">! ${fmt(nW)}</span><span class="pl">فحص التوافق</span>`;
+  $("#sumT").innerHTML = t.L.map(l => `<tr><td>${l.k}</td><td>${esc(l.v)}</td><td>${l.lux ? "عرض سعر" : (l.price ? money(l.price) : "—")}</td></tr>`).join("") + `<tr class="tot"><td>المجموع</td><td>${money(t.total)}${t.lux.length ? ` <span style="font-size:12px;color:var(--cream);font-weight:500">${C.quoteNote}</span>` : ""}</td><td></td></tr>`;
+  $("#undoBtn").disabled = !hist.length;
+}
+
+let saveT = 0;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }, 250);
+}
+function pushHist() { hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift(); }
+function set(patch, opts = {}) {
+  if (opts.hist !== false) pushHist();
+  Object.assign(S, patch);
+  if (opts.render !== false) render();
+  syncUI(); save();
+}
+function undo() {
+  if (!hist.length) return;
+  S = Object.assign(DEFAULTS(), JSON.parse(hist.pop()));
+  render(); syncUI(); save(); toast("تم التراجع خطوة");
+}
+function goStep(i) {
+  step = Math.max(0, Math.min(STEPS.length - 1, i)); seen.add(step);
+  const want = step === 8 ? "back" : (step === 6 && S.movement === "auto") ? "back" : "front";
+  if (view !== want && (step === 8 || step === 6 || view === "back")) { view = want; render(); }
+  syncUI();
+  const chip = $(`[data-step="${step}"]`); if (chip) chip.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  const panel = $("#panel"); const y = panel.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 920 ? $(".stage").offsetHeight : 0);
+  if (window.scrollY > y) window.scrollTo({ top: y, behavior: "smooth" });
+}
+let toastT = 0;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+
+/* ------------------------------ photo ------------------------------ */
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function handleFile(f) {
+  if (!f) return;
+  const heic = /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name);
+  toast(heic ? "جاري تجهيز الصورة…" : "جاري تحميل الصورة…");
+  let blob = f, img;
+  try { img = await loadImg(URL.createObjectURL(blob)); }
+  catch (e) {
+    if (!heic) { toast("ما قدرنا نقرأ الصورة، جرّب JPG أو PNG"); return; }
+    try {
+      if (!window.heic2any) await loadScript("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js");
+      blob = await window.heic2any({ blob: f, toType: "image/jpeg", quality: 0.92 });
+      if (Array.isArray(blob)) blob = blob[0];
+      img = await loadImg(URL.createObjectURL(blob));
+    } catch (e2) { toast("ما قدرنا نحوّل صورة HEIC، صدّرها JPG وجرب مرة ثانية"); return; }
+  }
+  const ow = img.naturalWidth, oh = img.naturalHeight, k = Math.min(1, 2000 / Math.max(ow, oh));
+  const cv = document.createElement("canvas"); cv.width = Math.round(ow * k); cv.height = Math.round(oh * k);
+  cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  const png = /png|webp|gif/i.test(blob.type || f.type);
+  const url = cv.toDataURL(png ? "image/png" : "image/jpeg", 0.9);
+  const out = await new Promise(r => cv.toBlob(r, png ? "image/png" : "image/jpeg", 0.9));
+  if (photo && photo.blobUrl) URL.revokeObjectURL(photo.blobUrl);
+  photo = { url, blobUrl: URL.createObjectURL(out), w: cv.width, h: cv.height, ow, oh };
+  storePhoto();
+  set({ photoOn: true, ph: { x: 0, y: 0, s: 1, r: 0, o: 100 } });
+  toast(Math.min(ow, oh) < C.minPhotoPx ? "تمت إضافة الصورة — دقتها ضعيفة للطباعة" : "تمت إضافة الصورة داخل المينا");
+}
+function storePhoto() {
+  if (!photo) { try { localStorage.removeItem(PHOTO_KEY); } catch (e) {} return; }
+  const meta = { w: photo.w, h: photo.h, ow: photo.ow, oh: photo.oh };
+  try { localStorage.setItem(PHOTO_KEY, JSON.stringify(Object.assign({ url: photo.url }, meta))); return; } catch (e) {}
+  // too large: keep a smaller copy so a refresh does not lose it
+  loadImg(photo.url).then(img => {
+    const k = Math.min(1, 1100 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    try { localStorage.setItem(PHOTO_KEY, JSON.stringify(Object.assign({ url: cv.toDataURL("image/jpeg", .85) }, meta))); } catch (e) {}
+  });
+}
+async function restorePhoto() {
+  try {
+    const raw = localStorage.getItem(PHOTO_KEY); if (!raw) return;
+    const o = JSON.parse(raw); const b = await (await fetch(o.url)).blob();
+    photo = Object.assign(o, { blobUrl: URL.createObjectURL(b) });
+  } catch (e) { photo = null; }
+}
+
+// drag / pinch on the preview
+const ptrs = new Map(); let gBase = null;
+function toMM(e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM(); if (!m) return [0, 0]; const q = pt.matrixTransform(m.inverse()); return [q.x, q.y]; }
+function rebase() {
+  const pts = [...ptrs.values()];
+  gBase = { ph: Object.assign({}, S.ph), pts: pts.map(p => p.slice()) };
+}
+svg.addEventListener("pointerdown", e => {
+  if (view !== "front" || !photo || !S.photoOn) return;
+  e.preventDefault(); svg.setPointerCapture(e.pointerId);
+  if (!ptrs.size) pushHist();
+  ptrs.set(e.pointerId, toMM(e)); rebase();
+});
+svg.addEventListener("pointermove", e => {
+  if (!ptrs.has(e.pointerId) || !gBase) return;
+  ptrs.set(e.pointerId, toMM(e));
+  const cur = [...ptrs.values()], b = gBase, P = Object.assign({}, b.ph);
+  if (cur.length === 1 && b.pts.length === 1) { P.x = b.ph.x + cur[0][0] - b.pts[0][0]; P.y = b.ph.y + cur[0][1] - b.pts[0][1]; }
+  else if (cur.length >= 2 && b.pts.length >= 2) {
+    const c0 = [(b.pts[0][0] + b.pts[1][0]) / 2, (b.pts[0][1] + b.pts[1][1]) / 2], c1 = [(cur[0][0] + cur[1][0]) / 2, (cur[0][1] + cur[1][1]) / 2];
+    const d0 = Math.hypot(b.pts[1][0] - b.pts[0][0], b.pts[1][1] - b.pts[0][1]), d1 = Math.hypot(cur[1][0] - cur[0][0], cur[1][1] - cur[0][1]);
+    const a0 = Math.atan2(b.pts[1][1] - b.pts[0][1], b.pts[1][0] - b.pts[0][0]), a1 = Math.atan2(cur[1][1] - cur[0][1], cur[1][0] - cur[0][0]);
+    P.s = Math.max(0.3, Math.min(4, b.ph.s * (d0 > 0.5 ? d1 / d0 : 1)));
+    let r = b.ph.r + (a1 - a0) / D2R; r = ((r + 540) % 360) - 180; P.r = r;
+    P.x = b.ph.x + c1[0] - c0[0]; P.y = b.ph.y + c1[1] - c0[1];
+  }
+  S.ph = P; updatePhotoTransform();
+});
+const endPtr = e => { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); rebase(); if (!ptrs.size) { gBase = null; syncUI(); save(); } };
+svg.addEventListener("pointerup", endPtr); svg.addEventListener("pointercancel", endPtr);
+svg.addEventListener("wheel", e => {
+  if (view !== "front" || !photo || !S.photoOn) return;
+  e.preventDefault();
+  S.ph.s = Math.max(0.3, Math.min(4, S.ph.s * Math.exp(-e.deltaY * 0.0015)));
+  updatePhotoTransform(); syncUI(); save();
+}, { passive: false });
+
+/* ------------------------------ export ------------------------------ */
+const fontCache = new Map();
+async function toDataURL(blob) { return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); }
+async function embedFonts(svgText) {
+  const fams = new Set(); svgText.replace(/font-family="([^",]+)/g, (_, f) => fams.add(f.trim()));
+  const chars = Array.from(new Set(Array.from(svgText.replace(/<[^>]+>/g, "")))).join("").replace(/\s+/g, "") + "0123456789";
+  let css = "";
+  for (const fam of fams) {
+    const key = fam + "|" + chars;
+    if (!fontCache.has(key)) {
+      fontCache.set(key, (async () => {
+        try {
+          const url = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, "+")}:wght@700&text=${encodeURIComponent(chars)}`;
+          let txt = await (await fetch(url)).text();
+          const urls = [...txt.matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]);
+          for (const u of urls) { const d = await toDataURL(await (await fetch(u)).blob()); txt = txt.split(u).join(d); }
+          return txt;
+        } catch (e) { return ""; }
+      })());
+    }
+    css += await fontCache.get(key);
+  }
+  return css;
+}
+async function svgToCanvas(inner, vb, wpx, hpx, bg) {
+  let src = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb}" width="${wpx}" height="${hpx}">${inner}</svg>`;
+  if (photo) src = src.split(photo.blobUrl).join(photo.url);
+  const css = await embedFonts(src);
+  if (css) src = src.replace(">", `><style>${css}</style>`);
+  const blob = new Blob([src], { type: "image/svg+xml;charset=utf-8" });
+  const img = await loadImg(URL.createObjectURL(blob));
+  const cv = document.createElement("canvas"); cv.width = wpx; cv.height = hpx;
+  const ctx = cv.getContext("2d");
+  if (bg) bg(ctx, wpx, hpx);
+  ctx.drawImage(img, 0, 0, wpx, hpx);
+  return cv;
+}
+// write a pHYs chunk so print programs read the PNG as 300 DPI
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+async function pngWithDpi(blob, dpi) {
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  const ppm = Math.round(dpi / 0.0254);
+  const chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9); chunk.set([0x70, 0x48, 0x59, 0x73], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const out = new Uint8Array(buf.length + 21); out.set(buf.subarray(0, 33)); out.set(chunk, 33); out.set(buf.subarray(33), 54);
+  return new Blob([out], { type: "image/png" });
+}
+function download(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+async function exportDesign() {
+  toast("جاري تجهيز صورة التصميم…");
+  const cv = await svgToCanvas(frontSVG("x"), "-34 -50 68 100", 1360, 2000, (ctx, w, h) => {
+    const gr = ctx.createRadialGradient(w / 2, h * .42, 40, w / 2, h * .45, h * .7);
+    gr.addColorStop(0, "#2a2416"); gr.addColorStop(.55, "#111"); gr.addColorStop(1, "#0A0A0A");
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+  });
+  const c = cv.getContext("2d");
+  c.textAlign = "center";
+  c.fillStyle = "#C9A84C"; c.font = "700 56px Cinzel, serif"; c.fillText("MTM", 680, 1880);
+  c.fillStyle = "rgba(245,237,214,.7)"; c.font = "500 34px Tajawal, sans-serif"; c.direction = "rtl"; c.fillText("ركّب ساعتك — تصميمي", 680, 1940);
+  cv.toBlob(b => { download(b, "mtm-design.png"); toast("تم حفظ صورة التصميم"); }, "image/png");
+}
+async function exportDial() {
+  if (!S.dialColor && !(photo && S.photoOn) && !S.text.trim()) { toast("المينا فاضية — صمّمها أول"); return; }
+  toast("جاري تجهيز صورة المينا للطباعة…");
+  const g = geom(), db = g.db, p = "d";
+  const inner = `<defs>${defsCommon(g, p)}</defs>${dialInner(g, p, true)}`;
+  const dpi = 300, wpx = Math.round(db.w / 25.4 * dpi), hpx = Math.round(db.h / 25.4 * dpi);
+  const cv = await svgToCanvas(inner, `${f2(db.x0)} ${f2(db.y0)} ${f2(db.w)} ${f2(db.h)}`, wpx, hpx);
+  cv.toBlob(async b => {
+    const out = await pngWithDpi(b, dpi);
+    download(out, `mtm-dial-${(Math.round(db.w * 10) / 10)}x${(Math.round(db.h * 10) / 10)}mm-300dpi.png`);
+    toast(`تم الحفظ: ${fmt(Math.round(db.w * 10) / 10)}×${fmt(Math.round(db.h * 10) / 10)} مم بدقة ٣٠٠ DPI`);
+  }, "image/png");
+}
+
+/* ------------------------------ share & send ------------------------------ */
+function b64u(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return decodeURIComponent(escape(atob(s))); }
+function shareURL() {
+  const o = Object.assign({}, S, { photoOn: false });
+  const u = new URL(location.href); u.search = ""; u.hash = "";
+  u.searchParams.set("d", b64u(JSON.stringify(o)));
+  return u.toString();
+}
+function waMessage() {
+  const t = totals();
+  const ls = t.L.filter(l => l.k !== "الأساس").map(l => `• ${l.k}: ${l.v}${l.lux ? " (عرض سعر)" : ""}`);
+  let msg = `مرحباً MTM، هذا تصميم ساعتي من «ركّب ساعتك»:\n\n${ls.join("\n")}\n\nالمجموع: ${money(t.total)}`;
+  if (t.lux.length) msg += `\n${C.quoteNote} (${t.lux.join("، ")})`;
+  if (photo && S.photoOn) msg += `\n\nبرسل لكم صورة التصميم وصورة المينا هنا في المحادثة.`;
+  else msg += `\n\nبرسل لكم صورة التصميم هنا في المحادثة.`;
+  msg += `\nرابط التصميم: ${shareURL()}`;
+  return msg;
+}
+function sendWA() {
+  const miss = []; if (!S.dialColor) miss.push([4, "لون المينا"]); if (!S.hands) miss.push([5, "العقارب"]); if (!S.strap) miss.push([7, "الحزام"]);
+  if (miss.length && !confirm(`باقي تختار: ${miss.map(m => m[1]).join("، ")}.\nترسل التصميم كذا؟`)) { goStep(miss[0][0]); return; }
+  const url = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(waMessage())}`;
+  const w = window.open(url, "_blank"); if (!w) location.href = url;
+}
+async function copyShare() {
+  const u = shareURL();
+  try { if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ title: "تصميم ساعتي — MTM", url: u }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(u); toast("تم نسخ رابط التصميم"); } catch (e) { prompt("انسخ الرابط:", u); }
+}
+
+/* ------------------------------ events ------------------------------ */
+function bind() {
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-set],[data-go],[data-step],[data-tab],[data-view]");
+    if (!t) return;
+    if (t.dataset.set) {
+      const k = t.dataset.set; let v = t.dataset.val;
+      if (k === "numCount") v = +v; else if (v === "true" || v === "false") v = v === "true";
+      if (S[k] === v) return;
+      const patch = { [k]: v };
+      if (k === "movement") { view = v === "auto" ? "back" : "front"; }
+      if (k === "numerals" && v !== "none" && !S.dialColor) patch.dialColor = C.dialColors[0].hex;
+      if (k === "diamonds" && v && S.numerals === "none" && !S.dialColor) patch.dialColor = C.dialColors[0].hex;
+      if (["hands", "handColor", "seconds", "date", "finish", "numerals", "numCount", "diamonds", "dialColor", "textFont", "textPos", "textColor"].includes(k) && view !== "front") view = "front";
+      set(patch);
+    } else if (t.dataset.go) goStep(+t.dataset.go);
+    else if (t.dataset.step) goStep(+t.dataset.step);
+    else if (t.dataset.tab) { dialTab = t.dataset.tab; if (view !== "front") { view = "front"; render(); } syncUI(); }
+    else if (t.dataset.view) { view = t.dataset.view; render(); syncUI(); }
+  });
+  $("#pill").addEventListener("click", () => goStep(10));
+  $("#undoBtn").addEventListener("click", undo);
+  document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
+  const dp = $("#dialPick");
+  dp.addEventListener("pointerdown", pushHist); dp.addEventListener("focus", () => {});
+  dp.addEventListener("input", () => { if (view !== "front") view = "front"; set({ dialColor: dp.value }, { hist: false }); });
+  dp.addEventListener("change", () => set({ dialColor: dp.value }, { hist: false }));
+  const txt = (id, key) => { const el = $(id); el.addEventListener("focus", pushHist); el.addEventListener("input", () => { if (key === "engraving" && view !== "back") view = "back"; if (key === "text" && view !== "front") view = "front"; set({ [key]: el.value }, { hist: false }); }); };
+  txt("#txtIn", "text"); txt("#engIn", "engraving");
+  $("#engIn").addEventListener("focus", () => { if (view !== "back") { view = "back"; render(); syncUI(); } });
+  const rng = (id, fn) => { const el = $(id); el.addEventListener("pointerdown", pushHist); el.addEventListener("keydown", pushHist, { once: false }); el.addEventListener("input", () => fn(+el.value)); el.addEventListener("change", () => { syncUI(); save(); }); };
+  rng("#phS", v => { S.ph.s = v / 100; updatePhotoTransform(); syncUI(); });
+  rng("#phR", v => { S.ph.r = v; updatePhotoTransform(); syncUI(); });
+  rng("#phO", v => { S.ph.o = v; updatePhotoTransform(); syncUI(); });
+  rng("#tsIn", v => { set({ textSize: v }, { hist: false }); });
+  $("#fileIn").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (view !== "front") { view = "front"; } handleFile(f); });
+  $("#phCenter").addEventListener("click", () => set({ ph: Object.assign({}, S.ph, { x: 0, y: 0, r: 0, s: 1 }) }));
+  $("#phToggle").addEventListener("click", () => set({ photoOn: !S.photoOn }));
+  $("#phRemove").addEventListener("click", () => { if (photo && photo.blobUrl) URL.revokeObjectURL(photo.blobUrl); photo = null; storePhoto(); set({ photoOn: false }); toast("تم حذف الصورة"); });
+  $("#waBtn").addEventListener("click", sendWA); $("#waBar").addEventListener("click", sendWA);
+  $("#dlDesign").addEventListener("click", () => exportDesign().catch(err => { console.error(err); toast("ما قدرنا نحفظ الصورة، جرّب مرة ثانية"); }));
+  $("#dlDial").addEventListener("click", () => exportDial().catch(err => { console.error(err); toast("ما قدرنا نحفظ صورة المينا"); }));
+  $("#shareBtn").addEventListener("click", copyShare);
+  $("#resetBtn").addEventListener("click", () => { if (!confirm("تبي تمسح التصميم وتبدأ من علبة فاضية؟")) return; pushHist(); S = DEFAULTS(); view = "front"; render(); syncUI(); save(); goStep(0); });
+}
+
+/* ------------------------------ init ------------------------------ */
+function sanitize(o) {
+  const d = DEFAULTS(), s = Object.assign(d, o || {});
+  const chk = (k, arr, nullable) => { if (s[k] === null && nullable) return; if (!byId(arr, s[k])) s[k] = d[k]; };
+  chk("shape", C.shapes); chk("size", C.sizes); chk("metal", C.metals); chk("bezel", C.bezels); chk("finish", C.finishes); chk("numerals", C.numerals);
+  chk("textFont", C.textFonts); chk("textColor", C.textColors); chk("date", C.dates); chk("hands", C.hands, true); chk("handColor", C.handColors); chk("seconds", C.seconds);
+  chk("movement", C.movements); chk("strap", C.straps, true);
+  if (s.dialColor && !/^#[0-9a-f]{6}$/i.test(s.dialColor)) s.dialColor = null;
+  s.numCount = s.numCount === 4 ? 4 : 12;
+  s.text = String(s.text || "").slice(0, 60); s.text = Array.from(s.text).slice(0, C.textMax).join("");
+  s.engraving = Array.from(String(s.engraving || "")).slice(0, C.engravingMax).join("");
+  s.ph = Object.assign(d.ph, s.ph || {}); s.gift = !!s.gift; s.diamonds = !!s.diamonds;
+  return s;
+}
+async function init() {
+  if (CONFIG_URL) {
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 2500);
+      const r = await fetch(CONFIG_URL, { cache: "no-cache", signal: ctl.signal }); clearTimeout(tm);
+      if (r.ok) C = Object.assign({}, C || {}, await r.json());
+    } catch (e) { /* use the embedded CONFIG */ }
+  }
+  if (!C) { document.body.innerHTML = "<p style='padding:20px'>ملف الإعدادات غير موجود.</p>"; return; }
+  iconDefs(); buildPanes(); bind();
+  let loaded = null;
+  const q = new URLSearchParams(location.search).get("d");
+  if (q) { try { loaded = JSON.parse(unb64u(q)); } catch (e) {} }
+  if (!loaded) { try { loaded = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) {} }
+  if (!q) await restorePhoto();
+  S = sanitize(loaded);
+  if (S.photoOn && !photo) S.photoOn = false;
+  render(); syncUI();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
+  if (q) { toast("تم فتح التصميم من الرابط"); history.replaceState(null, "", location.pathname); }
+  window.__mtm = { get S() { return S; }, set, geom, render, handleFile, exportDial, exportDesign, waMessage, shareURL, goStep, setView: v => { view = v; render(); syncUI(); } };
+}
+init();
+})();
+</script>
+</body>
+</html>
