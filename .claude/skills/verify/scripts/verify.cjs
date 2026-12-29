@@ -1,0 +1,327 @@
+#!/usr/bin/env node
+/*
+ * Local checks for the Maalik site. Usage:
+ *   node .claude/skills/verify/scripts/verify.cjs [--root DIR] [--out DIR] [--only static,pages,studio,designer,nakhla,teardown]
+ *
+ * Safe by construction: serves the working tree on 127.0.0.1 and gives the browser no route to
+ * anything else, so the live Meta pixel, WhatsApp and the published site are never contacted.
+ * Exit code: 0 all passed, 1 a check failed, 2 the run itself broke.
+ */
+const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > -1 ? process.argv[i + 1] : d; };
+const ROOT = path.resolve(arg('root', path.join(__dirname, '../../../..')));
+const OUT = path.resolve(arg('out', fs.mkdtempSync(path.join(os.tmpdir(), 'maalik-verify-'))));
+const ONLY = arg('only', '').split(',').filter(Boolean);
+fs.mkdirSync(OUT, { recursive: true });
+
+const WA = '96599395020';
+const PAGES = ['index.html', 'designer.html', 'nakhla-naqa.html'];
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+const results = [];
+async function check(name, fn) {
+  try { const ev = await fn(); results.push({ ok: true, name }); console.log('PASS  ' + name + (ev ? '  [' + ev + ']' : '')); }
+  catch (e) { const m = String(e.message || e).split('\n')[0]; results.push({ ok: false, name, m }); console.log('FAIL  ' + name + '\n      ' + m); }
+}
+function eq(a, b, what) { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) throw new Error(what + ': got ' + x + ', expected ' + y); }
+function yes(v, what) { if (!v) throw new Error(what); }
+
+/* ---------- local server ---------- */
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.css': 'text/css', '.mp4': 'video/mp4' };
+const server = http.createServer((q, r) => {
+  let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  if (p === '/favicon.ico') { r.writeHead(204); return r.end(); }
+  const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(r);
+});
+
+let browser, BASE;
+const blocked = {};
+async function open(url, opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block', acceptDownloads: true, ...opts });
+  await ctx.route('**/*', (rt) => {
+    const u = new URL(rt.request().url());
+    if (u.origin === BASE || u.protocol === 'data:' || u.protocol === 'blob:') return rt.continue();
+    blocked[u.host] = (blocked[u.host] || 0) + 1;
+    return rt.abort();
+  });
+  // maalik.js wraps window.open, so its tracking still runs on top of this recorder
+  await ctx.addInitScript(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
+  const page = await ctx.newPage();
+  page.problems = [];
+  page.on('pageerror', (e) => page.problems.push('JS error: ' + e.message));
+  page.on('response', (r) => { if (r.url().startsWith(BASE) && r.status() >= 400) page.problems.push(r.status() + ' ' + r.url()); });
+  await page.goto(BASE + '/' + url, { waitUntil: 'load' });
+  return page;
+}
+const done = (page) => page.context().close();
+const events = (page, name) => page.evaluate((n) => (window.fbq ? fbq.queue : []).map((a) => [].slice.call(a)).filter((a) => a[1] === n), name);
+async function message(page) {
+  const urls = await page.evaluate(() => window.__opened);
+  yes(urls.length, 'no WhatsApp window was opened');
+  const u = new URL(urls[urls.length - 1]);
+  eq(u.host + u.pathname, 'wa.me/' + WA, 'WhatsApp target');
+  return u.searchParams.get('text');
+}
+const has = (msg, parts) => parts.forEach((p) => yes(msg.includes(p), 'message is missing "' + p + '": ' + JSON.stringify(msg)));
+const pngSize = (f) => { const b = fs.readFileSync(f); eq(b.toString('latin1', 1, 4), 'PNG', 'file type'); return b.readUInt32BE(16) + 'x' + b.readUInt32BE(20); };
+async function download(page, sel, name) {
+  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.click(sel)]);
+  const f = path.join(OUT, name); await d.saveAs(f); return { f, suggested: d.suggestedFilename() };
+}
+
+const suites = {
+  async static() {
+    await check('static: every local link, image and script exists, and #anchors resolve', () => {
+      let n = 0;
+      for (const p of [...PAGES, 'MTM_Watch_Designer.html']) {
+        const h = read(p).replace(/<script(?![^>]*src)[\s\S]*?<\/script>/g, '');
+        for (const m of h.matchAll(/(?:href|src)="([^"]+)"/g)) {
+          if (/^(https?:|data:|tel:|mailto:)/.test(m[1])) continue;
+          const [file, hash] = m[1].split('#');
+          const t = file === '' ? p : file === './' ? 'index.html' : file.split('?')[0];
+          yes(fs.existsSync(path.join(ROOT, t)), p + ' points at missing ' + m[1]);
+          if (hash) yes(read(t).includes('id="' + hash + '"'), p + ' points at missing anchor ' + m[1]);
+          n++;
+        }
+      }
+      return n + ' links';
+    });
+    await check('static: one WhatsApp number everywhere', () => {
+      let n = 0;
+      for (const p of PAGES) for (const m of read(p).matchAll(/wa\.me\/(\d+)|WA = '(\d+)'/g)) { eq(m[1] || m[2], WA, p); n++; }
+      return n + ' places';
+    });
+    await check('static: structured data parses and maalik.js loads once per page', () => {
+      for (const p of PAGES) {
+        const h = read(p);
+        for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
+        eq((h.match(/src="maalik\.js"/g) || []).length, 1, p + ' maalik.js count');
+      }
+    });
+    await check('static: link-preview images exist in the project', () => {
+      for (const p of PAGES) { const m = read(p).match(/og:image" content="[^"]*mtm-watch-designer\/([^"]+)"/); if (m) yes(fs.existsSync(path.join(ROOT, m[1])), p + ': missing ' + m[1]); }
+    });
+  },
+
+  async pages() {
+    for (const [label, vp] of [['desktop', { width: 1280, height: 900 }], ['phone', { width: 360, height: 740 }]])
+      for (const p of PAGES)
+        await check(`pages: ${p} on ${label}: no errors, broken images or sideways scroll`, async () => {
+          const page = await open(p, { viewport: vp, hasTouch: label === 'phone', isMobile: label === 'phone' });
+          await page.waitForTimeout(300);
+          const views = p === 'designer.html' ? ['landing', 'editor'] : [''];
+          for (const v of views) {
+            if (v) await page.evaluate((x) => goPage(x), v);
+            const r = await page.evaluate(() => ({
+              over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              bad: [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.alt),
+            }));
+            await page.screenshot({ path: path.join(OUT, `${p.replace('.html', '')}${v && '-' + v}-${label}.png`), fullPage: true });
+            yes(r.over <= 1, (v || p) + ' scrolls sideways by ' + r.over + 'px'); eq(r.bad, [], 'broken images');
+          }
+          eq(page.problems, [], 'problems'); await done(page);
+        });
+    await check('pages: old MTM_Watch_Designer.html link lands on the designer', async () => {
+      const page = await open('MTM_Watch_Designer.html');
+      await page.waitForURL('**/designer.html', { timeout: 5000 }); await done(page);
+    });
+  },
+
+  async studio() {
+    await check('studio: the phone number reads left to right on an Arabic page', async () => {
+      const page = await open('index.html');
+      eq(await page.evaluate(() => { const a = [...document.querySelectorAll('a')].filter((x) => /^\+965/.test(x.textContent.trim())); return a.map((x) => getComputedStyle(x).direction); }), ['ltr'], 'direction'); await done(page);
+    });
+    await check('studio: every shape, strap, dial and movement combination renders and matches its summary', async () => {
+      const page = await open('index.html');
+      const r = await page.evaluate(() => {
+        const q = (s) => [...document.querySelectorAll(s)], seen = new Set(), bad = []; let n = 0;
+        for (const a of q('#shapes button')) for (const b of q('#straps button')) for (const c of q('#dials button')) for (const d of q('#movements button')) {
+          [a, b, c, d].forEach((x) => x.click()); n++;
+          const svg = document.getElementById('preview').innerHTML, sum = document.getElementById('sum').textContent;
+          const want = [a.querySelector('span').textContent, b.querySelector('span').textContent, c.title, d.querySelector('span').textContent];
+          if (/NaN|undefined/.test(svg + sum) || want.some((w) => !sum.includes(w)) || q('.studio [aria-pressed=true]').length !== 4) bad.push(want.join('/') + ' => ' + sum);
+          seen.add(svg);
+        }
+        return { n, drawings: seen.size, bad: bad.slice(0, 3), want: q('#shapes button').length * q('#straps button').length * q('#dials button').length };
+      });
+      eq(r.bad, [], 'wrong combinations'); yes(r.n > 1, 'no options found'); eq(r.drawings, r.want, 'distinct drawings'); eq(page.problems, [], 'problems');
+      await done(page); return r.n + ' combinations, ' + r.drawings + ' distinct drawings';
+    });
+    await check('studio: booking sends the chosen design, the notes intact, and a link that reopens it', async () => {
+      const page = await open('index.html');
+      await page.click('#shapes button:nth-child(3)'); await page.click('#straps button[data-v=leather]');
+      await page.click('#dials button:nth-child(7)'); await page.click('#movements button[data-v=quartz]');
+      await page.fill('#nm', ' أم فهد '); await page.fill('#idea', 'هدية 50% & "فهد" #1 + <b>🎁</b>');
+      const sum = await page.textContent('#sum');
+      await page.click('#bookBtn');
+      const msg = await message(page);
+      has(msg, ['— أم فهد\n', 'تصميم ٣', 'السوار: جلد', 'المينا: عنابي', 'المكينة: كوارتز', 'الفكرة: هدية 50% & "فهد" #1 + <b>🎁</b>\n']);
+      const link = msg.match(/https?:\S+/)[0]; yes(link.startsWith(BASE), 'design link: ' + link);
+      const again = await open(link.slice(BASE.length + 1));
+      eq(await again.textContent('#sum'), sum, 'design after reopening the link');
+      await again.waitForTimeout(1500);
+      yes(await again.evaluate(() => scrollY > 100), 'link did not scroll to the studio');
+      await done(again); await done(page); return sum;
+    });
+    await check('studio: booking with nothing filled in leaves no empty lines', async () => {
+      const page = await open('index.html'); await page.fill('#nm', '   '); await page.click('#bookBtn');
+      const msg = await message(page);
+      yes(!/الفكرة|—|undefined|null/.test(msg), 'unexpected text: ' + msg); has(msg, ['تصميم ١', 'ستيل', 'أسود', 'أوتوماتيك']); await done(page);
+    });
+    await check('studio: broken or tampered design links fall back to the default design', async () => {
+      const bad = ['?s=99&st=gold&d=99&m=x', '?s=&st=&d=&m=', '?s=abc&d=-1', '?d=1.5&s=0', '?s=%3Cscript%3E&d=length'];
+      for (const q of bad) {
+        const page = await open('index.html' + q);
+        const t = await page.textContent('#sum'); has(t, ['تصميم ١', 'ستيل', 'أسود', 'أوتوماتيك']); eq(page.problems, [], q); await done(page);
+      }
+      return bad.length + ' links';
+    });
+    await check('studio: saving gives a 1080x1350 image that follows the design', async () => {
+      const page = await open('index.html');
+      const a = await download(page, '#saveBtn', 'studio-save-1.png');
+      eq(a.suggested, 'maalik-design.png', 'file name'); eq(pngSize(a.f), '1080x1350', 'size');
+      await page.click('#shapes button:nth-child(4)'); await page.click('#dials button:nth-child(4)');
+      const b = await download(page, '#saveBtn', 'studio-save-2.png');
+      yes(!fs.readFileSync(a.f).equals(fs.readFileSync(b.f)), 'image did not change with the design'); await done(page);
+    });
+    await check('studio: on phones that support it, saving opens the share sheet, and cancelling is harmless', async () => {
+      const page = await open('index.html');
+      await page.evaluate(() => { navigator.canShare = () => true; navigator.share = (d) => { window.__shared = [d.files[0].type, d.text]; return Promise.reject(new Error('cancelled')); }; });
+      await page.click('#saveBtn'); await page.waitForFunction(() => window.__shared);
+      const s = await page.evaluate(() => window.__shared); eq(s[0], 'image/png', 'shared type'); yes(s[1].includes('?s=1'), 'shared link');
+      await page.waitForTimeout(100); eq(page.problems, [], 'problems'); await done(page);
+    });
+    await check('studio: tracking counts one Lead per contact and one CustomizeProduct per visit', async () => {
+      for (const first of ['#shapes', '#straps', '#dials', '#movements']) {
+        const page = await open('index.html');
+        await page.click(first + ' button:nth-child(2)'); eq((await events(page, 'CustomizeProduct')).length, 1, 'CustomizeProduct after ' + first);
+        await page.click('#dials button:nth-child(3)'); eq((await events(page, 'CustomizeProduct')).length, 1, 'CustomizeProduct after a second choice');
+        eq((await events(page, 'Lead')).length, 0, 'Lead before contact');
+        await page.click('#bookBtn'); const l = await events(page, 'Lead'); eq(l.length, 1, 'Lead after booking'); eq(l[0][2].brand, 'maalik', 'brand');
+        await page.click('.hero a[href*="wa.me"]'); eq((await events(page, 'Lead')).length, 2, 'Lead after the direct link'); await done(page);
+      }
+    });
+  },
+
+  async designer() {
+    const editor = async () => { const p = await open('designer.html'); await p.click('#landing .btn-cta >> nth=0'); await p.waitForTimeout(600); return p; };
+    const shot = (p) => p.evaluate(() => document.getElementById('watchCanvas').toDataURL());
+    const png = await (async () => { const p = await open('designer.html'); const u = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 80; c.height = 40; const x = c.getContext('2d'); x.fillStyle = '#f0f'; x.fillRect(0, 0, 80, 40); return c.toDataURL(); }); await done(p); return { name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(u.split(',')[1], 'base64') }; })();
+
+    await check('designer: the number of steps promised matches the steps shown', async () => {
+      const p = await open('designer.html');
+      const r = await p.evaluate(() => [document.querySelector('.steps-sec .sec-title').textContent.trim()[0], document.querySelectorAll('.scard').length]);
+      eq('٠١٢٣٤٥٦٧٨٩'.indexOf(r[0]), r[1], 'steps in the title against cards'); await done(p);
+    });
+    await check('designer: both watches and every dial colour redraw the preview', async () => {
+      const p = await editor(); const seen = new Set(); let n = 0;
+      for (const o of ['#opt1', '#opt2']) { await p.click(o); for (const b of await p.$$('.cbtn')) { await b.click(); seen.add(await shot(p)); n++; } }
+      eq(seen.size, n, 'distinct previews'); eq(p.problems, [], 'problems'); await done(p); return n + ' previews';
+    });
+    await check('designer: the dial colour fills the blank dial in the photo, and only that', async () => {
+      const p = await editor(); const ev = [];
+      for (const i of [1, 2]) {
+        const r = await p.evaluate((i) => {
+          const px = (c) => { S.dialColor = c; draw(); return ctx.getImageData(0, 0, CW, CH).data; };
+          selWatch(i); const photo = px('transparent'), a = px('#ff0000'), b = px('#0000ff');
+          let x0 = CW, x1 = 0, y0 = CH, y1 = 0, n = 0, offDial = 0;
+          for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const k = (y * CW + x) * 4; if (Math.abs(a[k] - b[k]) > 40) { n++; if (photo[k] < 150) offDial++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+          // walk out from the middle of the fill to where the photo's blank dial really ends
+          const mx = (x0 + x1) >> 1, my = (y0 + y1) >> 1, run = (dx, dy) => { let x = mx, y = my, s = 0; while (x > 0 && y > 0 && x < CW && y < CH && photo[(y * CW + x) * 4] > 165) { x += dx; y += dy; s++; } return s; };
+          return { off: offDial / n, w: (x1 - x0) / (run(1, 0) + run(-1, 0)), h: (y1 - y0) / (run(0, 1) + run(0, -1)), round: (run(1, 0) + run(-1, 0)) / (run(0, 1) + run(0, -1)) };
+        }, i);
+        yes(r.off < 0.02, `watch ${i}: ${Math.round(r.off * 100)}% of the colour is on the case or strap`);
+        yes(Math.abs(r.w - 1) < 0.06 && Math.abs(r.h - 1) < 0.06, `watch ${i}: colour covers ${r.w.toFixed(2)} of the dial width and ${r.h.toFixed(2)} of its height`);
+        if (i === 2) yes(Math.abs(r.round - 1) < 0.06, 'the round watch is stretched, width/height ' + r.round.toFixed(2));
+        ev.push(`watch ${i} width ${r.w.toFixed(2)} height ${r.h.toFixed(2)}`);
+      }
+      await done(p); return ev.join(', ');
+    });
+    await check('designer: text can be written, styled, dragged and cleared', async () => {
+      const p = await editor(); const empty = await shot(p);
+      await p.fill('#textInput', 'فهد ٢٠٢٦'); const a = await shot(p); yes(a !== empty, 'text did not draw');
+      await p.click('.tclr >> nth=1'); const b = await shot(p); yes(b !== a, 'colour did not change');
+      await p.fill('#fontSz', '50'); yes(await shot(p) !== b, 'size did not change');
+      await p.locator('#watchCanvas').scrollIntoViewIfNeeded();
+      const box = await p.locator('#watchCanvas').boundingBox(), from = await p.evaluate(() => [TO.x, TO.y]);
+      const at = (x, y) => [box.x + x * box.width / 500, box.y + y * box.height / 620];
+      await p.mouse.move(...at(...from)); await p.mouse.down(); await p.mouse.move(...at(from[0] + 40, from[1] + 60), { steps: 4 }); await p.mouse.up();
+      const to = await p.evaluate(() => [TO.x, TO.y]); yes(Math.abs(to[0] - from[0] - 40) < 2 && Math.abs(to[1] - from[1] - 60) < 2, 'drag moved to ' + to);
+      await p.fill('#textInput', ''); eq(await shot(p) === empty, true, 'clean preview after clearing'); await done(p);
+    });
+    await check('designer: a logo can be added, resized, removed, then the same file added again', async () => {
+      const p = await editor(), up = 'input[type=file]'; const ready = () => p.waitForFunction(() => IO.vis, null, { timeout: 3000 }).catch(() => { throw new Error('logo did not appear'); });
+      await p.setInputFiles(up, { name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('no') }); await p.waitForTimeout(200); eq(await p.evaluate(() => IO.vis), false, 'a text file was accepted');
+      await p.setInputFiles(up, png); await ready(); eq(await p.evaluate(() => [IO.w, IO.h]), [100, 50], 'logo size keeps its ratio');
+      await p.fill('#imgSz', '200'); eq(await p.evaluate(() => [IO.w, IO.h]), [200, 100], 'after the slider');
+      await p.click('.lbtn.rm'); eq(await p.evaluate(() => IO.vis), false, 'after removing');
+      // a browser only fires "change" when the field's value differs, so it must be empty again
+      eq(await p.evaluate(() => document.querySelector('input[type=file]').value), '', 'upload field after removing (the same file cannot be picked again)');
+      await p.setInputFiles(up, png); await ready(); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('designer: download is a clean PNG without the drag handles', async () => {
+      const p = await editor(); await p.fill('#textInput', 'فهد'); const withHandles = Buffer.from((await shot(p)).split(',')[1], 'base64');
+      const d = await download(p, '#editor .btn-out', 'designer-save.png'); eq(pngSize(d.f), '500x620', 'size');
+      yes(!fs.readFileSync(d.f).equals(withHandles), 'handles are in the image'); await done(p);
+    });
+    await check('designer: WhatsApp request carries the design and counts one Lead', async () => {
+      const p = await editor(); await p.click('#opt2'); await p.click('.cbtn >> nth=2'); await p.fill('#textInput', 'فهد & 50%');
+      await p.click('#editor .btn-gold'); has(await message(p), ['الثماني الرياضي', 'عنابي قطري', 'النص: فهد & 50%']); eq((await events(p, 'Lead')).length, 1, 'Lead'); await done(p);
+    });
+  },
+
+  async nakhla() {
+    const file = 'nakhla-naqa.html', sent = (p) => p.isVisible('#nqOk');
+    await check('nakhla: missing, short or non-numeric phone is refused with a message', async () => {
+      const p = await open(file);
+      for (const v of ['', '1234567', 'abcdefgh', '٩٩٣٩']) { await p.fill('#nqPhone', v); await p.click('#nqf .btn'); yes(await p.isVisible('#nqErr'), 'no error for "' + v + '"'); yes(!(await sent(p)), 'sent with "' + v + '"'); }
+      eq(await p.evaluate(() => __opened.length), 0, 'windows opened'); eq((await events(p, 'Lead')).length, 0, 'Lead'); await done(p);
+    });
+    await check('nakhla: every version, strap and customisation reaches the message', async () => {
+      const p = await open(file);
+      const g = (n) => p.$$eval(`input[name="contact[${n}]"]`, (l) => l.map((i) => i.value)); let n = 0;
+      const [ms, ss, cs] = [await g('الإصدار'), await g('السوار'), await g('التخصيص')];
+      for (const m of ms) for (const s of ss) for (const c of cs) {
+        await p.reload(); for (const v of [m, s, c]) await p.click(`label:has(input[value="${v}"])`);
+        eq(await p.isVisible('#nqEng'), c === 'إضافة اسم', 'name field'); eq(await p.isVisible('#nqIdea'), c === 'تصميم خاص', 'idea field');
+        has(await p.textContent('#nqSum'), [m, s]);
+        if (c === 'إضافة اسم') await p.fill('#nqEng', 'فهد & نورة'); if (c === 'تصميم خاص') await p.fill('#nqIdea', 'سطر\nسطرين');
+        await p.fill('#nqName', 'سارة'); await p.fill('#nqPhone', '+٩٦٥ ۹۹۳۹-٥٠٢٠'); await p.press('#nqPhone', 'Enter');
+        has(await message(p), [m, 'السوار: ' + s, 'التخصيص: ' + c, 'الاسم: سارة', 'الواتساب: +96599395020', ...(c === 'إضافة اسم' ? ['فهد & نورة'] : c === 'تصميم خاص' ? ['سطر\nسطرين'] : [])]);
+        yes(await sent(p), 'no confirmation'); eq((await events(p, 'Lead')).length, 1, 'Lead'); n++;
+      }
+      eq(p.problems, [], 'problems'); await done(p); return n + ' combinations';
+    });
+  },
+
+  async teardown() {
+    await check('teardown: interactive page runs offline and takes the watch apart and back', async () => {
+      const p = await open('teardown/watch-teardown.html'); await p.waitForSelector('.ui .chip', { timeout: 60000 });
+      const off = () => p.locator('.chip.off').count(), btn = (n) => p.evaluate((i) => document.querySelectorAll('.ui .btn')[i].click(), n);
+      const total = await p.locator('.chip').count(); eq(await off(), 0, 'parts off at start');
+      await btn(0); eq(await off(), 1, 'after one step'); await btn(1); eq(await off(), 0, 'after undo');
+      await btn(2); eq(await off(), total, 'after taking all off'); yes(await p.locator('.ui .btn').first().isDisabled(), 'next should be disabled'); await btn(2); eq(await off(), 0, 'after refitting');
+      await p.screenshot({ path: path.join(OUT, 'teardown.png'), timeout: 60000 }); eq(p.problems, [], 'problems'); await done(p); return total + ' parts';
+    });
+  },
+};
+
+(async () => {
+  const unknown = ONLY.filter((n) => !suites[n]); if (unknown.length) throw new Error('unknown suite: ' + unknown);
+  await new Promise((r) => server.listen(0, '127.0.0.1', r)); BASE = 'http://127.0.0.1:' + server.address().port;
+  const { chromium } = require('playwright');
+  // second layer under ctx.route: no proxy, and no outside name resolves
+  browser = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] });
+  for (const n of ONLY.length ? ONLY : Object.keys(suites)) await suites[n]();
+  await browser.close(); server.close();
+  const bad = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - bad.length} passed, ${bad.length} failed`);
+  console.log('Outside requests stopped before leaving: ' + (Object.entries(blocked).map(([h, n]) => h + ' x' + n).join(', ') || 'none'));
+  console.log('Screenshots and saved images: ' + OUT);
+  process.exit(bad.length ? 1 : 0);
+})().catch((e) => { console.error('RUN BROKE: ' + (e.stack || e)); process.exit(2); });

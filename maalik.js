@@ -37,7 +37,7 @@ var MAALIK_META_PIXEL_ID = '1352485683711703';
     if (!e.target.closest) return;
     var a = e.target.closest('a[href*="wa.me/"], a[href^="tel:"]');
     if (a) { window.maalikLead(a.href.indexOf('tel:') === 0 ? 'call' : 'whatsapp-link'); return; }
-    if (!customized && e.target.closest('#shapes button, #straps button, #dials button')) {
+    if (!customized && e.target.closest('#shapes button, #straps button, #dials button, #movements button')) {
       customized = true;
       track('CustomizeProduct', { content_name: 'maalik-studio' });
     }

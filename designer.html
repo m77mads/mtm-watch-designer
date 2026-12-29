@@ -309,7 +309,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 
   <section class="steps-sec">
     <div class="sec-eyebrow">كيف يعمل؟</div>
-    <h2 class="sec-title">٤ خطوات بسيطة</h2>
+    <h2 class="sec-title">٣ خطوات بسيطة</h2>
     <div class="gold-line"></div>
     <div class="steps-grid">
       <div class="scard">
@@ -480,35 +480,41 @@ var canvas=document.getElementById('watchCanvas');
 var ctx=canvas.getContext('2d');
 var CW=canvas.width, CH=canvas.height;
 
+// blank dial in each photo, in photo pixels (768x1364)
 var DIAL={
-  1:{type:'rect',cx:.500,cy:.455,hw:.228,hh:.305},
-  2:{type:'circ',cx:.500,cy:.450,r:.293}
+  1:{type:'rect',cx:368,cy:691,hw:185,hh:232},
+  2:{type:'circ',cx:351,cy:652,r:262}
 };
 
 var S={watchIdx:1,dialColor:'#1a3a7a',dialColorName:'أزرق كويتي',templateName:'المستطيل الكلاسيكي'};
-var TO={text:'',x:CW/2,y:CH*.455,font:'Amiri',size:28,color:'#ffffff',vis:false,drag:false,ox:0,oy:0};
+var TO={text:'',x:CW*.47,y:CH/2,font:'Amiri',size:28,color:'#ffffff',vis:false,drag:false,ox:0,oy:0};
 var IO={img:null,x:CW/2-50,y:CH*.38,w:100,h:100,vis:false,drag:false,resize:false,ox:0,oy:0,layer:1};
 
-function draw(){
+// photo at its own proportions, full width, with the dial centred vertically
+function drawWatch(){
   ctx.clearRect(0,0,CW,CH);
-  var wi=S.watchIdx===1?I1:I2;
-  ctx.drawImage(wi,0,0,CW,CH);
-  var d=DIAL[S.watchIdx], cx=d.cx*CW, cy=d.cy*CH;
+  var wi=S.watchIdx===1?I1:I2; if(!wi.naturalWidth) return;
+  var d=DIAL[S.watchIdx], k=CW/wi.naturalWidth, cx=d.cx*k, cy=CH/2;
+  ctx.drawImage(wi,0,cy-d.cy*k,CW,wi.naturalHeight*k);
   ctx.save();
+  var g;
   if(d.type==='rect'){
-    var dw=d.hw*CW*2,dh=d.hh*CH*2,rx=cx-dw/2,ry=cy-dh/2;
-    rr(rx,ry,dw,dh,8); ctx.fillStyle=S.dialColor; ctx.fill();
-    var g=ctx.createRadialGradient(cx-dw*.12,cy-dh*.15,0,cx,cy,Math.max(dw,dh)*.65);
+    var dw=d.hw*k*2,dh=d.hh*k*2;
+    rr(cx-dw/2,cy-dh/2,dw,dh,6);
+    g=ctx.createRadialGradient(cx-dw*.12,cy-dh*.15,0,cx,cy,Math.max(dw,dh)*.65);
     g.addColorStop(0,'rgba(255,255,255,.10)'); g.addColorStop(1,'rgba(0,0,0,.16)');
-    rr(rx,ry,dw,dh,8); ctx.fillStyle=g; ctx.fill();
   } else {
-    var r=d.r*CW;
-    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=S.dialColor; ctx.fill();
-    var g2=ctx.createRadialGradient(cx-r*.18,cy-r*.18,0,cx,cy,r);
-    g2.addColorStop(0,'rgba(255,255,255,.11)'); g2.addColorStop(1,'rgba(0,0,0,.20)');
-    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=g2; ctx.fill();
+    var r=d.r*k;
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+    g=ctx.createRadialGradient(cx-r*.18,cy-r*.18,0,cx,cy,r);
+    g.addColorStop(0,'rgba(255,255,255,.11)'); g.addColorStop(1,'rgba(0,0,0,.20)');
   }
+  ctx.fillStyle=S.dialColor; ctx.fill(); ctx.fillStyle=g; ctx.fill();
   ctx.restore();
+}
+
+function draw(){
+  drawWatch();
   if(IO.vis && IO.layer===0) drawIO();
   if(TO.vis) drawTO();
   if(IO.vis && IO.layer===1) drawIO();
@@ -637,7 +643,7 @@ function loadImg(e){
       IO.img=im; IO.vis=true;
       var ratio=im.naturalWidth/im.naturalHeight;
       IO.w=100; IO.h=100/ratio;
-      IO.x=CW/2-50; IO.y=CH*.36;
+      IO.x=CW*.47-50; IO.y=CH/2-IO.h/2;
       document.getElementById('imgSz').value=100;
       document.getElementById('imgCtrls').classList.add('show');
       draw();
@@ -654,7 +660,7 @@ function updImgSz(){
 }
 function bringF(){IO.layer=1;draw()}
 function sendB(){IO.layer=0;draw()}
-function rmImg(){IO.img=null;IO.vis=false;document.getElementById('imgCtrls').classList.remove('show');draw()}
+function rmImg(){IO.img=null;IO.vis=false;document.querySelector('.upload-area input').value='';document.getElementById('imgCtrls').classList.remove('show');draw()}
 
 function openWA(){
   var msg=encodeURIComponent('طلب تصميم ساعة من معاليك\n\nالقالب: '+S.templateName+'\nلون المينا: '+S.dialColorName+'\nالنص: '+(TO.text||'—')+'\n\nأبغى أحجز جلسة تصميم لهذي الساعة');
@@ -662,13 +668,7 @@ function openWA(){
 }
 function dlCanvas(){
   // draw clean (no handles)
-  ctx.clearRect(0,0,CW,CH);
-  var wi=S.watchIdx===1?I1:I2; ctx.drawImage(wi,0,0,CW,CH);
-  var d=DIAL[S.watchIdx],cx=d.cx*CW,cy=d.cy*CH;
-  ctx.save();
-  if(d.type==='rect'){var dw=d.hw*CW*2,dh=d.hh*CH*2,rx=cx-dw/2,ry=cy-dh/2;rr(rx,ry,dw,dh,8);ctx.fillStyle=S.dialColor;ctx.fill();}
-  else{var r=d.r*CW;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=S.dialColor;ctx.fill();}
-  ctx.restore();
+  drawWatch();
   if(IO.vis&&IO.layer===0) drawIO();
   if(TO.vis) drawTO();
   if(IO.vis&&IO.layer===1) drawIO();
