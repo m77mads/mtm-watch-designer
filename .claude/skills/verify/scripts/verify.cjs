@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Local checks for the Maalik site. Usage:
- *   node .claude/skills/verify/scripts/verify.cjs [--root DIR] [--out DIR] [--only static,pages,studio,designer,nakhla,teardown]
+ *   node .claude/skills/verify/scripts/verify.cjs [--root DIR] [--out DIR] [--only static,pages,studio,designer,nakhla,teardown,taos]
  *
  * Safe by construction: serves the working tree on 127.0.0.1 and gives the browser no route to
  * anything else, so the live Meta pixel, WhatsApp and the published site are never contacted.
@@ -27,10 +27,11 @@ function eq(a, b, what) { const x = JSON.stringify(a), y = JSON.stringify(b); if
 function yes(v, what) { if (!v) throw new Error(what); }
 
 /* ---------- local server ---------- */
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.css': 'text/css', '.mp4': 'video/mp4' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.css': 'text/css', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
+  if (p === '/api/me') { r.writeHead(200, { 'content-type': 'application/json' }); return r.end('{}'); }   // taos without its server: guest play
   if (p === '/favicon.ico') { r.writeHead(204); return r.end(); }
   const f = path.join(ROOT, p);
   if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); }
@@ -307,6 +308,63 @@ const suites = {
       await btn(0); eq(await off(), 1, 'after one step'); await btn(1); eq(await off(), 0, 'after undo');
       await btn(2); eq(await off(), total, 'after taking all off'); yes(await p.locator('.ui .btn').first().isDisabled(), 'next should be disabled'); await btn(2); eq(await off(), 0, 'after refitting');
       await p.screenshot({ path: path.join(OUT, 'teardown.png'), timeout: 60000 }); eq(p.problems, [], 'problems'); await done(p); return total + ' parts';
+    });
+  },
+  async taos() {
+    const game = async (o) => { const p = await open('taos/public/index.html', { viewport: { width: 844, height: 390 }, ...o }); await p.waitForFunction(() => window.__taos && !document.getElementById('load'), null, { timeout: 60000, polling: 200 }); await p.evaluate(() => { __taos.R.render = () => {}; }); return p; };
+    await check('taos: start, get stuck, dig out, climb a dune and get paid', async () => {
+      const p = await game(); await p.click('#tGo'); await p.waitForFunction(() => __taos.mode === 'drive', null, { polling: 100 });
+      const r = await p.evaluate(() => {
+        const t = __taos, q = () => t.phys, run = (n) => { for (let i = 0; i < n; i++) t.tick(.033); }; t.start(150, 90, 1); q().psi = q().psiT = 35; q().drive = '2H'; t.key.u = 1; run(400); const stuck = !document.getElementById('dig').hidden; t.key.u = 0;
+        for (let i = 0; i < 5; i++) document.getElementById('dig').click(); const sink = q().sink;
+        const k = World.PEAKS[0], m = t.S.money; t.start(115, 69, Math.atan2(k.x, k.z)); q().psi = q().psiT = 12; q().drive = '4H'; t.key.u = 1;
+        for (let i = 0; i < 1200 && !t.S.done[0]; i++) { const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q().q); let e = Math.atan2(k.x - q().p.x, k.z - q().p.z) - Math.atan2(f.x, f.z); e = Math.atan2(Math.sin(e), Math.cos(e)); t.key.l = e > .05; t.key.r = e < -.05; t.tick(.033); }
+        return { stuck, sink, paid: t.S.money - m, saved: JSON.parse(localStorage['taos-v1']).done[0] };
+      });
+      yes(r.stuck, 'dig button did not appear at 35 psi in 2H'); eq(r.sink, 0, 'sink after digging'); yes(r.paid >= 10000, 'dune reward was ' + r.paid); eq(r.saved, 1, 'saved progress'); eq(p.problems, [], 'problems'); await done(p); return '+' + r.paid + ' points';
+    });
+    await check('taos: workshop takes the price, adds the power and runs the dyno', async () => {
+      const p = await game(); await p.click('#tGa'); await p.waitForFunction(() => __taos.mode === 'garage', null, { polling: 100 }); await p.click('[data-i=filter]'); eq(await p.textContent('#ghp'), '294', 'hp'); eq(await p.textContent('#gcash'), '21,000', 'cash');
+      await p.click('[data-i=turbo]'); eq(await p.textContent('#ghp'), '294', 'hp after a part that costs too much'); await p.click('#dy'); await p.evaluate(() => { for (let i = 0; i < 320; i++) __taos.tick(.033); }); yes(/29[34] حصان/.test(await p.textContent('#msg')), 'dyno result: ' + await p.textContent('#msg')); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('taos: boards, winch and a friend each free a stuck car', async () => {
+      const p = await game(), out = []; for (const id of ['tBrd', 'tWin', 'tTow']) {
+        await p.evaluate(() => { const t = __taos; t.start(150, 90, 1); t.phys.psi = t.phys.psiT = 35; t.phys.drive = '2H'; t.key.u = 1; for (let i = 0; i < 400; i++) t.tick(.033); t.key.u = 0; t.tick(.033); }); yes(await p.isVisible('#rec'), 'no recovery choices'); await p.click('#' + id); if (id === 'tTow') await p.waitForFunction(() => Play.tool, null, { polling: 50 });
+        const r = await p.evaluate((id) => { const t = __taos, a = t.phys.p.clone(), s = t.phys.sink; t.key.u = id === 'tWin' ? 0 : .35; for (let i = 0; i < 420; i++) t.tick(.033); t.key.u = 0; return { s, e: t.phys.sink, m: a.distanceTo(t.phys.p) }; }, id); yes(r.s > .5 && r.e < .2 && r.m > 2, id + ': ' + JSON.stringify(r)); out.push(id + ' ' + r.m.toFixed(0) + 'm'); }
+      eq(p.problems, [], 'problems'); await done(p); return out.join(', ');
+    });
+    await check('taos: a race against the crew up the mountain trail ends with a result and a prize', async () => {
+      const p = await game(); await p.click('#tGo'); await p.waitForFunction(() => __taos.mode === 'drive', null, { polling: 100 }); await p.click('#bMenu'); await p.click('[data-tab=race]'); await p.click('[data-race=trail]'); await p.waitForFunction(() => Play.race, null, { polling: 50 });
+      const r = await p.evaluate(() => { const t = __taos, pa = Play.TRACKS.trail.path, m = t.S.money; let i = 1, n = 0; for (; n < 8000 && !Play.race.done; n++) { const P = t.phys, f = new THREE.Vector3(0, 0, 1).applyQuaternion(P.q); while (i < pa.length - 1 && Math.hypot(pa[i][0] - P.p.x, pa[i][1] - P.p.z) < 9) i++; let e = Math.atan2(pa[i][0] - P.p.x, pa[i][1] - P.p.z) - Math.atan2(f.x, f.z); e = Math.atan2(Math.sin(e), Math.cos(e)); const w = Math.max(5, 15 * (1 - Math.abs(e) * .75)); t.key.l = e > .06; t.key.r = e < -.06; t.key.u = P.vf < w ? 1 : 0; t.key.d = P.vf > w + 3 ? 1 : 0; t.tick(.033); } return { done: Play.race.done, el: Play.race.el, won: t.S.money - m, y: t.phys.p.y, best: t.S.rt.trail, place: Play.race.place, row: Play.race.out.findIndex((o) => o.me) + 1 }; });
+      yes(r.done, 'did not reach the top: ' + JSON.stringify(r)); yes(r.y > 140, 'top height ' + r.y); yes(r.won > 0 && r.best > 60, 'prize/time: ' + JSON.stringify(r)); yes(await p.isVisible('#res'), 'no result panel'); eq(r.place, r.row, 'place in the heading against the list'); eq(p.problems, [], 'problems'); await p.screenshot({ path: path.join(OUT, 'taos-result.png') }); await done(p); return r.best + 's, +' + r.won;
+    });
+    await check('taos: guest play says where accounts work, policies open, and no outside request is made', async () => {
+      const p = await game(); const before = JSON.stringify(blocked); await p.click('#tMe'); yes(/كضيف/.test(await p.textContent('#menu')), 'no guest note'); for (const f of ['privacy', 'terms', 'delete']) { const t = read('taos/public/' + f + '.html'); yes(/saqqarwargame@gmail\.com/.test(t) && /id="english"/.test(t), f + ' page is missing contact or English'); } eq(JSON.stringify(blocked), before, 'outside requests'); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('taos: every car stands, brakes straight and carries no real maker name', async () => {
+      const p = await game(); const r = await p.evaluate(() => { const H = World.height, N = World.normal, F = World.surf, o = []; World.height = () => 0; World.normal = (x, z, v) => v.set(0, 1, 0); World.surf = () => 1;
+        for (const k in Car3D.SPECS) { const s = Car3D.SPECS[k], P = new Car3D.Phys(s, { hp: s.hp, grip: 1, spring: 1 }), I = { gas: 1, brake: 0, hand: 0, steer: 0 }; P.on = P.auto = true; P.gear = 1; P.drive = '2H'; P.psi = P.psiT = 35; P.place(0, 0, 0); for (let i = 0; i < 1800; i++) P.step(1 / 120, I); const v = P.vf, z = P.p.z; const x = P.p.x; I.gas = 0; I.brake = 1; let yaw = 0, n = 0; const d = new THREE.Vector3(); for (; P.vf > .5 && n < 2000; n++) { I.steer = n < 60 ? .04 : 0; P.step(1 / 120, I); d.set(0, 0, 1).applyQuaternion(P.q); yaw = Math.max(yaw, Math.abs(Math.atan2(d.x, d.z))); } o.push({ k, yaw, ar: s.ar, kmh: v * 3.6, g: v * v / 19.62 / (P.p.z - z), x, snd: !!Snd.ENG[s.snd] }); } World.height = H; World.normal = N; World.surf = F; return o; });
+      yes(r.length >= 11, 'only ' + r.length + ' cars'); for (const c of r) yes(c.kmh > 95 && c.g > .6 && c.g < 1.1 && Math.abs(c.x) < .5 && c.yaw < .5 && c.snd, JSON.stringify(c)); eq(r.map((c) => c.k), JSON.parse(read('taos/server/cars.js').match(/\[.*\]/)[0]), 'server car list');
+      const bad = /toyota|nissan|lexus|jeep|wrangler|patrol|safari|land ?cruiser|\bfj\b|ford|raptor|chevrolet|tahoe|gmc|yukon|mercedes|jetour|hilux|prado|تويوتا|نيسان|لكزس|باترول|سفاري|لاندكروزر|جمس|فورد|مرسيدس|هايلكس|برادو|ربع|شاص/i; for (const f of ['car.js', 'garage.js', 'play.js', 'traffic.js', 'audio.js', 'index.html']) { const m = read('taos/public/' + f).replace(/الربع|ربع ?ك/g, '').match(bad); yes(!m, f + ' names ' + (m && m[0])); } eq(p.problems, [], 'problems'); await done(p); return r.length + ' cars, turn under braking up to ' + Math.max(...r.map((c) => c.yaw)).toFixed(2);
+    });
+    await check('taos: dawn to night all load, and traffic stops when hit or blocked', async () => {
+      const p = await game(); const r = await p.evaluate(() => { const t = __taos, o = []; for (const k in World.TIMES) { t.S.time = k; t.start(World.roadX(40) - 1.5, 40, 0); t.tick(.033); o.push(k); } const c = Traffic.cars[0]; t.start(World.roadX(0) - 1.9, 0, 0); for (let i = 0; i < 9; i++) t.tick(.033); c.dir = 1; c.halt = c.ox = 0; c.z = -5; c.s = 20; let low = 99, mv = 0; for (let i = 0; i < 40; i++) { t.tick(.033); low = Math.min(low, c.s); mv = Math.max(mv, t.phys.v.length()); } return { o, low, mv }; });
+      eq(r.o, ['dawn', 'day', 'asr', 'sunset', 'night'], 'times'); yes(r.low < 1 && r.mv > 2, 'crash: ' + JSON.stringify(r)); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('taos: a car can be looked at before it is bought, and leaving gives the old one back', async () => {
+      const p = await game(); await p.evaluate(() => { __taos.S.money = 200000; __taos.garage(); }); const car = () => p.evaluate(() => [__taos.S.car, __taos.mdl.spec.ar, __taos.S.money]); await p.click('[data-t=cars]'); await p.click('[data-v=retro]'); eq(await car(), ['fatk', 'الطربوش', 200000], 'preview'); eq(await p.textContent('#ghp'), '260', 'hp shown');
+      await p.click('[data-t=eng]'); eq(await car(), ['fatk', 'الشامخ', 200000], 'back'); await p.click('[data-t=cars]'); await p.click('[data-v=retro]'); await p.click('[data-v=retro]'); eq(await car(), ['retro', 'الطربوش', 105000], 'bought'); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('taos: each engine has its own sound, clean and loud enough on a phone speaker', async () => {
+      const p = await game(); const r = await p.evaluate(async () => { window.requestAnimationFrame = () => 0; await new Promise((f) => setTimeout(f, 100)); const o = {}; for (const k in Snd.ENG) { const c = new OfflineAudioContext(1, 66150, 22050); Snd.start(c); const R = Math.random; Math.random = () => .5; Snd.engine({ snd: k, rpm: 3000, thr: .8, on: true, speed: 10, boost: 0, sand: 0, road: 0, exh: 0 }); Math.random = R; const b = (await c.startRendering()).getChannelData(0).subarray(22050); let e = 0, h = 0, y = 0, pk = 0; const a = Math.exp(-2 * Math.PI * 350 / 22050); let px = 0; for (const x of b) { y = a * (y + x - px); px = x; e += x * x; h += y * y; pk = Math.max(pk, Math.abs(x)); } const f = Snd.ENG[k].c * 25, g = (w) => { let s = 0, q = 0; b.forEach((x, i) => { s += x * Math.cos(w * i); q += x * Math.sin(w * i); }); return Math.hypot(s, q) / b.length; }, W = 2 * Math.PI / 22050; o[k] = { rms: Math.sqrt(e / b.length), hi: h / e, pk, tone: g(f * W) / g(f * 1.13 * W), sig: [2, 3, 4, 6, 8, 9, 12].map((n) => g(n * 25 * W)) }; } return o; });
+      for (const k in r) yes(r[k].rms > .035 && r[k].pk <= 1 && r[k].hi > .06 && r[k].tone > 4, k + ' ' + JSON.stringify(r[k])); const ks = Object.keys(r), av = ks.reduce((q, k) => q + r[k].hi, 0) / ks.length; yes(av > .28, 'too little above 350 Hz for a phone speaker: ' + av.toFixed(2)); for (const a of ks) for (const b of ks) if (a < b) { const n = (v) => v.map((x) => x / Math.hypot(...v)), A = n(r[a].sig), B = n(r[b].sig), d = Math.hypot(...A.map((x, i) => x - B[i])); yes(d > .1, a + ' and ' + b + ' sound alike: ' + d.toFixed(3)); } eq(p.problems, [], 'problems'); await done(p); return ks.length + ' engines, above 350 Hz ' + ks.map((k) => Math.round(r[k].hi * 100) + '%').join(' ');
+    });
+    await check('taos: the short link opens the game and carries a picture for sharing', async () => {
+      const p = await open('taos/?x=1'); await p.waitForURL('**/taos/public/?x=1', { timeout: 5000 }); await p.waitForFunction(() => window.__taos, null, { timeout: 30000 }); for (const f of ['taos/index.html', 'taos/public/index.html']) { const m = read(f).match(/og:image" content="https:\/\/m77mads\.github\.io\/mtm-watch-designer\/([^"]+)"/); yes(m && fs.existsSync(path.join(ROOT, m[1])), f + ' sharing picture'); } eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('taos: on an upright phone the picture turns and the wheel still follows the finger', async () => {
+      const p = await game({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true }); await p.evaluate(() => __taos.start(150, 90, 1)); const s = await p.locator('#pad').boundingBox(); yes(s.height > s.width, 'steering pad did not turn');
+      const c = await p.context().newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: s.x + s.width / 2, y: s.y + s.height * .9 }] }); await p.evaluate(() => { for (let i = 0; i < 30; i++) __taos.tick(.033); }); const a = await p.evaluate(() => __taos.phys.steer); yes(a < -.2, 'right steer gave ' + a); eq(p.problems, [], 'problems'); await done(p);
     });
   },
 };
