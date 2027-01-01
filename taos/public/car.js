@@ -262,7 +262,7 @@ const Car3D = (() => {
       const cont0 = this.cont, s = this.s, m = s.m, t = Phys.t, fwd = t[0].set(0, 0, 1).applyQuaternion(this.q), up = t[1].set(0, 1, 0).applyQuaternion(this.q), F = t[3].set(0, -9.81 * m, 0), TQ = t[4].set(0, 0, 0);
       const vf = this.v.dot(fwd), spd = this.v.length(); this.vf = vf; const low = this.drive === '4L' ? 2.3 : 1, awd = this.drive !== '2H';
       if (this.psi !== this.psiT) { const d = (this.psiT > this.psi ? 3.2 : 5) * dt; this.psi = abs(this.psiT - this.psi) < d ? this.psiT : this.psi + Math.sign(this.psiT - this.psi) * d; }
-      const sg = this.tune.grip, soft = World.clamp((this.psi - 11) / 24, 0, 1), muS = (.84 - .36 * soft) * sg, mst = (38 * PI / 180) / (1 + spd * spd / 380); this.steer += World.clamp(inp.steer * mst - this.steer, -5.5 * dt, 5.5 * dt);
+      const sg = this.tune.grip, soft = World.clamp((this.psi - 11) / 24, 0, 1), muS = (.84 - .36 * soft) * sg, mst = (42 * PI / 180) / (1 + spd * spd / 560); this.steer += World.clamp(inp.steer * mst - this.steer, -7 * dt, 7 * dt);
       // المكينة والقير
       let om = 0, nd = 0; for (const w of this.wh) if (awd || !w.f) { om += w.om; nd++; } om /= nd; const g = this.gear === 0 ? 0 : this.gear < 0 ? REV : GEARS[this.gear - 1], ratio = g * FINAL * low, wr = abs(om * ratio) * 9.549; if (this.shift > 0) this.shift -= dt;
       let thr = this.on ? inp.gas : 0, drv = 0; const clutch = g !== 0 && this.shift <= 0;
@@ -282,7 +282,7 @@ const Car3D = (() => {
           cont++; if (road) roadN++; const comp = .5 - len, vr = (w.len - pl) / dt, k = this.tune.spring * m * 9.81 / 4 / .16; let N = comp * k - World.clamp(vr, -4, 4) * 2 * .42 * Math.sqrt(k * m / 4); if (comp > .36) N += (comp - .36) * k * 5; const o = this.wh[i ^ 1]; N += (o.pl - w.pl) * k * .38; N = World.clamp(N, 0, m * 30); w.N = N;
           const rc = t[8].copy(r).addScaledVector(up, -(w.len + R)), vc = t[9].copy(this.w).cross(rc).add(this.v);
           const f = t[10].copy(fwd); if (w.f) f.applyAxisAngle(up, this.steer); f.addScaledVector(n, -f.dot(n)).normalize(); const l = t[11].copy(n).cross(f);
-          const vl = vc.dot(f), vs = vc.dot(l), mu = sf === 1 ? 1 : sf === 2 ? .8 + .22 * (1 - soft) : this.plank > 0 ? 1.1 : muS, s0 = road ? .7 : 1.6, a = (w.om * R - vl) / s0, b = -vs / (max(abs(vl), 2.5) * (road ? .1 : .14)), mg = hypot(a, b) + 1e-6, th = Math.tanh(mg), FF = mu * N * th; fx = FF * a / mg * 1.1; const fy = FF * b / mg * 1.22;
+          const vl = vc.dot(f), vs = vc.dot(l), mu = sf === 1 ? 1 : sf === 2 ? .8 + .22 * (1 - soft) : this.plank > 0 ? 1.1 : muS, s0 = road ? .7 : 1.6, a = (w.om * R - vl) / s0, b = -vs / (max(abs(vl), 2.5) * (road ? .1 : .14)), mg = hypot(a, b) + 1e-6, th = Math.tanh(mg), FF = mu * N * th; fx = FF * a / mg * 1.1; const fy = FF * b / mg * 1.34;
           const rr = sf === 2 ? .035 : this.plank > 0 ? .05 : road ? .013 + .0006 * max(0, 25 - this.psi) : .045 + .075 * soft + this.sink * (.16 + .5 * soft), fr = -N * rr * Math.tanh(vl / .35); w.sl = w.om * R - vl; w.ab = road && abs(vl) > 2.5 && inp.hand < .1 && w.sl * Math.sign(vl) < (w.f ? -.08 : -.035) * abs(vl); slipM += abs(w.sl);
           const fo = t[12].copy(n).multiplyScalar(N).addScaledVector(f, fx + fr); F.add(fo); TQ.add(t[13].copy(rc).cross(fo)); fo.copy(l).multiplyScalar(fy); F.add(fo); rc.addScaledVector(up, .34); TQ.add(t[13].copy(rc).cross(fo));
           w.cx = P.x - up.x * (w.len + R); w.cz = P.z - up.z * (w.len + R); const I = 3.2 + (awd || !w.f ? min(ratio * ratio * .012, 14) : 0), sl = mu * N * R * R / (s0 * I) * (1 - th * th + .05); let T1 = (awd || !w.f ? per : 0) - fx * R; w.om += dt * T1 / I / (1 + dt * sl);
@@ -305,7 +305,9 @@ const Car3D = (() => {
       const av = t[2].copy(F).multiplyScalar(1 / m); this.v.addScaledVector(av, dt); const iq = Phys.q.copy(this.q).invert(), tl = TQ.applyQuaternion(iq); tl.set(tl.x / this.I.x, tl.y / this.I.y, tl.z / this.I.z).applyQuaternion(this.q); this.w.addScaledVector(tl, dt).multiplyScalar(1 - .55 * dt);
       if (cont < 3 && up.y > -.2) { const n = World.normal(this.p.x, this.p.z, t[7]); n.y += .6; n.normalize(); t[13].copy(up).cross(n); this.w.addScaledVector(t[13], (4 - cont) * 1.5 * dt); this.w.multiplyScalar(1 - (4 - cont) * .45 * dt); }
       // ثبات بالشارع: إذا لفت أكثر من الدركسون ترجع، إلا مع الهاندبريك
-      if (this.road && cont > 2 && inp.hand < .1 && vf > 8) { const lim = 11 / vf, want = World.clamp(vf * Math.tan(this.steer) / (this.wh[0].z - this.wh[2].z), -lim, lim), e = this.w.dot(up) - want; if (abs(e) > .015) this.w.addScaledVector(up, -(e - Math.sign(e) * .015) * min(1, 9 * dt)); }
+      if (this.road && cont > 2 && inp.hand < .1 && vf > 8) { const lim = 13 / vf, want = World.clamp(vf * Math.tan(this.steer) / (this.wh[0].z - this.wh[2].z), -lim, lim), e = this.w.dot(up) - want; if (abs(e) > .015) this.w.addScaledVector(up, -(e - Math.sign(e) * .015) * min(1, 9 * dt)); }
+      // على الرمل: السيارة تطيع السكان أسرع بدون ما تفر
+      if (!this.road && cont > 2 && inp.hand < .1 && vf > 2.5 && abs(this.steer) > .02) { const lim = 11 / vf, want = World.clamp(vf * Math.tan(this.steer) / (this.wh[0].z - this.wh[2].z), -lim, lim), e = want - this.w.dot(up); if (e * want > 0) this.w.addScaledVector(up, e * min(1, 5 * dt)); }
       const W = this.w.length(); if (W > 7) this.w.multiplyScalar(7 / W);
       if (cont > 2 && spd < .35 && inp.gas < .05 && (inp.brake > .2 || inp.hand > .2)) { this.v.multiplyScalar(1 - min(1, 10 * dt)); this.w.multiplyScalar(1 - min(1, 6 * dt)); }
       this.p.addScaledVector(this.v, dt); if (W > 1e-6) this.q.premultiply(Phys.q.setFromAxisAngle(t[5].copy(this.w).normalize(), min(W, 7) * dt)).normalize();
