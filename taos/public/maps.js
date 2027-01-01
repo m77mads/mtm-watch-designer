@@ -62,11 +62,50 @@ const MAPS = (() => {
       camps: [['مخيم الأسد', 125, 65], ['مخيم السدر', -230, 240], ['مخيم البحيرة', 325, -290]], pace: .95,
     },
   };
+  // خرايط تجريبية لأماكن حقيقية: الارتفاعات من الأقمار الصناعية (tools/geo.py)، والألوان من صورها. ما تطلع إلا لمن عنده الرابط ?m=trial
+  const real = (o) => ({ geo: 1, trial: 1, land: 1, tex: 'sand', bump: .75, puff: 1, dirt: null, fog: 1, tree: { kind: 'tree', w: 5, h: 4.4, p: .02, r: .32 }, herd: [['camel', 150, -150, 4], ['camel', -330, 190, 3], ['camel', 420, 420, 3]], camp: 'tent', pace: 1.1, soil: 'الرمل', tyre: 'تواير رملية', ...o });
+  // كثيب هلالي: وجه سهل مع الريح 15 درجة، ووجه حاد 33، وقرونه قدام. الريح شمالية غربية
+  const hs = (a, b) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  function barchan(x, z) {
+    const C = 150, i = Math.floor(x / C), j = Math.floor(z / C); if (hs(i, j) > .5) return 0; const H = 3 + 5 * hs(i + 7, j) ** 1.5, dx = x - (i + .5) * C - (hs(i, j + 5) - .5) * 44, dz = z - (j + .5) * C - (hs(i + 3, j + 9) - .5) * 44, u = (dx + dz) * .7071, v = (dx - dz) * .7071, w = 4.6 * H; if (abs(v) >= w) return 0;
+    const k = 1 - v * v / (w * w), h = H * k, c = u - v * v / (2.1 * w) + H * .8; if (c < 0) { const s = -c / (5.6 * H * (.35 + .65 * k)); return s >= 1 ? 0 : h * (1 - s * s * (3 - 2 * s)); } const t = c / (1.55 * h + .4); return t >= 1 ? 0 : h * (1 - t);
+  }
+  const mixer = {}, tint = (C, hex, t) => { if (t > 0) C.lerp(mixer[hex] || (mixer[hex] = new THREE.Color(hex)), Math.min(1, t)); }, step = (a, b, v) => { const t = Math.min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const pay = [10000, 15000, 25000, 80000, 40000, 60000];
+  Object.assign(L, {
+    salmi: real({
+      ar: 'السالمي', land_ar: 'الكويت', line: 'سهل حصى مفتوح وكثبان هلالية ونزول لوادي الباطن. اطلع من الوجه السهل.', hill: 'الضلع', race: 'لفة البر', over: 'ضلع ورا ضلع', vs: 1.6,
+      env: { grip: .97, sink: .5, rr: .75, road: 1, turn: 1, mud: 1 }, names: ['ضلع البداية', 'ضلع المخيم', 'طرف الوادي', 'راس الباطن', 'ضلع الشعيب', 'حافة الباطن'],
+      detail: (x, z, n) => barchan(x, z) + .22 * n(x / 23, z / 23) + .05 * n(x / 6, z / 6), hard: (x, z) => barchan(x, z) < .12,
+      tint: (C, x, z, h, n) => tint(C, 0xcdb48c, step(.05, .6, barchan(x, z))), rough: .8,
+      col: [0xa08c70, 0x8f7c61, 0xb09b7c], patch: [0x7f6f58, 120, .15, .55], bump: .42, edge: '172,150,118', dust: 0xcdb594, grit: 0xa08a6c, puff: .9, rut: [.24, .19, .13], lip: [.62, .52, .39], bush: { kind: 'bush', w: 1.5, h: .7 }, dense: 4.6, tree: { kind: 'tree', w: 5, h: 4.4, p: .002, r: .3 }, signs: [['السالمي', 'الجهراء'], ['الورشة', 'الوادي']],
+      camps: [['مخيم السالمي', 120, 70], ['مخيم الباطن', -230, 250], ['مخيم الكشتة', 330, -300]],
+    }),
+    nafud: real({
+      ar: 'النفود', land_ar: 'السعودية', line: 'رمل أحمر ناعم وفلوج غميقة. لا تنزل الحفرة إلا وأنت عارف طريق الطلعة.', hill: 'الطعس', race: 'لفة النفود', over: 'فلج ورا فلج',
+      env: { grip: 1, sink: 1.1, rr: 1.05, road: 1, turn: 1, mud: 1 }, names: ['طعس البداية', 'طعس الغضا', 'أم الفلوج', 'ظهر النفود', 'العرق الطويل', 'حد السيف'],
+      detail: (x, z, n) => { const a = n(x / 92 + 40, z / 64), r = 1 - Math.sqrt(a * a + .004); return r * r * 2.6 * (.6 + .4 * n(x / 300, z / 300)) + .35 * n(x / 17, z / 17); },
+      tint: (C, x, z, h, n, top) => { const c = top(x, z); tint(C, 0xe2c8a6, step(5, 17, c) * .6); tint(C, 0xb08a66, step(7, 18, -c) * .6); }, hard: (x, z, h, n, top) => top ? top(x, z) < -11 : false, rough: .6,
+      col: [0xc07446, 0xa25c34, 0xcf8c5c], edge: '190,118,74', dust: 0xdd9f6c, grit: 0xcf8650, rut: [.19, .08, .035], lip: [.74, .42, .24], bush: { kind: 'bush', w: 3.3, h: 2.1 }, dense: 3.6, signs: [['جبة', 'حائل'], ['الورشة', 'النفود']],
+      camps: [['مخيم الغضا', 120, 70], ['مخيم الفلج', -230, 250], ['مخيم النفود', 330, -300]],
+    }),
+    liwa: real({
+      ar: 'ليوا', land_ar: 'الإمارات', line: 'طعوس عملاقة وبينها سبخة مسطحة. تل مرعب قدامك، ولا تطلعه إلا بعزم.', hill: 'الطعس', race: 'لفة الطعس', over: 'من التل للتل',
+      env: { grip: 1, sink: 1, rr: 1, road: 1, turn: 1, mud: 1 }, names: ['طعس السبخة', 'طعس الظل', 'أم القرون', 'تل مرعب', 'العالي', 'السلسلة'],
+      detail: (x, z, n, h) => { const k = Math.min(1, max(0, (h - 5) / 14)), a = n(x / 84 + 40, z / 60), r = 1 - Math.sqrt(a * a + .003); return k * (r * r * 3 * (.65 + .35 * n(x / 260, z / 260)) + .3 * n(x / 17, z / 17)) + .05 * n(x / 9, z / 9); }, hard: (x, z, h) => h < 3.5, rough: .85, flat: 3, flatc: 0xb5a68c,
+      col: [0xc08a60, 0xa76a42, 0xd0a074], edge: '196,146,108', dust: 0xdfb489, grit: 0xd19a6c, rut: [.2, .1, .05], lip: [.74, .5, .33], bush: { kind: 'bush', w: 1.8, h: .9 }, dense: 1.2, signs: [['تل مرعب', 'ليوا'], ['الورشة', 'الطعوس']],
+      camps: [['مخيم مرعب', 120, 70], ['مخيم السبخة', -230, 250], ['مخيم ليوا', 330, -300]],
+    }),
+  });
   const keys = Object.keys(L), q = s => { const m = /[?&]m=([a-z]+)/.exec(s); return m && m[1]; }, room = /^#r-\d{5}(\d)$/.exec(location.hash); let k = null;
   // كود الغرفة آخر رقم فيه رقم الخريطة، عشان كل الربع يكونون في نفس المكان
   if (room) k = keys[+room[1]]; if (!k) k = q(location.search); if (!L[k]) try { k = (JSON.parse(localStorage.getItem('taos-v1')) || {}).map; } catch { } if (!Object.hasOwn(L, k || '')) k = 'desert';
   const M = L[k]; M.key = k; M.i = keys.indexOf(k);
+  const open = keys.filter(k => !L[k].trial); let vip = M.trial; try { if (q(location.search) === 'trial' || M.trial) localStorage.setItem('taos-trial', '1'); vip = vip || !!localStorage.getItem('taos-trial'); } catch { }
+  if (M.geo) document.write(`<script src="geo-${k}.js"><\/script>`);   // بيانات الأرض تنزل لهالخريطة بس
+  // تجي بعد ملف الأرض: القمم والمسارات من التضاريس نفسها
+  function read(G) { const d = Uint8Array.from(atob(G.b), c => c.charCodeAt(0)), n = G.n, h = new Float32Array(n * n), vs = M.vs || 1; let v = 0; for (let i = 0; i < n * n; i++) { v = (v + d[i * 2] + d[i * 2 + 1] * 256) & 65535; h[i] = (G.lo + v / 65535 * (G.hi - G.lo)) * vs; } M.peaks = G.peaks.map(([x, z, H, R], i) => P(M.names[i], x, z, Math.round(H * vs), R, pay[i])); M.paths = G.paths; return { n, s: G.s, h }; }
   // المسارات: في البر مرسومة، وفي الباقي تتبع التلال
-  M.paths = k === 'desert' ? null : (() => { const [a, , c, d] = M.peaks, r = a.R * 1.62, loop = []; for (let i = 0; i <= 9; i++) { const t = -2.5 + i * .698; loop.push([Math.round(a.x + Math.cos(t) * r), Math.round(a.z + sin(t) * r)]); } const line = (p, q, n) => Array.from({ length: n + 1 }, (_, i) => [Math.round(p[0] + (q[0] - p[0]) * i / n), Math.round(p[1] + (q[1] - p[1]) * i / n)]), l = Math.hypot(d.x, d.z), s = [d.x - d.x / l * d.R * 1.45, d.z - d.z / l * d.R * 1.45]; return { sand: loop, dunes: [[a.x - 70, a.z - 80], ...line([a.x, a.z], [c.x, c.z], 5)], climb: line(s, [d.x, d.z], 2) }; })();
-  return { all: L, keys, M, k };
+  M.paths = k === 'desert' || M.geo ? null : (() => { const [a, , c, d] = M.peaks, r = a.R * 1.62, loop = []; for (let i = 0; i <= 9; i++) { const t = -2.5 + i * .698; loop.push([Math.round(a.x + Math.cos(t) * r), Math.round(a.z + sin(t) * r)]); } const line = (p, q, n) => Array.from({ length: n + 1 }, (_, i) => [Math.round(p[0] + (q[0] - p[0]) * i / n), Math.round(p[1] + (q[1] - p[1]) * i / n)]), l = Math.hypot(d.x, d.z), s = [d.x - d.x / l * d.R * 1.45, d.z - d.z / l * d.R * 1.45]; return { sand: loop, dunes: [[a.x - 70, a.z - 80], ...line([a.x, a.z], [c.x, c.z], 5)], climb: line(s, [d.x, d.z], 2) }; })();
+  return { all: L, keys, open, vip, read, M, k };
 })();

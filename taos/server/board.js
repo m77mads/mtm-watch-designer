@@ -2,7 +2,8 @@
 import { DurableObject } from "cloudflare:workers";
 // أقل وقت معقول لكل مسار بالملي ثانية؛ أي شي أسرع منه غش
 export const TRACKS = { sand: { min: 30000 }, dunes: { min: 25000 }, trail: { min: 60000 }, climb: { min: 8000 } };
-for (const m of ["snow", "forest", "swamp", "safari"]) for (const t of ["sand", "dunes", "trail", "climb"]) TRACKS[m + "." + t] = TRACKS[t];   // نفس السباقات في باقي الخرايط
+for (const m of ["snow", "forest", "swamp", "safari", "salmi", "nafud", "liwa"]) for (const t of ["sand", "dunes", "trail", "climb"]) TRACKS[m + "." + t] = TRACKS[t];   // نفس السباقات في باقي الخرايط
+for (const m of ["salmi", "nafud", "liwa"]) TRACKS[m + ".trail"] = { min: 22000 };   // درب القمة أقصر من درب الجبل
 Object.setPrototypeOf(TRACKS, null);   // عشان أسماء مثل constructor ما تنحسب مسار
 const KEEP = 90 * 864e5;
 export class Board extends DurableObject {

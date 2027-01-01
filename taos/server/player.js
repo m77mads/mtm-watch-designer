@@ -12,7 +12,7 @@ export function cleanSave(s) {
   s = obj(s); const o = { money: int(s.money, 5e7), car: CARS.includes(s.car) ? s.car : "fatk", own: { fatk: 1 }, up: {}, col: {}, done: {}, best: {}, rt: {} };
   for (const c of CARS) { if (obj(s.own)[c]) o.own[c] = 1; const u = obj(obj(s.up)[c]); for (const k of UPS) if (u[k]) (o.up[c] ||= {})[k] = 1; const q = obj(s.col)[c]; if (/^#[0-9a-f]{6}$/.test(q)) o.col[c] = q; }
   if (!o.own[o.car]) o.car = "fatk";
-  for (let i = 0; i < 40; i++) { if (obj(s.done)[i]) o.done[i] = 1; const b = +obj(s.best)[i]; if (b > 0 && b < 3600) o.best[i] = Math.round(b * 100) / 100; }
+  for (let i = 0; i < 64; i++) { if (obj(s.done)[i]) o.done[i] = 1; const b = +obj(s.best)[i]; if (b > 0 && b < 3600) o.best[i] = Math.round(b * 100) / 100; }
   for (const t in TRACKS) { const v = +obj(s.rt)[t]; if (v * 1000 >= TRACKS[t].min && v < 3600) o.rt[t] = Math.round(v * 100) / 100; }
   return o;
 }
