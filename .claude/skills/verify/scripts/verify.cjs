@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Local checks for the Maalik site. Usage:
- *   node .claude/skills/verify/scripts/verify.cjs [--root DIR] [--out DIR] [--only static,pages,studio,designer,nakhla,teardown,taos]
+ *   node .claude/skills/verify/scripts/verify.cjs [--root DIR] [--out DIR] [--only static,pages,studio,designer,nakhla,teardown,taos] [--part 1/3]
  *
  * Safe by construction: serves the working tree on 127.0.0.1 and gives the browser no route to
  * anything else, so the live Meta pixel, WhatsApp and the published site are never contacted.
@@ -19,7 +19,9 @@ const PAGES = ['index.html', 'designer.html', 'nakhla-naqa.html'];
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 const results = [];
+let seen = 0; const PART = arg('part', '').split('/').map(Number);   // --part 1/3: every third check, so parts can run side by side
 async function check(name, fn) {
+  if (PART[1] && seen++ % PART[1] !== PART[0] - 1) return;
   try { const ev = await fn(); results.push({ ok: true, name }); console.log('PASS  ' + name + (ev ? '  [' + ev + ']' : '')); }
   catch (e) { const m = String(e.message || e).split('\n')[0]; results.push({ ok: false, name, m }); console.log('FAIL  ' + name + '\n      ' + m); }
 }
@@ -366,6 +368,17 @@ const suites = {
       eq(await p.evaluate(() => { const q = []; __taos.menu('snd'); const c = (k) => document.querySelector(`#menu [data-n=all] [data-k="${k}"]`).click(), on = () => document.getElementById('bSnd').classList.contains('on'); c(0); q.push(on(), JSON.parse(localStorage.getItem('taos-v1')).au.all); document.getElementById('bSnd').click(); q.push(on()); return q; }), [false, 0, true], 'sound off and on');
       const r = await p.evaluate(async () => { window.requestAnimationFrame = () => 0; await new Promise((f) => setTimeout(f, 100)); const run = async (m) => { const c = new OfflineAudioContext(1, 66150, 22050); Snd.tune(Object.assign({ tone: 'norm', pitch: 1, eng: 1, env: 1, fx: 1 }, m)); Snd.start(c); const R = Math.random; Math.random = () => .5; Snd.engine({ snd: 'v8', rpm: 3000, thr: .8, on: true, speed: 10, boost: 0, sand: 0, road: 0, exh: 0 }); Math.random = R; const b = (await c.startRendering()).getChannelData(0).subarray(22050); let e = 0, h = 0, y = 0, px = 0, pk = 0; const a = Math.exp(-2 * Math.PI * 900 / 22050); for (const x of b) { y = a * (y + x - px); px = x; e += x * x; h += y * y; pk = Math.max(pk, Math.abs(x)); } const g = (q) => { let s = 0, t = 0; b.forEach((x, i) => { s += x * Math.cos(2 * Math.PI * q * i / 22050); t += x * Math.sin(2 * Math.PI * q * i / 22050); }); return Math.hypot(s, t) / b.length; }; return { rms: Math.sqrt(e / b.length), sharp: h / e, pk, at200: g(200), at160: g(160) }; }; return { n: await run({}), soft: await run({ tone: 'soft' }), hard: await run({ tone: 'hard' }), low: await run({ pitch: .8 }), quiet: await run({ eng: .35 }), off: await run({ eng: 0, env: 0 }) }; });
       yes(r.soft.sharp < r.n.sharp * .7 && r.hard.sharp > r.n.sharp * 1.1 && r.low.at160 > r.low.at200 * 3 && r.n.at200 > r.n.at160 * 3 && r.quiet.rms < r.n.rms * .6 && r.off.rms < .001 && r.hard.pk <= 1 && r.soft.rms > .03, 'heard: ' + JSON.stringify(r)); eq(p.problems, [], 'problems'); await done(p); return 'sharpness soft/normal/rough ' + [r.soft, r.n, r.hard].map((x) => Math.round(x.sharp * 100) + '%').join(' ');
+    });
+    await check('taos: sharp on a phone that reports few cores, and the sharpness follows the speed both ways', async () => {
+      const p = await game({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }); const r = await p.evaluate(() => {
+        const t = __taos, P = () => +t.R.getPixelRatio().toFixed(2), o = { lite: !t.S.hi, start: P() }; const run = (n, f) => { for (let i = 0; i < n; i++) t.adapt(f()); };
+        run(40, () => .0167); o.fast = P(); run(40, () => .010 + .010 * P()); o.slow = P(); run(300, () => .0167); o.back = P(); run(60, () => .0333); o.capped = P(); return o; });
+      yes(r.lite, 'this test needs the light scene'); yes(r.start >= 1.6 && r.fast === r.start, 'start ' + JSON.stringify(r)); yes(r.slow < r.start && r.slow >= 1.3, 'slow ' + JSON.stringify(r)); yes(r.back > r.slow, 'never sharpens again ' + JSON.stringify(r)); yes(r.capped >= r.back * .98, 'a 30-frame battery cap blurs it for nothing ' + JSON.stringify(r)); eq(p.problems, [], 'problems'); await done(p); return `x${r.start}, slow x${r.slow}, back x${r.back}`;
+    });
+    await check('taos: spinning on sand throws dust and grains, they settle, and the picture stays light', async () => {
+      const p = await game(); const r = await p.evaluate(() => { const t = __taos, sc = t.mdl.root.parent, pts = []; sc.traverse((x) => { if (x.isPoints) pts.push(x); }); const live = () => pts.map((x) => x.geometry.attributes.a.array.reduce((n, a, i) => n + (a > 0 && Math.hypot(x.geometry.attributes.position.getX(i) - t.phys.p.x, x.geometry.attributes.position.getZ(i) - t.phys.p.z) < 12), 0)), run = (n) => { for (let i = 0; i < n; i++) t.tick(.033); };
+        t.start(150, 90, 1); t.phys.psi = t.phys.psiT = 14; t.phys.drive = '4H'; t.key.u = 1; t.key.l = 1; run(70); const on = live(); t.R.render = window.DRAW; t.tick(.033); const i = { ...t.R.info.render }; t.R.render = () => {}; t.key.u = t.key.l = 0; t.key.h = 1; run(120); t.key.h = 0; return { on, off: live(), calls: i.calls, tri: i.triangles }; });
+      eq(r.on.length, 2, 'dust and grains'); yes(r.on[0] > 40 && r.on[1] > 40, 'thrown ' + r.on); yes(r.off.every((n) => n < 30), 'left in the air ' + r.off); yes(r.calls < 150 && r.tri < 300000, `heavy: ${r.calls} calls, ${r.tri} triangles`); eq(p.problems, [], 'problems'); await done(p); return `${r.on} in the air, ${r.calls} calls, ${r.tri} triangles`;
     });
     await check('taos: the short link opens the game and carries a picture for sharing', async () => {
       const p = await open('taos/?x=1'); await p.waitForURL('**/taos/public/?x=1', { timeout: 5000 }); await p.waitForFunction(() => window.__taos, null, { timeout: 30000 }); for (const f of ['taos/index.html', 'taos/public/index.html']) { const m = read(f).match(/og:image" content="https:\/\/m77mads\.github\.io\/mtm-watch-designer\/([^"]+)"/); yes(m && fs.existsSync(path.join(ROOT, m[1])), f + ' sharing picture'); } eq(p.problems, [], 'problems'); await done(p);

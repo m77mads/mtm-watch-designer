@@ -13,7 +13,7 @@ const Snd = (() => {
     ev: { c: 12, h: { 6: .3, 18: .3, 30: .12 }, res: [420, 900], n: 0, d: 0, g: .6, ev: 1 },
   };
   // النبرة: k فتحة الصوت، hi الحدة، n الخشونة، x قوة التشبع
-  const TONE = { soft: { k: .62, hi: .3, n: .35, x: .6, g: 1.15 }, norm: { k: 1, hi: 1, n: 1, x: 1, g: 1 }, hard: { k: 1.35, hi: 1.35, n: 1.6, x: 1.3, g: .95 } };
+  const TONE = { soft: { k: .62, hi: .3, n: .35, x: .6, g: 1.15 }, norm: { k: 1, hi: 1, n: 1, x: 1, g: 1 }, hard: { k: 1.35, hi: 1.35, n: 1.6, x: 1.3, g: .88 } };
   const mix = { tone: 'norm', pitch: 1, eng: 1, env: 1, fx: 1 }; let bus = {}, spool = 0, lopeP = 0, lastN = 0;
   let A, out, eng, nz, wind, whis, sand, road, far, bugs, on = true, kind = '', lastB = 0, lastT = 0, popT = 0, waves = {};
   function noiseBuf() { const b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }

@@ -23,7 +23,7 @@
   function size() {
     const W = document.documentElement.clientWidth || innerWidth; if (!zoomed()) { vw = W; vh = innerHeight; } else if (abs(W - vw) > 2 || !vw) { vw = W; vh = document.documentElement.clientHeight; } const w = vw, h = vh; rot = touch && h > w && w < 820; SW = rot ? h : w; SH = rot ? w : h; stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.style.transform = rot ? `translateX(${w}px) rotate(90deg)` : ''; stage.classList.toggle('short', SH < 460); stage.classList.toggle('narrow', SW < 800); stage.classList.toggle('tiny', SW < 720); stage.classList.toggle('low', SH < 380); stage.classList.toggle('touch', touch);
     { const c = getComputedStyle($('safe')), g = k => parseFloat(c['padding' + k]) || 0, [t, r, b, l] = rot ? [g('Right'), g('Bottom'), g('Left'), g('Top')] : [g('Top'), g('Right'), g('Bottom'), g('Left')]; for (const [k, v] of [['t', t], ['r', r], ['b', min(b, 12)], ['l', l]]) stage.style.setProperty('--s' + k, v + 'px'); }
-    R.setPixelRatio(pr); R.setSize(SW, SH, false); cam.aspect = SW / SH; cam.updateProjectionMatrix(); World.dust && (World.dust.material.uniforms.k.value = SH * pr * .9);
+    R.setPixelRatio(pr); R.setSize(SW, SH, false); cam.aspect = SW / SH; cam.updateProjectionMatrix(); World.dust && (World.dust.material.uniforms.k.value = SH * pr * .9, World.dust.material.uniforms.mx.value = min(SH * pr * .7, 560));
   }
   const loc = e => rot ? [e.clientY, vw - e.clientX] : [e.clientX, e.clientY];
 
@@ -148,7 +148,15 @@
     m.innerHTML = top + `<div class="in"><div><button class="it main" data-a="x">كمّل</button><button class="it" data-a="g">الورشة</button><button class="it" data-a="r">رجّعني للشارع</button>${seg([['auto', 'أوتوماتيك'], ['man', 'عادي']], S.auto ? 'auto' : 'man', 'gear')}${seg(Object.entries(World.TIMES).map(([k, t]) => [k, t.ar]), S.time, 'time')}${seg([['hi', 'جودة عالية'], ['lo', 'أخف وأسرع']], S.hi ? 'hi' : 'lo', 'q')}</div><div>${PEAKS.map((p, i) => `<button class="it" data-p="${i}"><span>${p.name}<small>ارتفاع ${round(p.H)} متر${S.best[i] ? ` · أفضل وقت ${S.best[i].toFixed(1)} ث` : ''}</small></span><span class="n">${S.done[i] ? '✓' : fmt(p.pay)}</span></button>`).join('')}<small>اضغط على المكان ونوديك تحته.</small></div></div>`;
   }
   $('menu').onclick = e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, n = b.parentElement.dataset.n, D = b.dataset; if (mtab === 'snd' && n) { setSnd(n, D.k); return menu(true); } Snd.click(); if (D.tab) return menu(true, D.tab); if (D.net || D.q || D.hide || D.rep || D.why) return Net.click(D); if (Play.click(D)) return; if (n === 'vs') { S.vs = +D.k; save(); return menu(true); } if (a === 'x') menu(false); else if (a === 'g') go(garage); else if (a === 'r') go(() => start(World.roadX(phys.p.z), phys.p.z, 0)); else if (b.dataset.p === '5') { const a = World.mtPoint(-.02), c = World.mtPoint(.02); go(() => start(...a, Math.atan2(c[0] - a[0], c[1] - a[1]))); } else if (b.dataset.p) { const p = PEAKS[b.dataset.p], l = hypot(p.x, p.z), d = p.R * 1.95, x = p.x - p.x / l * d, z = p.z - p.z / l * d; go(() => start(x, z, Math.atan2(p.x, p.z))); } else if (n === 'gear') { S.auto = phys.auto = b.dataset.k === 'auto'; save(); menu(true); } else if (n === 'time') { applyTime(b.dataset.k); menu(true); } else if (n === 'q') { S.hi = b.dataset.k === 'hi'; quality(); save(); menu(true); } };
-  function quality() { pr = min(devicePixelRatio || 1, S.hi ? 1.75 : 1.1); World.setLite(!S.hi); R.shadowMap.type = S.hi ? T.PCFSoftShadowMap : T.PCFShadowMap; if (bots.length) crewed(); size(); }
+  // الجودة الخفيفة تخفف المشهد والظل، مو حدة الصورة. والدقة تتبع سرعة الجهاز: تنزل بس إذا نزولها فعلاً يسرّع، وترجع تطلع لما يرتاح (وضع توفير البطارية يثبّت 30 لقطة مهما نزلنا)
+  function adapt(a) {
+    const P = perf, set = v => { pr = clamp(v, PMIN, PMAX()); size(); }; if (P.hold > 0) P.hold--;
+    if (P.was) { const gain = a < P.a * .92; if (!gain) { P.hold = P.wait = min((P.wait || 15) * 2, 400); if (P.a > .036 && S.hi && !P.lite) { P.lite = 1; World.setLite(true); P.hold = 3; } set(P.was); } P.was = 0; return; }
+    if (a > .0235 && !P.hold && pr > PMIN + .01) { P.fast = 0; if (P.up) { P.cap = P.up; P.up = 0; } if (++P.slow < 2) return; P.slow = 0; P.a = a; P.was = pr; set(pr * .84); return; }
+    P.slow = 0; if (a < .0185 && pr < PMAX() - .01 && pr * 1.1 < P.cap) { if (++P.fast > 5) { P.fast = 0; P.up = pr * 1.1; set(P.up); } } else P.fast = 0;
+  }
+  const DPR = devicePixelRatio || 1, PMAX = () => min(DPR, S.hi ? 2 : 1.8), PMIN = min(DPR, 1.3); let perf = { slow: 0, fast: 0, cap: 9, hold: 0 };
+  function quality() { pr = PMAX(); perf = { slow: 0, fast: 0, cap: 9, hold: 0 }; World.setLite(!S.hi); R.shadowMap.type = S.hi ? T.PCFSoftShadowMap : T.PCFShadowMap; if (bots.length) crewed(); size(); }
 
   // ---- الورشة
   let tab = 'eng', gtab = '', pv = ''; const unpv = () => { if (pv) { pv = ''; setCar(S.car); } }; function garage() { Play.stop(); Play.drop(); if (mdl.dents) { setCar(pv || S.car); say('صلّحنا الطعجات', 'على حسابنا', 1800); } inside = false; dyno = null; World.setTime('night', R); World.hemi.intensity = .9; Garage.out(60); Garage.light(true); World.tiles(SHOP.x, 0, true); phys.place(SHOP.x, 0, -PI / 2); phys.p.y = .93; phys.q.setFromAxisAngle(v1.set(0, 1, 0), -PI / 2); phys.wh.forEach(w => { w.len = .34; w.om = 0; }); phys.steer = 0; phys.rpm = 0; phys.on = false; orbY = .85; orbP = .16; orbD = 7.2; lookY = lookP = 0; show('garage'); Garage.draw([], hpOf(pv || S.car), hpOf(pv || S.car), hpOf(pv || S.car) / Car3D.SHMAX); gui(); }
@@ -200,8 +208,10 @@
   // أقرب سيارة نسمعها
   function hear() { let b = null, m = 70; const see = (p, v, rpm, snd) => { const d = p.distanceTo(cam.position); if (d < m) { m = d; b = { p, v, rpm, snd }; } }; for (const c of crew) see(c.p.p, c.p.v, c.p.rpm, c.m.spec.snd); for (const c of Traffic.cars) if (c.on) see(c.p, c.v, c.rpm, c.snd); for (const o of Net.players()) if (o.buf.length && o.m.root.visible) see(o.s.p, o.v, 1000 + o.v.length() % 9 * 260 + o.v.length() * 40, o.m.spec.snd); if (!b) { Snd.other(null); return; } v1.copy(b.p).sub(cam.position).multiplyScalar(1 / (m || 1)); Snd.other({ dist: m, rpm: b.rpm, snd: b.snd, rel: v1.dot(b.v) - v1.dot(phys.v), pan: v1.dot(v2.set(1, 0, 0).applyQuaternion(cam.quaternion)), inside: pit.G.visible && !winD }); }
   let fxT = 0; function fx(dt) {
-    fxT += dt; const em = fxT > .025; if (em) fxT = 0; for (const [p, id, me] of [[phys, 'me', 1], ...crew.map((b, i) => [b.p, 'b' + i, 0])]) {
-      const f = v1.set(0, 0, 1).applyQuaternion(p.q), sp = p.v.length(); p.wh.forEach((w, i) => { if (!w.c) { World.addTrack(id + i, w.cx, w.cz, f.x, f.z, .15, 0); return; } const a = w.road ? (abs(w.sl) > 2.5 ? .8 : 0) : 1; if (!w.f || abs(p.steer) > .06) World.addTrack(id + i, w.cx, w.cz, p.v.x || f.x, p.v.z || f.z, .155, a); if (!em || w.road) return; const s = abs(w.sl), q = min((s * .14 + sp * .028) * (w.f ? .5 : 1), 1); if (q > .06 && Math.random() < q * (me ? .8 : .4)) { const gy = World.height(w.cx, w.cz), k = -Math.sign(w.sl || 1) * min(s, 9) * .45; World.puff(w.cx + (Math.random() - .5) * .3, gy + .1, w.cz + (Math.random() - .5) * .3, f.x * k + p.v.x * .3, .7 + min(s, 9) * .33 + sp * .04, f.z * k + p.v.z * .3, .5 + q * 1.1, 1 + Math.random() * 1.2, .16 + q * .44); } });
+    fxT += dt; const em = fxT > .022; if (em) fxT = 0; for (const [p, id, me] of [[phys, 'me', 1], ...crew.map((b, i) => [b.p, 'b' + i, 0])]) {
+      const f = v1.set(0, 0, 1).applyQuaternion(p.q), sp = p.v.length(); p.wh.forEach((w, i) => { if (!w.c) { World.addTrack(id + i, w.cx, w.cz, f.x, f.z, .15, 0); return; } const a = w.road ? (abs(w.sl) > 2.5 ? .8 : 0) : 1; if (!w.f || abs(p.steer) > .06) World.addTrack(id + i, w.cx, w.cz, p.v.x || f.x, p.v.z || f.z, .155, a); if (!em || w.road) return; const s = abs(w.sl), q = min((s * .14 + sp * .028) * (w.f ? .5 : 1), 1); if (q > .06 && Math.random() < q * (me ? 1.6 : .5)) { const gy = World.height(w.cx, w.cz), k = -Math.sign(w.sl || 1) * min(s, 9) * .45; World.puff(w.cx + (Math.random() - .5) * .3, gy + .1, w.cz + (Math.random() - .5) * .3, f.x * k + p.v.x * .3, .7 + min(s, 9) * .33 + sp * .04, f.z * k + p.v.z * .3, .55 + q * 1.1, 1.2 + Math.random() * 1.4, .3 + q * .55); }
+        // حبيبات تنرمي من ورا الكفر، وتزيد مع التفحيط واللفات
+        if (q > .12) { const n = me ? (s > 2 ? 4 : 2) : Math.random() < .3 ? 1 : 0, gy = World.height(w.cx, w.cz); for (let g = 0; g < n; g++) { const k = -Math.sign(w.sl || 1) * (min(s, 12) * .5 + sp * .12) * (.5 + Math.random() * .7), u = (Math.random() - .5) * (1.5 + s * .18); World.grain(w.cx + (Math.random() - .5) * .28, gy + .06, w.cz + (Math.random() - .5) * .28, f.x * k + f.z * u + p.v.x * .45, 1 + Math.random() * (1.2 + min(s, 10) * .32), f.z * k - f.x * u + p.v.z * .45, .025 + Math.random() * .045); } } });
     }
   }
   function camera(dt) {
@@ -223,7 +233,7 @@
   let fr = 0, perfT = 0, perfN = 0, last = 0, hudT = 0;
   function frame(now) {
     requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; tick(min(raw, .05));
-    if (!document.hidden && raw < .5) { perfT += raw; perfN++; if (perfN === 90) { const a = perfT / 90; if (a > .030 && mode === 'drive') { if (S.hi && pr < 1.05) { S.hi = false; quality(); } else if (pr > .75) { pr = max(.75, pr * .82); size(); } } perfT = perfN = 0; } }
+    if (!document.hidden && raw < .5) { perfT += raw; if (++perfN === 60) { if (mode === 'drive') adapt(perfT / 60); perfT = perfN = 0; } }
   }
   function tick(dt) {
     fr++; clock += dt; const paused = mode === 'drive' && !$('menu').hidden; lookT = max(0, lookT - dt); let thr = 0;
@@ -252,7 +262,7 @@
   }
   const G = { scene, stage, S, inp, fwd, say, pay, ui, fmt, go, start, menu, mkTag, tag, pose, air, crewed, crew: () => crew, get phys() { return phys; }, cut: () => { camP.set(0, 0, 0); }, color: () => S.col[S.car] || '#' + new T.Color(Car3D.SPECS[S.car].color).getHexString(),
     redraw: () => { if (!$('menu').hidden) { const f = document.activeElement; if (f && f.tagName === 'INPUT' && $('menu').contains(f)) return; menu(true); } }, loaded: () => { if (!mdl || mdl.key !== S.car) setCar(S.car); else { phys.tune = tuneOf(S.car); mdl.paint.color.set(G.color()); } ui(); }, wipe: () => { try { localStorage.removeItem(KEY); } catch { } location.replace(location.pathname); } };
-  window.__taos = { setCar, menu: t => menu(true, t), get phys() { return phys; }, get mode() { return mode; }, get bots() { return bots; }, S, key, tick, start, garage, set view(v) { view = v; setView(); }, get mdl() { return mdl; }, R };
+  window.__taos = { setCar, menu: t => menu(true, t), get phys() { return phys; }, get mode() { return mode; }, get bots() { return bots; }, S, key, tick, adapt, start, garage, set view(v) { view = v; setView(); }, get mdl() { return mdl; }, R };
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => mode === 'drive' ? { p: [phys.p.x, phys.p.z, Math.atan2(fwd.x, fwd.z)] } : {});
   if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 })();
