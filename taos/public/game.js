@@ -91,7 +91,7 @@
   const camNext = () => { view = (view + 1) % 3; lookY = lookP = 0; setView(); }; $('cam').onclick = camNext;
   $('dig').onclick = () => { phys.sink = max(0, phys.sink - .22); Snd.dig(); for (const w of phys.wh) for (let i = 0; i < 5; i++) World.puff(w.cx, World.height(w.cx, w.cz) + .15, w.cz, (Math.random() - .5) * 4, 1.5 + Math.random() * 2, (Math.random() - .5) * 4, .4, .8, .6); if (phys.sink < .12) { say('طلعت', phys.psiT > 20 ? 'نزّل هوا التواير عشان ما تغرّز مرة ثانية' : 'خفيف على البترول'); } };
   $('flip').onclick = () => { autoRev = false; $('flip').hidden = true; digs = 0; Play.right(); }; $('tMe').onclick = () => { Snd.start(); menu(true, 'crew'); }; $('resA').onclick = () => { const r = Play.race; Play.close(); if (r && !r.online) go(() => Play.begin(r.t, r.vs)); else menu(true, 'race'); }; $('resX').onclick = () => Play.close();
-  $('ent').onclick = () => go(garage); $('tGo').onclick = () => { Snd.start(); go(() => start()); }; $('tGa').onclick = () => { Snd.start(); go(garage); };
+  $('ent').onclick = () => go(garage); $('tGo').onclick = () => { Snd.start(); go(() => start(World.roadX(20) - 1.9, 20, Math.atan2(World.roadX(30) - World.roadX(20), 10))); }; $('tGa').onclick = () => { Snd.start(); go(garage); };
   $('keys').textContent = touch ? 'اسحب الشاشة عشان تلف الكاميرا.' : 'الأسهم للقيادة، مسافة هاند بريك، C كاميرا، E و Q القير، 4 الدبل، T الهوا، F احفر، B صاجات، N ونش.';
   function go(f) { $('fade').style.opacity = 1; setTimeout(() => { f(); $('fade').style.opacity = 0; }, 360); }
   const MAP = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'h' };
