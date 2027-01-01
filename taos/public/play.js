@@ -9,8 +9,8 @@ const Play = (() => {
     climb: { ar: 'تحدي الطلعة', note: 'طلعة وحدة لقمة طعس الذيب، الأسرع يفوز', pay: 22000, r: 15, v: 24, path: [[-505, -386], [-592, -453], [-680, -520]] },
   };
   // باقي الخرايط نفس السباقات على تلالها
-  const WM = World.M, rid = t => WM.key === 'desert' ? t : WM.key + '.' + t; if (WM.paths) { for (const k in WM.paths) World.keepClear(TRACKS[k].path = WM.paths[k]); const [a, , c, d, , m] = PEAKS; TRACKS.sand.ar = WM.race; TRACKS.dunes.ar = WM.over; TRACKS.sand.note = 'لفة كاملة حول ' + a.name; TRACKS.dunes.note = `فوق ${a.name}، وبعدها ${c.name}`; TRACKS.trail.note = `طريق ضيق يلف على ${m.name} لين القمة`; TRACKS.climb.note = `طلعة وحدة إلى ${d.name}، الأسرع يفوز`; }
-  for (let u = -.015; u < MT.N; u += 14 / (2 * PI * max(30, MT.R - (MT.R - MT.T) * u / MT.N))) TRACKS.trail.path.push(mtPoint(u)); TRACKS.trail.path.push(mtPoint(MT.N), [MT.x - 12, MT.z - 4], [MT.x, MT.z]); for (const k in TRACKS) World.keepClear(TRACKS[k].path);
+  const WM = World.M, rid = t => WM.key === 'desert' ? t : WM.key + '.' + t; if (WM.paths) { for (const k in WM.paths) World.keepClear(TRACKS[k].path = WM.paths[k]); const [a, , c, d, , m] = PEAKS; TRACKS.sand.ar = WM.race; TRACKS.dunes.ar = WM.over; TRACKS.sand.note = WM.geo ? 'لفة كاملة قريبة من البداية' : 'لفة كاملة حول ' + a.name; TRACKS.dunes.note = `فوق ${a.name}، وبعدها ${c.name}`; TRACKS.trail.note = `طريق ضيق يلف على ${m.name} لين القمة`; TRACKS.climb.note = `طلعة وحدة إلى ${d.name}، الأسرع يفوز`; }
+  if (WM.geo) Object.assign(TRACKS.trail, { ar: 'درب القمة', note: 'أسهل درب إلى ' + PEAKS[5].name, every: 1, r: 14, v: 18 }); else for (let u = -.015; u < MT.N; u += 14 / (2 * PI * max(30, MT.R - (MT.R - MT.T) * u / MT.N))) TRACKS.trail.path.push(mtPoint(u)); if (!WM.geo) TRACKS.trail.path.push(mtPoint(MT.N), [MT.x - 12, MT.z - 4], [MT.x, MT.z]); for (const k in TRACKS) World.keepClear(TRACKS[k].path);
   let rest = false, g, gate, beam, rope, stake, boards, gTag, race = null, tool = null, rockD = 0, rockT = 0, wasStuck = false;
   const v1 = new V3(), v2 = new V3(), v3 = new V3(), UP = new V3(0, 1, 0);
   const time = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;

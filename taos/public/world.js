@@ -23,19 +23,29 @@ const World = (() => {
 
   // ---- الطعوس المعروفة، من ملف الخريطة
   const M = MAPS.M, W = M.W === undefined ? -1e9 : M.W, env = { mud: 1, deep: 1, ice: 1, ...M.env };
-  const PEAKS = M.peaks;
+  const GE = M.geo ? MAPS.read(GEO) : null, PEAKS = M.peaks;
   // الجبل: طريق محفور يلف عليه لين القمة، وبين اللفات صخر
   const MT = { ...PEAKS[5], N: 2, T: 28 }, trail = { h: 0, t: 0, k: 0 };
   const arc = u => MT.R * u - (MT.R - MT.T) * u * u / (2 * MT.N), up = u => MT.H * (.45 * u / MT.N + .55 * arc(u) / arc(MT.N));   // ارتفاع الطريق عند اللفة u
   function mount(x, z) {
+    if (GE) return null;
     const dx = x - MT.x, dz = z - MT.z, d0 = hypot(dx, dz), d = max(d0, MT.T); trail.k = 0; if (d > MT.R * 1.22) return null; trail.k = 1 - sstep(MT.R * .98, MT.R * 1.15, d);
     const f = (Math.atan2(dz, dx) + PI) / (2 * PI), u0 = (MT.R - d) / (MT.R - MT.T) * MT.N, u = clamp(f + Math.round(u0 - f), 0, MT.N), off = abs(d - (MT.R - (MT.R - MT.T) * u / MT.N)), t = 1 - sstep(5, 11.5, off);
     const n = 1 - abs(noise(x / 34, z / 34)), n2 = noise(x / 9, z / 9), edge = sstep(MT.T, MT.T + 14, d); trail.h = lerp(max(0, up(u0)) + ((n * n - .35) * 9 + n2 * 1.3) * edge * trail.k, up(u) + n2 * .12, t); trail.t = t * (u0 > -.15 ? 1 : 0); if (d0 < MT.T) { trail.h = lerp(MT.H, trail.h, sstep(MT.T - 16, MT.T, d0)); trail.t = 1; } return trail;
   }
-  const mtPoint = u => { const r = MT.R - (MT.R - MT.T) * u / MT.N, a = u * 2 * PI - PI; return [MT.x + cos(a) * r, MT.z + sin(a) * r]; };
+  const mtPoint = u => { if (GE) { const t = M.paths.trail, a = t[0], b = t[1]; return [lerp(a[0], b[0], u + .02), lerp(a[1], b[1], u + .02)]; } const r = MT.R - (MT.R - MT.T) * u / MT.N, a = u * 2 * PI - PI; return [MT.x + cos(a) * r, MT.z + sin(a) * r]; };
   const SHOP = { x: -62, z: 0, x0: -76, x1: -48, z0: -10, z1: 10, h: 7 };
   const roadX = z => 42 * sin(z / 480) + 18 * sin(z / 190 + 0) ;
-  const roadH = M.rh === undefined ? z => 2.5 * sin(z / 330) : () => M.rh;
+  // أرض حقيقية: شبكة كل 30 متر، ننعمها بينها، وتنعكس عند الحدود فما لها نهاية
+  function geo(x, z) {
+    const { n, s, h } = GE, p = 2 * n - 2, u = x / s + n / 2, v = z / s + n / 2, i = Math.round(u), j = Math.round(v), f = u - i, g = v - j, w = [.5 * (.5 - f) ** 2, .75 - f * f, .5 * (.5 + f) ** 2], q = [.5 * (.5 - g) ** 2, .75 - g * g, .5 * (.5 + g) ** 2]; let r = 0;
+    for (let b = 0; b < 3; b++) { let J = abs(j + b - 1) % p; if (J >= n) J = p - J; J *= n; for (let a = 0; a < 3; a++) { let I = abs(i + a - 1) % p; if (I >= n) I = p - I; r += h[J + I] * w[a] * q[b]; } } return r;
+  }
+  // موجب على القمم، وسالب في الحفر
+  const top = (x, z) => geo(x, z) * 4 - geo(x + 45, z) - geo(x - 45, z) - geo(x, z + 45) - geo(x, z - 45);
+  // الشارع يمشي مع الأرض بنعومة
+  const RH = new Map(), roadK = k => { let v = RH.get(k); if (v === undefined) { let a = 0, b = 0; for (let j = -8; j <= 8; j++) { const w = exp(-j * j / 18), z = (k + j) * 40; a += w * geo(roadX(z), z); b += w; } RH.set(k, v = a / b); } return v; }, road0 = z => { const u = z / 40, k = Math.round(u), f = u - k; return roadK(k - 1) * .5 * (.5 - f) ** 2 + roadK(k) * (.75 - f * f) + roadK(k + 1) * .5 * (.5 + f) ** 2; }, R0H = GE ? road0(0) : 0;
+  const roadH = GE ? z => road0(z) - R0H : M.rh === undefined ? z => 2.5 * sin(z / 330) : () => M.rh;
 
   function land(x, z) {
     let g = 0, add = 0; for (const p of PEAKS) { if (p.rock) continue; const d2 = ((x - p.x) ** 2 + (z - p.z) ** 2) / (p.R * p.R); if (d2 < 9) { const e = exp(-d2); add += e * p.H; if (e > g) g = e; } }
@@ -45,7 +55,7 @@ const World = (() => {
     if (!M.ice && W > -1e8 && h < W - .6) h = W - .6 - .25 * (1 - exp((h - W + .6) * .8)); return h * (1 - .75 * g) + add;
   }
   function dunes(x, z) {
-    if (M.land) return land(x, z);
+    if (GE) { const h = geo(x, z) - R0H; return h + M.detail(x, z, noise, h); } if (M.land) return land(x, z);
     const wx = x + 26 * noise(x / 210 + 9, z / 210), wz = z + 26 * noise(x / 210, z / 210 + 31);
     const n1 = noise(wx / 250, wz / 170), r1 = 1 - sqrt(n1 * n1 + 0.0012);
     const n2 = noise(wx / 88 + 40, wz / 62), r2 = 1 - sqrt(n2 * n2 + 0.003);
@@ -60,7 +70,7 @@ const World = (() => {
   function bed(x, z) { const m = mount(x, z); if (!m) return ground(x, z); const mh = m.h, mt = m.t, mk = m.k, d = hypot(x - MT.x, z - MT.z); return ground(x, z) * sstep(MT.R * .9, MT.R * 1.2, d) * (1 - mt * .6) + mh; }
   function ground(x, z) {
     const d = abs(x - roadX(z)), ds = hypot(max(abs(x + 52) - 30, 0), max(abs(z) - 20, 0));
-    const a = sstep(9, 85, d), b = sstep(2, 55, ds);
+    const a = sstep(9, GE ? 130 : 85, d), b = sstep(2, 55, ds);
     if (a === 0 && b === 1) return roadH(z);
     let h = a > 0 ? lerp(roadH(z), dunes(x, z), a) : roadH(z);
     return b < 1 ? h * b : h;
@@ -69,7 +79,8 @@ const World = (() => {
   const rocky = (x, z) => { const m = mount(x, z); return m ? m.k : 0; };
   const mudAt = (x, z) => M.muddy !== undefined && noise(x / 52 + 20, z / 47) > M.muddy;
   // 0 أرض الخريطة، 1 شارع، 2 صخر، 3 جليد، 4 وحل أو ماي
-  const surf = (x, z, h) => onRoad(x, z) ? 1 : rocky(x, z) > .5 ? 2 : W < -1e8 ? 0 : (h === undefined ? h = height(x, z) : h) <= W + .001 ? (M.ice ? 3 : 4) : mudAt(x, z) ? 4 : 0;
+  // و5 أرض صلبة: سبخة أو حصى
+  const surf = (x, z, h) => onRoad(x, z) ? 1 : M.hard ? (M.hard(x, z, h === undefined ? height(x, z) : h, noise, top) ? 5 : 0) : GE ? 0 : rocky(x, z) > .5 ? 2 : W < -1e8 ? 0 : (h === undefined ? h = height(x, z) : h) <= W + .001 ? (M.ice ? 3 : 4) : mudAt(x, z) ? 4 : 0;
   function normal(x, z, out) { const e = 0.35; return out.set(height(x - e, z) - height(x + e, z), 2 * e, height(x, z - e) - height(x, z + e)).normalize(); }
 
   // ---- خامات مرسومة
@@ -106,7 +117,7 @@ const World = (() => {
 
   // ---- بلاطات التضاريس
   let scene, sandMat, farMat; const fine = new Map(), coarse = new Map(); const queue = [];
-  const [C0, C1, C2] = M.col.map(c => new THREE.Color(c)), CP = M.patch && new THREE.Color(M.patch[0]), CS = new THREE.Color(M.shore || 0), CM = new THREE.Color(M.mudc || 0), CW = new THREE.Color(M.water ? M.water.c : 0), CT = new THREE.Color(), CR = new THREE.Color(), R0 = new THREE.Color(0x54453b), R1 = new THREE.Color(0x85705f), R2 = new THREE.Color(0xb59877);
+  const [C0, C1, C2] = M.col.map(c => new THREE.Color(c)), CP = M.patch && new THREE.Color(M.patch[0]), CS = new THREE.Color(M.shore || 0), CM = new THREE.Color(M.mudc || 0), CW = new THREE.Color(M.water ? M.water.c : 0), CF = new THREE.Color(M.flatc || 0), CT = new THREE.Color(), CR = new THREE.Color(), R0 = new THREE.Color(0x54453b), R1 = new THREE.Color(0x85705f), R2 = new THREE.Color(0xb59877);
   const idxCache = {};
   function grid(n) { if (idxCache[n]) return idxCache[n]; const a = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = j * (n + 1) + i, q = p + n + 1; a.push(p, q, p + 1, p + 1, q, q + 1); } return idxCache[n] = new THREE.BufferAttribute(new Uint16Array(a), 1); }
   function buildTile(ox, oz, size, n, drop, mat, shadow) {
@@ -121,9 +132,12 @@ const World = (() => {
       const sl = 1 - ny * l, cv = (hs[c] * 4 - hs[c - 1] - hs[c + 1] - hs[c - w] - hs[c + w]) / (s * s);
       CT.copy(C0).lerp(C1, clamp(sl * 3.2 + noise(X / 130, Z / 130) * .25, 0, 1)).lerp(C2, clamp(cv * 2.2, 0, .8));
       if (M.land) {
+        if (M.tint) M.tint(CT, X, Z, h, noise, top);
+        if (M.flat !== undefined) CT.lerp(CF, (1 - sstep(M.flat, M.flat + 3.5, h)) * (.82 + .18 * noise(X / 60, Z / 60)));
         if (CP) { const v = noise(X / M.patch[1] + 11, Z / M.patch[1]) + noise(X / 9, Z / 9) * .25; CT.lerp(CP, sstep(M.patch[2], M.patch[2] + .35, v) * M.patch[3]); } if (M.muddy !== undefined) CT.lerp(CM, sstep(M.muddy - .1, M.muddy + .06, noise(X / 52 + 20, Z / 47)) * .85);
         if (h < W + 1.1) { CT.lerp(CS, 1 - sstep(.1, 1.1, h - W)); if (drop && h <= W + .01) CT.copy(CW); } const q = noise(X / 21, Z / 21) * .07 + 1; CT.r *= q; CT.g *= q; CT.b *= q;
       }
+      if (M.hard && M.hard(X, Z, h, noise, top)) rk[k] = -M.rough;
       const rr = rocky(X, Z); if (rr > 0) { rk[k] = rr; const v = noise(X / 16, Z / 16) * .5 + .5; CT.lerp(CR.copy(R0).lerp(R1, v).lerp(R2, trail.t * .8), rr); }
       col[k * 3] = CT.r; col[k * 3 + 1] = CT.g; col[k * 3 + 2] = CT.b; uv[k * 2] = X / 5; uv[k * 2 + 1] = -Z / 5;
     }
@@ -217,8 +231,8 @@ const World = (() => {
     const pm = new THREE.MeshLambertMaterial({ color: 0x5b4a3c }), pg = Car3D.merge([new THREE.CylinderGeometry(.1, .15, 9, 7).translate(0, 4.5, 0), new THREE.BoxGeometry(2.4, .12, .12).translate(0, 8.5, 0)]);
     { // صخور حوالين الجبل، بعيد عن الطريق
       const r = rng(77), g = new THREE.IcosahedronGeometry(1, 1), q = new THREE.Quaternion(), e = new THREE.Euler(); { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + .34 * noise(p.getX(i) * 1.7 + 3, p.getY(i) * 1.7 + p.getZ(i) * 2.3); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } g.computeVertexNormals(); } rocksM = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0x75655a, roughness: 1, flatShading: true, envMapIntensity: .25 }), NR); let n = 0;
-      while (n < NR) { const a = r() * 7, d = MT.T + 12 + r() * (MT.R * 1.12 - MT.T), x = MT.x + cos(a) * d, z = MT.z + sin(a) * d, s = .35 + r() * r() * 1.9, y = height(x, z); if (mount(x, z) && trail.t > .02) continue; rocksM.setMatrixAt(n++, M4.compose(V1.set(x, y + s * .15, z), q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6)), V2.set(s * (1 + r() * .5), s * (.6 + r() * .4), s))); rockList.push([x, y + s * .15, z, s * .95]); }
-      rocksM.castShadow = rocksM.receiveShadow = true; rocksM.frustumCulled = false; scene.add(rocksM); }
+      while (n < NR && !GE) { const a = r() * 7, d = MT.T + 12 + r() * (MT.R * 1.12 - MT.T), x = MT.x + cos(a) * d, z = MT.z + sin(a) * d, s = .35 + r() * r() * 1.9, y = height(x, z); if (mount(x, z) && trail.t > .02) continue; rocksM.setMatrixAt(n++, M4.compose(V1.set(x, y + s * .15, z), q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6)), V2.set(s * (1 + r() * .5), s * (.6 + r() * .4), s))); rockList.push([x, y + s * .15, z, s * .95]); }
+      if (GE) rocksM.count = 0; rocksM.castShadow = rocksM.receiveShadow = true; rocksM.frustumCulled = false; scene.add(rocksM); }
     poles = new THREE.InstancedMesh(pg, pm, NP); poles.castShadow = true; poles.frustumCulled = false; scene.add(poles);
     wires = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 2 * 8 * 6), 3)), new THREE.LineBasicMaterial({ color: 0x3a342f })); wires.frustumCulled = false; scene.add(wires);
   }
@@ -362,9 +376,10 @@ const World = (() => {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${far ? 'uniform vec4 box;' : ''}varying float vR;varying vec3 vW;float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
       float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+1.),f.x),f.y),f.z);}`)
-        .replace('#include <normal_fragment_maps>', s.fragmentShader.includes('normal_fragment_maps') ? THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-vR);') : '')
+        .replace('#include <normal_fragment_maps>', s.fragmentShader.includes('normal_fragment_maps') ? THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-abs(vR));') : '')
         .replace('#include <color_fragment>', `#include <color_fragment>
       ${far ? 'if(vW.x>box.x&&vW.x<box.z&&vW.z>box.y&&vW.z<box.w)discard;' : ''}
+      if(vR<-.01){float d=exp(-length(vW-cameraPosition)*.035),c=n3(vW*9.),b=n3(vW*3.1);diffuseColor.rgb*=1.+d*vR*((c-.5)*.5+(b-.5)*.35-smoothstep(.74,.8,n3(vW*5.3))*.35);}
       if(vR>.01){float w=n3(vW*.22)*3.,a=n3(vec3(vW.x*.35,vW.y*1.5+w,vW.z*.35)),b=n3(vW*2.3),c=n3(vW*7.),k=smoothstep(.0,.16,abs(n3(vW*.9)-.5));diffuseColor.rgb*=mix(1.,(.42+.55*a+.3*b+.26*c)*(.76+.24*k),vR);}`);
     };
     sandMat.onBeforeCompile = rockShade(false);
