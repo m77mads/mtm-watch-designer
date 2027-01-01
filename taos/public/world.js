@@ -212,9 +212,9 @@ const World = (() => {
   const clear = new Set(), ck = (x, z) => floor(x / 8) + ',' + floor(z / 8), pk = (x, z) => Math.round(x * 4) + ',' + Math.round(z * 4), felled = new Map(), crushed = new Set(), trim = m => { if (m.size > 400) for (const k of m.keys()) { m.delete(k); if (m.size <= 300) break; } }, Q2 = new THREE.Quaternion(), FM = new THREE.Matrix4();
   function keepClear(path) { for (let i = 1; i < path.length; i++) { const [a, b] = path[i - 1], [c, d] = path[i], n = Math.ceil(hypot(c - a, d - b) / 5); for (let k = 0; k <= n; k++) for (const o of [-8, 0, 8]) for (const e of [-8, 0, 8]) clear.add(ck(lerp(a, c, k / n) + o, lerp(b, d, k / n) + e)); } lastCell = ''; }
   // الأشياء الصلبة قريب من نقطة: [س، ص، نص القطر، شجرة؟، رقمها]
-  const near = [];
+  const near = [], extra = [];   // extra: مخيمات وجِمال
   function solids(x, z) {
-    near.length = 0; const e = trees.instanceMatrix.array; for (let i = 0; i < trees.count; i++) { const X = e[i * 16 + 12], Z = e[i * 16 + 14]; if (abs(X - x) < 6 && abs(Z - z) < 6 && !felled.has(pk(X, Z))) near.push([X, Z, .32 * hypot(e[i * 16], e[i * 16 + 2]) + .12, 1, i]); }
+    near.length = 0; for (const o of extra) if (abs(o[0] - x) < 6 && abs(o[1] - z) < 6) near.push(o); const e = trees.instanceMatrix.array; for (let i = 0; i < trees.count; i++) { const X = e[i * 16 + 12], Z = e[i * 16 + 14]; if (abs(X - x) < 6 && abs(Z - z) < 6 && !felled.has(pk(X, Z))) near.push([X, Z, .32 * hypot(e[i * 16], e[i * 16 + 2]) + .12, 1, i]); }
     const k = Math.round(z / 46) * 46, rx = roadX(k) + 17; if (abs(rx - x) < 6 && abs(k - z) < 6) near.push([rx, k, .2, 0, 0]);
     const si = Math.round((z - 180) / 700) * 700 + 180; if (abs(si - z) < 6) for (const o of [-10.5, -7.5]) near.push([roadX(si) + o, si, .12, 0, 0]);
     const c = camNear(z); if (abs(c - z) < 6) near.push([roadX(c) + 7, c, .25, 0, 0]); return near;
@@ -366,5 +366,5 @@ const World = (() => {
   }
   // أقرب شي نربط فيه الونش: شجرة أو صخرة قدام السيارة
   function anchor(x, z, fx, fz) { let b = null, m = 38; const t = (X, Y, Z, rk) => { const dx = X - x, dz = Z - z, d = hypot(dx, dz); if (d > 9 && d < m && (dx * fx + dz * fz) / d > .8) { m = d; b = [X, Y, Z, rk]; } }; const e = trees.instanceMatrix.array; for (let i = 0; i < trees.count; i++) t(e[i * 16 + 12], e[i * 16 + 13], e[i * 16 + 14], 0); if (rocky(x, z) > 0) for (const k of rockList) if (k[3] > .8) t(k[0], k[1], k[2], 1); return b; }
-  return { init, update, setLite, anchor, solids, fell, trample, keepClear, camNear, surf, rocky, mtPoint, MT, rocks: rockList, get sun() { return sun; }, tiles, props, setTime, TIMES, get time() { return cur; }, get hemi() { return hemi; }, get dust() { return dust; }, height, normal, onRoad, roadX, PEAKS, SHOP, addTrack, puff, grain, tex, rng, clamp, lerp, sstep };
+  return { init, update, setLite, anchor, solids, fell, trample, keepClear, camNear, extra, surf, rocky, mtPoint, MT, rocks: rockList, get sun() { return sun; }, tiles, props, setTime, TIMES, get time() { return cur; }, get hemi() { return hemi; }, get dust() { return dust; }, height, normal, onRoad, roadX, PEAKS, SHOP, addTrack, puff, grain, tex, rng, clamp, lerp, sstep };
 })();
