@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>طعوس</title>
 <meta name="claude:search" content="Arabic 3D off-road desert driving game (تطعيس) for phone and desktop. Drive a white 4x4 over sand dunes, lower tyre pressure, switch to four-wheel drive, dig out when stuck, or use sand boards, a winch or a friend's tow rope, climb a rocky mountain trail, race checkpoints against bots or friends, and tune the engine on a dyno in a workshop. Outside and in-cabin views with steering wheel, hands and gauges.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17120e">
 <meta name="description" content="لعبة تطعيس ببر الخليج: طعوس وجبل وسباقات وتغريز. تشتغل من المتصفح بدون تحميل.">
 <meta property="og:type" content="website"><meta property="og:title" content="طعوس"><meta property="og:description" content="لعبة تطعيس ببر الخليج. تشتغل من المتصفح بدون تحميل."><meta property="og:url" content="https://m77mads.github.io/mtm-watch-designer/taos/"><meta property="og:image" content="https://m77mads.github.io/mtm-watch-designer/taos/public/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -82,10 +82,27 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #menu p{margin:0 0 12px;line-height:1.7}#menu a,#title a{color:#ffc39b}#menu input:not([type=checkbox]){font:600 17px Alexandria,Montserrat,Tahoma,sans-serif;width:100%;height:50px;border-radius:12px;border:0;padding:0 14px;margin-bottom:8px;background:var(--w);color:var(--k);user-select:text;-webkit-user-select:text}#menu .fl{display:flex;gap:7px}#menu .fl .it{width:auto;flex:none}#menu .ck{display:flex;gap:10px;align-items:center;min-height:46px;margin-bottom:8px}#menu .ck input{width:24px;height:24px;flex:none;accent-color:var(--r)}
 #menu .nt{background:rgba(244,185,46,.18);border-radius:10px;padding:8px 12px}#menu .lg,#title .lg{font-size:13px;margin:6px 0 0}#menu .cd{font-size:17px;font-weight:700;user-select:text;-webkit-user-select:text}#menu .ac{display:flex;gap:4px}#menu .ac button{height:38px;padding:0 12px;border-radius:9px;background:rgba(255,255,255,.14);font-size:14px}#menu .ph{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#menu .ph button{height:42px;padding:0 13px;border-radius:11px;background:rgba(255,255,255,.14)}
 .narrow #rec,.narrow #rc{left:auto;right:82px;transform:none}.narrow #rec button{width:70px;font-size:12px}.tiny #rec{top:62px}.tiny #rc{top:62px}.short #rc,.short #rec{top:70px}.tiny .hud:has(#rc:not([hidden])) #mon,.tiny .hud:has(#rec:not([hidden])) #mon{display:none}.low #tOff{bottom:166px;right:26px}.short #title p{margin-bottom:2px}
+/* الجوال: الشاشة للبر، والأزرار صغيرة بالأطراف */
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#hud,#gar,#ph{top:var(--st,0);right:var(--sr,0);bottom:var(--sb,0);left:var(--sl,0)}#menu{padding-left:calc(5% + var(--sl,0px));padding-right:calc(5% + var(--sr,0px))}#title{padding-right:calc(6% + var(--sr,0px))}
+#phH{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:var(--p);border-radius:10px;padding:6px 14px;font-weight:600;font-size:14px;opacity:0;transition:opacity .3s}#ph.hide.tip #phH{opacity:1}#ph.hide .b{visibility:hidden}
+.touch{--p:rgba(22,20,19,.4)}.touch #menu,.touch #gar,.touch #ph{--p:rgba(22,20,19,.62)}
+.touch #hud svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.touch #hud .on svg{filter:none}
+.touch #spd{left:18px;top:10px}.touch #spd b{font-size:32px}.touch #spd i{font-size:12px}.touch #rb{width:76px;height:3px;margin-top:4px}.touch #inf{font-size:12px;margin-top:4px}
+.touch #cam{right:16px;top:10px;width:44px;height:44px}.touch #mon{right:16px;top:60px;height:26px;padding:0 9px;font-size:13px;border-radius:9px}.touch #mon small{font-size:12px}
+.touch #bar{top:10px;left:50%;right:auto;transform:translateX(-50%);padding:3px;gap:2px;border-radius:13px}.touch #bar button{min-width:46px;height:44px;padding:0 2px;font-size:11px;border-radius:10px}.touch #bar.min button{width:44px;min-width:44px}.touch #bar.min button span{display:none}.touch #bar.min #b4,.touch #bar.min #bAir{display:flex!important}.touch #bar.min #bMin svg{transform:rotate(180deg)}.touch.tiny #bar:not(.min) button{min-width:38px}
+.touch #air{top:64px;left:50%;right:auto;transform:translateX(-50%)}.touch #air button{width:52px;height:44px}
+.touch #pad{left:22px;bottom:18px;width:112px;height:112px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28)}.touch #pad:before{content:'';position:absolute;inset:-22px;border-radius:50%}.touch #pad>svg{top:47px;width:16px;height:16px;opacity:.7}.touch #pad>svg:first-child{left:5px}.touch #pad>svg:nth-child(2){right:5px}.touch #kn{top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;opacity:.9}.touch #kn svg{display:none}
+.touch #gas,.touch #brk{border-radius:50%;padding:0;justify-content:center;font-size:12px;line-height:1.2;gap:3px;border:1.5px solid rgba(255,255,255,.28)}.touch #gas{right:18px;bottom:18px;width:78px;height:78px}.touch #gas svg{width:26px;height:26px}.touch #brk{right:108px;bottom:18px;width:62px;height:62px}
+.touch #hb{left:auto;right:36px;bottom:108px;width:46px;height:46px;border-radius:50%}
+.touch #gr{right:184px;bottom:18px;width:44px;border-radius:14px}.touch #gr button{width:44px;height:40px}.touch #gr b{font-size:18px;line-height:22px}.touch.auto #gr{display:none}
+.touch #flip,.touch #ent,.touch #tOff{right:96px;bottom:94px;height:46px;padding:0 14px}
+.touch #rec{top:64px;left:50%;right:auto;transform:translateX(-50%)}.touch #rec button{width:70px;height:52px;font-size:12px;gap:2px}.touch #rc{top:64px;left:50%;right:auto;transform:translateX(-50%);height:42px}.touch #tk{top:64px}#gb{left:calc(-1*var(--sl,0px));right:calc(-1*var(--sr,0px));bottom:calc(-1*var(--sb,0px));padding-left:calc(22px + var(--sl,0px));padding-right:calc(22px + var(--sr,0px))}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="safe"></div>
 <div id="stage">
   <canvas id="c" aria-label="مشهد اللعبة"></canvas>
   <div id="tags"></div>
@@ -98,8 +115,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <button id="hb" class="sq" aria-label="هاند بريك"></button>
     <div id="pad" role="slider" aria-label="الدركسون" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><div id="kn"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></div></div>
     <div id="gr"><button id="gu" aria-label="قير أعلى"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><b id="gn">1</b><button id="gd" aria-label="قير أقل"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div>
-    <button id="brk"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="11" rx="3"/><path d="M9 9v5M12 9v5M15 9v5"/></svg>بريك</button>
-    <button id="gas"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="M10 7h4M10 11h4M10 15h4"/></svg>بترول</button>
+    <button id="brk" aria-label="بريك"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="11" rx="3"/><path d="M9 9v5M12 9v5M15 9v5"/></svg>بريك</button>
+    <button id="gas" aria-label="بترول"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="M10 7h4M10 11h4M10 15h4"/></svg>بترول</button>
     <div id="rc" hidden><svg id="rA" viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z" fill="currentColor"/></svg><b id="rT" class="n">0:00.0</b><span id="rI"></span><button id="rB" aria-label="رجّعني لآخر نقطة"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H6M9 1L6 4l3 3"/></svg></button><button id="rX" aria-label="وقّف السباق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="rec" hidden>
       <button id="dig" hidden><svg viewBox="0 0 24 24"><path d="M12 3v10M9 3h6M8 13h8v3a4 5 0 01-8 0z"/></svg>احفر</button>
@@ -119,7 +136,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <button id="dy">شغّل الدينو</button>
     <div id="gb"><div id="tabs"></div><div id="its"></div></div>
   </div>
-  <div id="ph" hidden><div class="wm">طعوس</div><div class="b" id="phb"></div></div>
+  <div id="ph" hidden><div class="wm">طعوس</div><div class="b" id="phb"></div><div id="phH">المس الشاشة ترجع الأزرار</div></div>
   <div id="msg" role="status"><b></b><span></span></div>
   <div id="title" hidden><h1>طعوس</h1><p>نزّل هوا التواير، عشّق الدبل، واطلع فوق الطعس.</p><div class="row"><button class="cta" id="tGo">ابدأ التطعيس</button><button class="cta b" id="tMe">مع الربع</button><button class="cta b" id="tGa">الورشة</button></div><div id="keys"></div><p class="lg"><a href="privacy.html" target="_blank">الخصوصية</a> · <a href="terms.html" target="_blank">الشروط</a> · لعمر 13 وفوق</p></div>
   <div id="menu" hidden></div>
