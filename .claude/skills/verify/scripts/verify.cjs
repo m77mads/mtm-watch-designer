@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Local checks for the Maalik site. Usage:
- *   node .claude/skills/verify/scripts/verify.cjs [--root DIR] [--out DIR] [--only static,pages,studio,designer,nakhla,teardown]
+ *   node .claude/skills/verify/scripts/verify.cjs [--root DIR] [--out DIR] [--only static,pages,studio,designer,nakhla,teardown,taos]
  *
  * Safe by construction: serves the working tree on 127.0.0.1 and gives the browser no route to
  * anything else, so the live Meta pixel, WhatsApp and the published site are never contacted.
@@ -307,6 +307,28 @@ const suites = {
       await btn(0); eq(await off(), 1, 'after one step'); await btn(1); eq(await off(), 0, 'after undo');
       await btn(2); eq(await off(), total, 'after taking all off'); yes(await p.locator('.ui .btn').first().isDisabled(), 'next should be disabled'); await btn(2); eq(await off(), 0, 'after refitting');
       await p.screenshot({ path: path.join(OUT, 'teardown.png'), timeout: 60000 }); eq(p.problems, [], 'problems'); await done(p); return total + ' parts';
+    });
+  },
+  async taos() {
+    const game = async (o) => { const p = await open('taos/index.html', { viewport: { width: 844, height: 390 }, ...o }); await p.waitForFunction(() => window.__taos && !document.getElementById('load'), null, { timeout: 60000, polling: 200 }); await p.evaluate(() => { __taos.R.render = () => {}; }); return p; };
+    await check('taos: start, get stuck, dig out, climb a dune and get paid', async () => {
+      const p = await game(); await p.click('#tGo'); await p.waitForFunction(() => __taos.mode === 'drive', null, { polling: 100 });
+      const r = await p.evaluate(() => {
+        const t = __taos, q = () => t.phys, run = (n) => { for (let i = 0; i < n; i++) t.tick(.033); }; t.start(150, 90, 1); q().psi = q().psiT = 35; q().drive = '2H'; t.key.u = 1; run(400); const stuck = !document.getElementById('dig').hidden; t.key.u = 0;
+        for (let i = 0; i < 5; i++) document.getElementById('dig').click(); const sink = q().sink;
+        const k = World.PEAKS[0], m = t.S.money; t.start(115, 69, Math.atan2(k.x, k.z)); q().psi = q().psiT = 12; q().drive = '4H'; t.key.u = 1;
+        for (let i = 0; i < 1200 && !t.S.done[0]; i++) { const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q().q); let e = Math.atan2(k.x - q().p.x, k.z - q().p.z) - Math.atan2(f.x, f.z); e = Math.atan2(Math.sin(e), Math.cos(e)); t.key.l = e > .05; t.key.r = e < -.05; t.tick(.033); }
+        return { stuck, sink, paid: t.S.money - m, saved: JSON.parse(localStorage['taos-v1']).done[0] };
+      });
+      yes(r.stuck, 'dig button did not appear at 35 psi in 2H'); eq(r.sink, 0, 'sink after digging'); yes(r.paid >= 10000, 'dune reward was ' + r.paid); eq(r.saved, 1, 'saved progress'); eq(p.problems, [], 'problems'); await done(p); return '+' + r.paid + ' AED';
+    });
+    await check('taos: workshop takes the price, adds the power and runs the dyno', async () => {
+      const p = await game(); await p.click('#tGa'); await p.waitForFunction(() => __taos.mode === 'garage', null, { polling: 100 }); await p.click('[data-i=filter]'); eq(await p.textContent('#ghp'), '294', 'hp'); eq(await p.textContent('#gcash'), '21,000', 'cash');
+      await p.click('[data-i=turbo]'); eq(await p.textContent('#ghp'), '294', 'hp after a part that costs too much'); await p.click('#dy'); await p.evaluate(() => { for (let i = 0; i < 320; i++) __taos.tick(.033); }); yes(/29[34] حصان/.test(await p.textContent('#msg')), 'dyno result: ' + await p.textContent('#msg')); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('taos: on an upright phone the picture turns and the wheel still follows the finger', async () => {
+      const p = await game({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true }); await p.evaluate(() => __taos.start(150, 90, 1)); const s = await p.locator('#pad').boundingBox(); yes(s.height > s.width, 'steering pad did not turn');
+      const c = await p.context().newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: s.x + s.width / 2, y: s.y + s.height * .9 }] }); await p.evaluate(() => { for (let i = 0; i < 30; i++) __taos.tick(.033); }); const a = await p.evaluate(() => __taos.phys.steer); yes(a < -.2, 'right steer gave ' + a); eq(p.problems, [], 'problems'); await done(p);
     });
   },
 };

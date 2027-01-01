@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check the Maalik site locally before calling work finished. Use when the user types /verify, says "شغل /verify" or "ورني شنو جربت", and after any change to index.html, designer.html, nakhla-naqa.html, maalik.js, img/ or teardown/. Runs the main customer journey and edge cases in a real browser, fixes failures within scope, reruns, and reports evidence and what was not tested.
+description: Check the Maalik site locally before calling work finished. Use when the user types /verify, says "شغل /verify" or "ورني شنو جربت", and after any change to index.html, designer.html, nakhla-naqa.html, maalik.js, img/, teardown/ or taos/. Runs the main customer journey and edge cases in a real browser, fixes failures within scope, reruns, and reports evidence and what was not tested.
 ---
 
 # Verify
@@ -22,7 +22,7 @@ The site is static pages with no build step. The main journey is: pick a design 
    node .claude/skills/verify/scripts/verify.cjs
    ```
 
-   It needs Node and Playwright with Chromium. If they are missing, say the checks did not run; do not replace them with reading the code. `--only studio,designer` runs some suites (`static`, `pages`, `studio`, `designer`, `nakhla`, `teardown`), and `--out DIR` chooses where images go.
+   It needs Node and Playwright with Chromium. If they are missing, say the checks did not run; do not replace them with reading the code. `--only studio,designer` runs some suites (`static`, `pages`, `studio`, `designer`, `nakhla`, `teardown`, `taos`), and `--out DIR` chooses where images go.
 3. Look at the screenshots of the pages you changed, desktop and phone, and at the saved design images. The script cannot see ugly or overlapping layout.
 4. If the change adds behaviour the script does not cover, add a check for it. Confirm the new check fails without the change.
 5. For each failure, find the cause first.

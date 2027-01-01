@@ -1,0 +1,266 @@
+// السيارات: المجسم، المقصورة، الفيزياء
+'use strict';
+const Car3D = (() => {
+  const { sin, cos, abs, PI, min, max, hypot } = Math, T = THREE, V3 = T.Vector3;
+  const CG = .87, R = .42;
+
+  // دمج المجسمات عشان يقل عدد الرسمات
+  function merge(list) {
+    const gs = list.map(g => g.index ? g.toNonIndexed() : g); let n = 0; for (const g of gs) n += g.attributes.position.count;
+    const p = new Float32Array(n * 3), q = new Float32Array(n * 3), u = new Float32Array(n * 2); let o = 0;
+    for (const g of gs) { p.set(g.attributes.position.array, o * 3); q.set(g.attributes.normal.array, o * 3); if (g.attributes.uv) u.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
+    const r = new T.BufferGeometry(); r.setAttribute('position', new T.BufferAttribute(p, 3)); r.setAttribute('normal', new T.BufferAttribute(q, 3)); r.setAttribute('uv', new T.BufferAttribute(u, 2)); return r;
+  }
+  const box = (w, h, d, x = 0, y = 0, z = 0) => new T.BoxGeometry(w, h, d).translate(x, y, z);
+  function rbox(w, h, d, r, x = 0, y = 0, z = 0) {
+    const s = new T.Shape(), a = w / 2 - r, b = h / 2 - r, k = r * .999; r = min(r, d / 2 * .9);
+    s.moveTo(-a, -h / 2 + r); s.lineTo(a, -h / 2 + r); s.absarc(a, -b, k - r + .0001, -PI / 2, 0); s.lineTo(w / 2 - r, b); s.absarc(a, b, .0001, 0, PI / 2); s.lineTo(-a, h / 2 - r); s.absarc(-a, b, .0001, PI / 2, PI); s.lineTo(-w / 2 + r, -b); s.absarc(-a, -b, .0001, PI, 1.5 * PI);
+    return new T.ExtrudeGeometry(s, { depth: d - 2 * r, bevelThickness: r, bevelSize: r, bevelSegments: 3, curveSegments: 3 }).translate(0, 0, -d / 2 + r).translate(x, y, z);
+  }
+  // مقطع جانبي [z,y] يتمدد على العرض
+  function side(pts, w, bev, holes = [], x = 0) {
+    const s = pts instanceof T.Shape ? pts : new T.Shape(pts.map(p => new T.Vector2(p[0], p[1]))); for (const h of holes) s.holes.push(new T.Path(h.map(p => new T.Vector2(p[0], p[1]))));
+    const g = new T.ExtrudeGeometry(s, { depth: w - 2 * bev, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 3, curveSegments: 14 });
+    return g.translate(0, 0, -w / 2 + bev).rotateY(-PI / 2).translate(x, 0, 0);
+  }
+  function quad(a, b, c, d) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3)); g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); g.computeVertexNormals(); return g; }
+  function deform(g, f) { const p = g.attributes.position, v = new V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; }
+
+  const SPECS = {
+    fatk: { ar: 'فتك', sub: '4.8 · 6 سلندر', hp: 280, tq: 400, m: 2450, price: 0, L: 2.42, W: 1.9, roof: 1.87, belt: 1.24, hood: 1.16, zf: 1.46, zr: -1.5, wsB: .98, wsT: .38, rT: -2.2, kind: 'suv', spare: 1, snd: 3, plate: '3554', color: '#eceae4' },
+    salon: { ar: 'صالون', sub: '4.7 · 8 سلندر', hp: 235, tq: 430, m: 2500, price: 180000, L: 2.44, W: 1.94, roof: 1.89, belt: 1.25, hood: 1.18, zf: 1.44, zr: -1.42, wsB: 1.02, wsT: .28, rT: -2.18, kind: 'suv', ant: 1, snd: 4, plate: '30752', color: '#e6e2d8' },
+    shas: { ar: 'شاص', sub: '4.0 · 6 سلندر', hp: 228, tq: 360, m: 2150, price: 120000, L: 2.5, W: 1.86, roof: 1.92, belt: 1.27, hood: 1.2, zf: 1.6, zr: -1.56, wsB: 1.02, wsT: .58, rT: -.5, kind: 'pickup', snd: 3, plate: '79', color: '#d9cfb8' },
+  };
+
+  function paintMat(color) {
+    const m = new T.MeshStandardMaterial({ color, metalness: .12, roughness: .33, envMapIntensity: 1 }), u = { value: .25 }; m.userData.dirt = u;
+    m.onBeforeCompile = s => {
+      s.uniforms.uD = u; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vL;uniform float uD;float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}float dA;`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        {vec2 q=vec2(vL.z+vL.x*.7,vL.y);float n=ns(q*vec2(26.,3.5))*.6+ns(q*vec2(7.,9.))*.4;dA=clamp(smoothstep(1.55,.45,vL.y)*1.5-.9+n*.9+uD*.5,0.,1.)*smoothstep(0.,.5,uD)*.9+uD*.22*ns(q*5.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.21,.125),clamp(dA,0.,.92));}`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,clamp(dA,0.,1.));');
+    }; return m;
+  }
+  const shared = {}; function mats() {
+    if (shared.blk) return shared; const S = (c, r, m = 0, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
+    return Object.assign(shared, {
+      blk: S(0x17181a, .75), rub: S(0x1a1a1b, .95), chr: S(0xd5d8da, .18, .95), rim: S(0xb9bcc0, .32, .85), in: S(0x8b7355, .85), dark: S(0x0c0d0e, .6), under: S(0x121212, .95),
+      glass: new T.MeshStandardMaterial({ color: 0x10161a, roughness: .06, metalness: .3, transparent: true, opacity: .62, envMapIntensity: 1.5, side: T.DoubleSide, depthWrite: false }),
+      cloth: S(0xf1efe8, .95, 0, { side: T.DoubleSide }), skin: S(0x9a6a48, .7), red: S(0xa01820, .9),
+    });
+  }
+  function wheel(spec) {
+    const M = mats(), G = new T.Group(), pr = [[.235, -.13], [.33, -.145], [.395, -.13], [.42, -.085], [.42, .085], [.395, .13], [.33, .145], [.235, .13]].map(p => new T.Vector2(p[0], p[1]));
+    const tr = [new T.LatheGeometry(pr, 28).rotateZ(PI / 2)]; for (let i = 0; i < 28; i++) for (const s of [-1, 1]) tr.push(box(.1, .022, .05, s * .068, .42, 0).rotateX((i + (s > 0 ? .5 : 0)) / 28 * 2 * PI));
+    const rm = [new T.CylinderGeometry(.24, .24, .2, 24, 1, true).rotateZ(PI / 2), new T.TorusGeometry(.232, .014, 8, 28).rotateY(PI / 2).translate(.115, 0, 0), new T.CylinderGeometry(.065, .075, .07, 14).rotateZ(PI / 2).translate(.1, 0, 0)];
+    const ns = spec.kind === 'pickup' ? 8 : spec.ant ? 5 : 6; for (let i = 0; i < ns; i++) rm.push(rbox(.035, .19, spec.ant ? .1 : .072, .012, .085, .135, 0).rotateX(i / ns * 2 * PI));
+    const bk = [new T.CylinderGeometry(.236, .236, .02, 24).rotateZ(PI / 2).translate(.02, 0, 0), new T.CylinderGeometry(.236, .236, .02, 24).rotateZ(PI / 2).translate(-.1, 0, 0)];
+    for (const [g, m] of [[tr, M.rub], [rm, M.rim], [bk, M.dark]]) { const q = new T.Mesh(merge(g), m); q.castShadow = m === M.rub; G.add(q); } return G;
+  }
+  function plateTex(n) { return World.tex(256, 128, (c, w, h) => { c.fillStyle = '#f6f4ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#c0161f'; c.fillRect(0, 0, 62, h); c.strokeStyle = '#111'; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#fff'; c.font = '700 44px Montserrat,Arial'; c.textAlign = 'center'; c.fillText('17', 33, 80); c.fillStyle = '#111'; c.font = '700 62px Montserrat,Arial'; c.fillText(n, 156, 86); }); }
+
+  function build(key, color) {
+    const s = SPECS[key], M = mats(), root = new T.Group(), body = new T.Group(); body.position.y = -CG; root.add(body);
+    const paint = paintMat(color || s.color), P = [], B = [], K = [], C = [], IN = [], CL = [], HL = [], TL = [], U = [];
+    const { L, W, belt, hood, roof, zf, zr, wsB, wsT, rT } = s, hw = W / 2, pk = s.kind === 'pickup', ar = .55, ay = .44, by = .53;
+    const dz = Math.sqrt(ar * ar - (by - ay) ** 2), a0 = Math.asin((by - ay) / ar);
+    const shapeDef = f => deform(f, v => { const e = T.MathUtils.smoothstep(abs(v.z), 1.75, L); v.x *= 1 - .075 * e * e; if (v.y > 1) v.x *= 1 - .03 * (v.y - 1) / .25; });
+    // جسم السيارة السفلي
+    const sh = new T.Shape(); sh.moveTo(L - .08, by + .02); sh.lineTo(L - .04, hood - .2); sh.quadraticCurveTo(L - .05, hood - .03, L - .2, hood - .01); sh.lineTo(wsB + .05, belt - .01); sh.lineTo(wsB - .1, belt);
+    if (pk) { sh.lineTo(rT - .02, belt); sh.lineTo(rT - .03, .98); sh.lineTo(-L, .98); } else sh.lineTo(-L + .05, belt);
+    sh.lineTo(-L, .8); sh.lineTo(-L + .04, by + .04); sh.lineTo(zr - dz, by); sh.absarc(zr, ay, ar, PI - a0, a0, true); sh.lineTo(zf - dz, by); sh.absarc(zf, ay, ar, PI - a0, a0, true);
+    P.push(shapeDef(side(sh, W, .045)));
+    // الكبوت
+    P.push(shapeDef(side([[L - .22, hood - .1], [L - .24, hood + .012], [wsB + .1, belt + .03], [wsB + .1, belt - .1]], W * .7, .03)));
+    K.push(rbox(W * .78, .03, .12, .012, 0, belt + .005, wsB + .03));
+    if (!pk) for (const x of [-1, 1]) K.push(rbox(.2, .035, .1, .012, x * .38, hood + .055, 1.65));
+    // الرفارف
+    for (const z of [zf, zr]) for (const x of [-1, 1]) { const g = new T.TorusGeometry(ar + .02, .045, 8, 22, PI - 2 * a0 + .04).rotateZ(a0 - .02).rotateY(PI / 2).scale(1.1, 1, 1).translate(x * (hw - .012), ay, z); (pk ? K : P).push(g); }
+    U.push(box(W - .5, .22, 2 * L - .7, 0, .6, 0), box(W - .28, .5, .2, 0, .72, zf + .05), box(W - .28, .5, .2, 0, .72, zr)); for (const z of [zf, zr]) U.push(new T.CylinderGeometry(.05, .05, W - .35, 8).rotateZ(PI / 2).translate(0, R, z), new T.SphereGeometry(.14, 10, 8).translate(.15, R, z));
+    // الصدامات
+    P.push(deform(rbox(W + .02, .25, .24, .07, 0, .68, L + .02), v => { v.z -= .16 * (v.x / hw) ** 4; })); K.push(deform(rbox(W * .62, .09, .1, .02, 0, .67, L + .115), v => { v.z -= .1 * (v.x / hw) ** 4; }));
+    P.push(deform(rbox(W, .22, .2, .06, 0, .69, -L - .02), v => { v.z += .12 * (v.x / hw) ** 4; })); K.push(box(W * .7, .02, .14, 0, .805, -L - .03));
+    if (!pk) for (const x of [-1, 1]) K.push(rbox(.14, .05, 1.62, .02, x * (hw + .01), .46, (zf + zr) / 2));
+    // الواجهة
+    K.push(rbox(W * .56, .25, .05, .02, 0, hood - .2, L - .045)); for (let i = 0; i < (s.ant ? 4 : 3); i++) C.push(box(W * .52, .018, .03, 0, hood - .28 + i * .055, L - .01)); if (!s.ant) for (const x of [-.14, .14]) C.push(box(.03, .24, .035, x, hood - .2, L - .01)); C.push(rbox(W * .58, .03, .045, .01, 0, hood - .07, L - .03));
+    for (const x of [-1, 1]) {
+      if (pk) { HL.push(new T.CylinderGeometry(.115, .115, .05, 20).rotateX(PI / 2).translate(x * hw * .72, hood - .2, L - .03)); C.push(new T.TorusGeometry(.12, .015, 8, 22).translate(x * hw * .72, hood - .2, L - .005)); }
+      else { HL.push(rbox(.3, .2, .05, .03, x * hw * .745, hood - .195, L - .045).rotateY(0)); C.push(rbox(.33, .016, .05, .006, x * hw * .745, hood - .31, L - .04)); }
+      HL.push(rbox(.13, .07, .03, .02, x * .68, .68, L + .1)); TL.push(pk ? rbox(.1, .3, .05, .015, x * (hw - .1), .84, -L - .01) : rbox(s.ant ? .32 : .15, s.ant ? .2 : .44, .05, .02, x * (hw - (s.ant ? .2 : .12)), s.ant ? 1.0 : 1.0, -L + .0));
+    }
+    // فواصل الأبواب والمقابض
+    const doors = pk ? [wsB - .02, rT + .1] : [wsB - .02, -.12, -1.06]; for (const x of [-1, 1]) { for (const z of doors) K.push(box(.006, belt - .6, .01, x * (hw + .001), (belt + .58) / 2, z)); K.push(box(.006, .01, doors[0] - doors[doors.length - 1], x * (hw + .001), .59, (doors[0] + doors[doors.length - 1]) / 2)); for (const z of doors.slice(1)) P.push(rbox(.035, .035, .17, .012, x * (hw + .012), belt - .12, z + .15)); K.push(box(.008, .045, doors[0] - doors[doors.length - 1] + .8, x * (hw + .003), .86, -.1)); }
+    // الكبينة العلوية
+    const taper = g => deform(g, v => { if (v.y > belt - .02) v.x *= 1 - .155 * (v.y - belt) / (roof - belt); }), rb = pk ? rT - .06 : -L + .1, ry = roof - .045, m = .055;
+    const yb = belt + .03, yt = ry - .065, zA = y => wsB + (wsT - wsB) * (y - belt) / (ry - belt), zB = y => rb + (rT - rb) * (y - belt) / (ry - belt);
+    const win = pk ? [[zA(yb) - .1, rT + .1]] : [[zA(yb) - .1, -.08], [-.17, -1.02], [-1.12, null]], holes = [], glassF = [], glassS = [];
+    win.forEach(([a, b], i) => {
+      const tA = i === 0 ? zA(yt) - .09 : a, bB = b === null ? zB(yb) + .1 : b, tB = b === null ? zB(yt) + .08 : b, h = [[a, yb], [tA, yt], [tB, yt], [bB, yb]]; holes.push(h);
+      for (const x of [-1, 1]) { const X = y => x * (hw - .035) * (1 - .155 * (y - belt) / (roof - belt)); (i === 0 ? glassF : glassS).push(quad(...h.map(p => [X(p[1]), p[1], p[0]]))); }
+    });
+    for (const x of [-1, 1]) P.push(taper(side([[wsB, belt - .03], [wsT + .02, ry], [rT, ry], [rb, belt - .03]], .05, 0, holes.map(h => h.slice()), x * (hw - .035))));
+    P.push(deform(side([[wsT + .1, ry - .04], [wsT, roof - .01], [(wsT + rT) / 2, roof + .02], [rT + .02, roof - .01], [rT - .03, ry - .05]], W * .872, .035), v => { v.y -= .03 * (v.x / hw) ** 4; }));
+    const wb = hw - .05, wt = (hw - .05) * .85, ws = (y, k) => x => [x * (wb + (wt - wb) * (y - belt) / (ry - belt)) * k, y, zA(y) + .005];
+    { const a = ws(belt + .01, .96), b = ws(ry - .05, .96); glassS.push(quad(a(1), a(-1), b(-1), b(1))); }
+    for (const x of [-1, 1]) { K.push(quad([x * wb, belt, wsB + .004], [x * wb * .95, belt, wsB + .008], [x * wt * .95, ry, wsT + .03], [x * wt, ry, wsT + .025]), quad([x * wb * .95, belt, wsB + .008], [x * wb, belt, wsB + .004], [x * wt, ry, wsT + .025], [x * wt * .95, ry, wsT + .03])); }
+    // الخلف
+    const bz = y => zB(y) - .012; glassS.push(quad([-wb * .88, belt + .05, bz(belt + .05)], [wb * .88, belt + .05, bz(belt + .05)], [wt * .88, ry - .07, bz(ry - .07)], [-wt * .88, ry - .07, bz(ry - .07)]));
+    for (const x of [-1, 1]) P.push(taper(side([[rb - .02, belt - .03], [rb + .06, belt - .03], [rT + .06, ry], [rT - .02, ry]], wb * .14, 0, [], x * wb * .93))); P.push(taper(box(wb * 1.9, .075, .06, 0, ry - .035, rT - .0)));
+    if (pk) { P.push(rbox(.06, .36, L + rT - .06, .02, hw - .04, 1.13, (-L + rT) / 2 - .02), rbox(.06, .36, L + rT - .06, .02, -hw + .04, 1.13, (-L + rT) / 2 - .02), rbox(W - .04, .36, .06, .02, 0, 1.13, -L + .03)); K.push(box(W - .16, .02, L + rT - .12, 0, .995, (-L + rT) / 2)); for (const x of [-1, 1]) K.push(new T.CylinderGeometry(.03, .03, .62, 8).translate(x * (hw - .12), 1.55, rT - .18)); K.push(new T.CylinderGeometry(.03, .03, W - .24, 8).rotateZ(PI / 2).translate(0, 1.86, rT - .18)); }
+    else { P.push(taper(rbox(W * .8, .035, .24, .015, 0, roof + .01, rT - .04))); TL.push(box(.34, .025, .02, 0, roof - .005, rT - .165)); }
+    if (s.spare) { P.push(new T.CylinderGeometry(.395, .395, .2, 36).rotateX(PI / 2).translate(-.12, 1.1, -L - .13), new T.SphereGeometry(.62, 30, 10, 0, 2 * PI, 0, .69).rotateX(-PI / 2).translate(-.12, 1.1, -L + .25)); K.push(new T.TorusGeometry(.395, .018, 8, 40).translate(-.12, 1.1, -L - .2)); }
+    else if (!pk) { C.push(box(W * .5, .03, .02, 0, 1.12, -L - .0)); }
+    // المرايا والمساحات والأريل
+    for (const x of [-1, 1]) { P.push(rbox(.2, .17, .1, .04, x * (hw + .11), belt + .1, wsB - .14)); K.push(box(.17, .14, .01, x * (hw + .11), belt + .1, wsB - .195), box(.1, .03, .04, x * (hw + .0), belt + .05, wsB - .13)); }
+    if (s.ant) for (const x of [-.05, .05]) K.push(new T.CylinderGeometry(.006, .022, .16, 6).translate(x, roof + .1, rT + .35), new T.CylinderGeometry(.004, .005, 1.1, 4).translate(x, roof + .7, rT + .35));
+    else K.push(new T.CylinderGeometry(.004, .007, 1.5, 5).rotateX(-.15).translate(hw - .1, belt + .75, 1.1));
+    C.push(new T.CylinderGeometry(.035, .035, .3, 12, 1, true).rotateX(PI / 2).translate(-.62, .5, -L - .02));
+    // الداخل
+    IN.push(box(W - .22, .1, .34, 0, belt + .02, wsB - .22)); for (const x of pk ? [-.42, .42] : [-.42, .42]) for (const z of pk ? [-.2] : [-.25, -1.15]) IN.push(rbox(.5, .62, .14, .06, x, 1.34, z), rbox(.24, .17, .09, .035, x, 1.69, z - .02));
+    const drv = new T.Group(); drv.add(new T.Mesh(merge([new T.CapsuleGeometry(.17, .3, 4, 10).scale(1.15, 1, .75).translate(.42, 1.28, -.05), new T.SphereGeometry(.128, 14, 10).scale(1, 1.05, 1.08).translate(.42, 1.67, -.04), new T.ConeGeometry(.19, .3, 14, 1, true).translate(.42, 1.58, -.07)]), M.cloth), new T.Mesh(merge([new T.SphereGeometry(.095, 12, 10).translate(.42, 1.645, .045), new T.CapsuleGeometry(.04, .34, 3, 8).rotateX(1.3).translate(.58, 1.32, .25), new T.CapsuleGeometry(.04, .34, 3, 8).rotateX(1.3).translate(.28, 1.32, .25)]), M.skin));
+    const ext = new T.Group(); body.add(ext);
+    const head = new T.MeshStandardMaterial({ color: 0xe8ecef, roughness: .12, metalness: .25, emissive: 0xfff2d8, emissiveIntensity: 0 }), tail = new T.MeshStandardMaterial({ color: 0x8d1512, roughness: .25, emissive: 0xff1a10, emissiveIntensity: .15 });
+    const add = (g, m, sh) => { if (!g.length) return; const q = new T.Mesh(merge(g), m); q.castShadow = sh; q.receiveShadow = sh; ext.add(q); return q; };
+    add(P, paint, true); add(K, M.blk, false); add(C, M.chr); add(IN, M.in); add(U, M.under, true); add(HL, head); add(TL, tail); const gF = add(glassF, M.glass), gS = add(glassS, M.glass); gF.renderOrder = gS.renderOrder = 3; ext.add(drv);
+    const pm = new T.MeshStandardMaterial({ map: plateTex(s.plate), roughness: .5 }), pg = new T.PlaneGeometry(.36, .18), p1 = new T.Mesh(pg, pm), p2 = new T.Mesh(pg, pm); p1.position.set(0, .68, L + .172); p2.position.set(s.spare ? .56 : 0, s.spare ? .98 : pk ? 1.1 : .95, -L - (pk ? .005 : .02)); p2.rotation.y = PI; ext.add(p1, p2);
+    // الليد تحت السيارة
+    const led = new T.Mesh(new T.PlaneGeometry(4.2, 7).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0x2a50ff, transparent: true, opacity: .75, blending: T.AdditiveBlending, depthWrite: false, map: World.tex(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }) })); led.position.y = .2; led.visible = false; ext.add(led);
+    const bar = new T.Mesh(rbox(1.15, .07, .07, .02, 0, roof + .07, wsT + .02), new T.MeshStandardMaterial({ color: 0x222222, emissive: 0xdfe9ff, emissiveIntensity: 0 })); bar.visible = false; ext.add(bar);
+    const wheels = [[hw - .13, zf], [-hw + .13, zf], [hw - .13, zr], [-hw + .13, zr]].map(([x, z]) => { const piv = new T.Group(), w = wheel(s), sp = new T.Group(); w.rotation.y = x > 0 ? 0 : PI; sp.add(w); piv.add(sp); root.add(piv); return { piv, sp, x, z }; });
+    return { key, spec: s, root, body, ext, drv, paint, head, tail, glassF: gF, led, bar, wheels, setLed(on) { led.visible = bar.visible = on; bar.material.emissiveIntensity = on ? 3 : 0; } };
+  }
+
+  // ======= المقصورة =======
+  function cockpit(mdl) {
+    const s = mdl.spec, G = new T.Group(); G.visible = false; mdl.body.add(G); const { W, belt, hood, roof, L, wsB, wsT } = s, hw = W / 2, ry = roof - .045;
+    const S = (c, r, m = 0, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMapIntensity: .45, ...o }), dash = S(0x33343a, .88), beige = S(0x8d7656, .9), wood = S(0x4a2418, .28, .1), blk = S(0x0d0e10, .55), pil = S(0x5d5544, .9, 0, { side: T.DoubleSide });
+    const add = (gs, m, p = G) => { const q = new T.Mesh(merge(gs), m); p.add(q); return q; };
+    // الكبوت من الداخل
+    add([deform(side([[L - .1, hood - .4], [L - .06, hood - .1], [L - .22, hood - .005], [wsB + .02, belt - .03], [wsB + .02, belt - .4]], W - .04, .04), v => { const e = T.MathUtils.smoothstep(v.z, 1.5, L); v.x *= 1 - .1 * e * e; }), side([[L - .24, hood - .1], [L - .26, hood + .015], [wsB + .12, belt + .025], [wsB + .12, belt - .1]], W * .7, .03)], mdl.paint); add([rbox(.2, .035, .1, .012, .38, hood + .06, 1.65), rbox(.2, .035, .1, .012, -.38, hood + .06, 1.65), rbox(W * .86, .03, .12, .012, 0, belt + .0, wsB + .05)], blk);
+    // الطبلون
+    const DX = .4; add([deform(side([[wsB - .02, belt + .015], [.84, belt + .055], [.74, belt + .04], [.68, belt - .03], [.66, belt - .16], [.62, belt - .5], [wsB, belt - .5]], W - .1, .012), v => { const a = abs(v.x - DX); if (v.y > belt && v.z < .9) v.y += .055 * Math.exp(-((a / .25) ** 4)); v.z += .05 * (v.x / hw) ** 2 * (v.z < .8 ? 1 : 0); }), rbox(.56, .035, .2, .016, DX, belt + .115, .765)], dash);
+    add([side([[.685, belt - .2], [.645, belt - .2], [.64, belt - .27], [.685, belt - .27]], W - .2, .004), rbox(.34, .34, .05, .015, -.05, belt - .3, .65)], wood); add([rbox(.3, .2, .03, .01, -.05, belt - .24, .625), rbox(.13, .06, .03, .01, .74, belt - .05, .67), rbox(.13, .06, .03, .01, -.5, belt - .06, .665), rbox(.13, .06, .03, .01, -.72, belt - .06, .67)], blk);
+    // الأبواب والسقف والقوايم
+    for (const x of [-1, 1]) { add([deform(rbox(.1, .6, 2.1, .04, x * (hw - .09), belt - .31, -.15), v => { }), rbox(.12, .05, .62, .02, x * (hw - .16), belt - .25, .1)], beige); }
+    const wb = hw - .02, wt = (hw - .03) * .85; const pill = (x) => { const q = [[wb, belt - .02, wsB + .03], [wb - .0, belt - .02, wsB - .11], [wt, ry, wsT - .07], [wt - .045, ry, wsT + .05], [wb - .07, belt - .02, wsB + .03]].map(p => [p[0] * x, p[1], p[2]]); return [quad(q[0], q[3], q[2], q[1]), quad(q[4], q[3], q[0], q[0]), quad(q[4], q[1], q[2], q[3])]; }; add([...pill(1), ...pill(-1)], pil);
+    for (const x of [-1, 1]) { const a = s.kind === 'pickup' ? s.rT : -.12, k = x * wb, t = x * wt; add([quad([k, belt - .02, a + .05], [t, ry, a + .05], [t, ry, a - .09], [k, belt - .02, a - .09]), quad([t, ry + .01, wsT + .02], [t, ry - .05, wsT + .02], [t, ry - .05, s.rT], [t, ry + .01, s.rT])], pil); if (s.kind !== 'pickup') add([quad([k, belt, -1.0], [t, ry, -1.0], [t, ry, -1.14], [k, belt, -1.14])], pil); add([new T.TorusGeometry(.055, .008, 6, 14, PI).rotateY(PI / 2).scale(1, 1.1, 1.6).translate(t - x * .03, ry - .07, .0)], blk); }
+    add([rbox(W * .84, .03, wsT - s.rT, .012, 0, ry + .01, (wsT + s.rT) / 2), rbox(.34, .07, .02, .008, DX, ry - .035, wsT - .03), rbox(.34, .07, .02, .008, -DX, ry - .035, wsT - .03), rbox(.24, .09, .2, .02, 0, ry - .04, wsT - .1), ...[.42, -.42].map(x => rbox(.5, .7, .16, .06, x, belt + .05, -.55))], beige);
+    const tmp = add([new T.PlaneGeometry(.15, .045)], new T.MeshBasicMaterial({ map: World.tex(192, 58, (c, w, h) => { c.fillStyle = '#100c06'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffae2b'; c.font = '600 34px monospace'; c.textAlign = 'center'; c.fillText('32°C  SW', w / 2, 41); }) })); tmp.position.set(0, ry - .055, wsT - .205); tmp.rotation.y = PI;
+    // المراية الداخلية والتعليقة
+    const mir = new T.Group(); mir.position.set(.0, ry - .16, wsT + .0); mir.rotation.y = .3; G.add(mir); add([rbox(.27, .085, .03, .03)], blk, mir); add([new T.CylinderGeometry(.01, .01, .1, 6).translate(0, .07, .02)], blk, mir);
+    const rt = new T.WebGLRenderTarget(256, 80, { samples: 0 }); const mm = new T.MeshBasicMaterial({ map: rt.texture }); const mg = new T.PlaneGeometry(.245, .066); { const u = mg.attributes.uv; for (let i = 0; i < 4; i++) u.setX(i, 1 - u.getX(i)); } const mf = new T.Mesh(mg, mm); mf.position.z = -.0165; mf.rotation.y = PI; mir.add(mf);
+    const tag = new T.Group(); tag.position.set(0, -.045, 0); mir.add(tag); add([box(.003, .07, .003, 0, -.035, 0)], M0(0xdddddd), tag); add([box(.062, .078, .006, 0, -.107, 0)], new T.MeshStandardMaterial({ map: World.tex(128, 160, (c, w, h) => { c.fillStyle = '#8f1420'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e9c98a'; c.lineWidth = 5; c.strokeRect(9, 9, w - 18, h - 18); c.fillStyle = '#f4e3bd'; c.beginPath(); c.moveTo(18, 104); c.quadraticCurveTo(55, 40, 74, 58); c.quadraticCurveTo(86, 90, 112, 104); c.fill(); c.font = '700 24px Alexandria,Tahoma'; c.textAlign = 'center'; c.fillText('طعوس', w / 2, 136); }), roughness: .8 }), tag);
+    // المرايا الجانبية
+    for (const x of [-1, 1]) { const g = new T.Group(); g.position.set(x * (hw + .12), belt + .1, wsB - .14); g.rotation.y = x * -.32; G.add(g); add([rbox(.24, .19, .09, .04)], mdl.paint, g); const f = new T.Mesh(new T.PlaneGeometry(.205, .155), new T.MeshStandardMaterial({ map: World.tex(64, 64, (c) => { const k = c.createLinearGradient(0, 0, 0, 64); k.addColorStop(0, '#aab4bd'); k.addColorStop(.5, '#d6cabb'); k.addColorStop(.53, '#a4683f'); k.addColorStop(1, '#8a5230'); c.fillStyle = k; c.fillRect(0, 0, 64, 64); }), roughness: .3, emissive: 0 })); f.position.z = -.046; f.rotation.y = PI; g.add(f); }
+    // العدادات
+    const gc = document.createElement('canvas'); gc.width = 768; gc.height = 256; const gt = new T.CanvasTexture(gc); gt.colorSpace = T.SRGBColorSpace; const clus = new T.Mesh(new T.PlaneGeometry(.42, .14), new T.MeshBasicMaterial({ map: gt, toneMapped: false })); clus.position.set(DX, belt + .035, .715); clus.rotation.set(-.14, PI, 0, 'YXZ'); G.add(clus);
+    const sc = document.createElement('canvas'); sc.width = 320; sc.height = 160; const st = new T.CanvasTexture(sc); st.colorSpace = T.SRGBColorSpace; const scr = new T.Mesh(new T.PlaneGeometry(.2, .1), new T.MeshBasicMaterial({ map: st, toneMapped: false })); scr.position.set(-.0, belt + .085, .72); scr.rotation.set(-.12, PI + .22, 0, 'YXZ'); G.add(scr); const sb = add([rbox(.222, .12, .025, .012, 0, 0, -.016)], blk); sb.position.copy(scr.position); sb.rotation.copy(scr.rotation);
+    const stereo = new T.Mesh(new T.PlaneGeometry(.26, .15), new T.MeshBasicMaterial({ toneMapped: false, map: World.tex(256, 150, (c, w, h) => { c.fillStyle = '#0b0d12'; c.fillRect(0, 0, w, h); c.fillStyle = '#3a1016'; c.fillRect(0, 96, w, 54); c.fillStyle = '#b9bec6'; c.font = '600 24px Alexandria,Tahoma'; c.textAlign = 'right'; c.fillText('شلّة بر', w - 16, 36); c.fillStyle = '#7e848e'; c.font = '18px Alexandria,Tahoma'; c.fillText('إذاعة الطعوس 98.7', w - 16, 66); c.fillStyle = '#c0161f'; c.fillRect(16, 80, 130, 4); c.fillStyle = '#d9dce2'; for (const x of [70, 128, 186]) { c.beginPath(); c.arc(x, 122, 11, 0, 7); c.fill(); } }) })); stereo.position.set(-.05, belt - .24, .607); stereo.rotation.y = PI; G.add(stereo);
+    // الدركسون واليدين
+    const col = new T.Group(); col.position.set(DX, belt - .035, .49); col.rotation.x = .38; G.add(col); const sw = new T.Group(); col.add(sw);
+    add([new T.TorusGeometry(.19, .0165, 12, 44)], S(0x2b211a, .6), sw); add([new T.TorusGeometry(.19, .0172, 12, 20, 1.5).rotateZ(PI / 2 - .75)], wood, sw);
+    const hub = new T.Shape(); hub.moveTo(-.085, .035); hub.quadraticCurveTo(0, .06, .085, .035); hub.lineTo(.178, .012); hub.lineTo(.18, -.03); hub.quadraticCurveTo(.08, -.05, .06, -.17); hub.lineTo(-.06, -.17); hub.quadraticCurveTo(-.08, -.05, -.18, -.03); hub.lineTo(-.178, .012); hub.closePath(); add([new T.ExtrudeGeometry(hub, { depth: .02, bevelThickness: .01, bevelSize: .008, bevelSegments: 3 }).translate(0, 0, -.012)], beige, sw); add([new T.TorusGeometry(.022, .003, 6, 20).translate(0, -.03, -.025)], mats().chr, sw);
+    const skin = S(0xa87450, .75), cloth = S(0xeceae4, .95), arms = [];
+    for (const x of [1, -1]) {
+      const h = new T.Group(), f = []; for (let i = 0; i < 4; i++) f.push(new T.CapsuleGeometry(.0105, .035, 3, 8).rotateZ(PI / 2).translate(-x * .004, .03 - i * .021, -.026), new T.CapsuleGeometry(.010, .026, 3, 8).rotateX(PI / 2).translate(-x * .028, .03 - i * .021, -.006)); f.push(new T.CapsuleGeometry(.012, .045, 3, 8).rotateZ(x * .7).translate(-x * .03, .052, -.014), rbox(.045, .09, .034, .015, x * .028, -.004, -.014)); add(f, skin, h); G.add(h);
+      const arm = new T.Group(); G.add(arm); add([new T.CylinderGeometry(.027, .034, .1, 12).rotateX(PI / 2).translate(0, 0, .05)], skin, arm); add([new T.CylinderGeometry(.047, .068, .5, 14).rotateX(PI / 2).translate(0, 0, .33)], cloth, arm); if (x > 0) add([new T.TorusGeometry(.0335, .008, 6, 18).translate(0, 0, .065)], blk, arm); arms.push({ x, h, arm, e: new V3(DX + x * .2, belt - .34, -.02), a: 0 });
+    }
+    // الجام والغبار والمساحات
+    const gy = y => wsB + .01 + (wsT - wsB) * (y - belt) / (ry - belt); const dustT = World.tex(512, 256, (c, w, h) => { const r = World.rng(44); for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(190,140,96,${r() * .35})`; c.beginPath(); c.arc(r() * w, r() * h, r() * r() * 7 + .6, 0, 7); c.fill(); } const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(196,146,102,.35)'); g.addColorStop(1, 'rgba(196,146,102,.6)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+    const dg = new T.Mesh(quad([wb, belt, gy(belt)], [-wb, belt, gy(belt)], [-wt, ry, gy(ry)], [wt, ry, gy(ry)]), new T.MeshLambertMaterial({ map: dustT, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })); dg.renderOrder = 6; G.add(dg);
+    const wp = [.55, -.18].map(x => { const g = new T.Group(); g.position.set(x, belt + .01, gy(belt) + .03); g.rotation.x = -Math.atan2(wsB - wsT, ry - belt); const k = new T.Group(); g.add(k); add([box(.014, .3, .01, 0, .15, .012), box(.02, .5, .014, 0, .36, 0)], blk, k); k.rotation.z = 1.42; G.add(g); return k; });
+    const ledL = new T.PointLight(0x2b4dff, 0, 3, 1.4); ledL.position.set(.5, belt - .1, .35); G.add(ledL); const cab = new T.PointLight(0xffe2bd, .25, 2.5, 1.5); cab.position.set(0, ry - .1, .1); G.add(cab);
+    const AX = new V3(), v = new V3();
+    function gauges(d) {
+      let c = gc.getContext('2d'); c.fillStyle = '#08090b'; c.fillRect(0, 0, 768, 256); const col = d.led ? '#8fb0ff' : '#ffa03a';
+      const dial = (x, r, n, step, red, val, lab, lo = 0) => { c.save(); c.translate(x, 134); c.strokeStyle = col; c.lineWidth = 2; for (let i = 0; i <= n * 2; i++) { const a = PI * .78 + i / (n * 2) * PI * 1.44; c.strokeStyle = i / 2 >= red ? '#ff3020' : col; c.lineWidth = i % 2 ? 2 : 4; c.beginPath(); c.moveTo(cos(a) * r, sin(a) * r); c.lineTo(cos(a) * (r - (i % 2 ? 8 : 14)), sin(a) * (r - (i % 2 ? 8 : 14))); c.stroke(); if (i % 2 === 0 && r > 60) { c.fillStyle = c.strokeStyle; c.font = '600 17px Montserrat,Arial'; c.textAlign = 'center'; c.fillText(i / 2 * step, cos(a) * (r - 29), sin(a) * (r - 29) + 6); } } const a = PI * .78 + min(val / n, 1.02) * PI * 1.44; c.strokeStyle = '#ff5a28'; c.lineWidth = 5; c.beginPath(); c.moveTo(-cos(a) * 14, -sin(a) * 14); c.lineTo(cos(a) * (r - 12), sin(a) * (r - 12)); c.stroke(); c.fillStyle = '#222'; c.beginPath(); c.arc(0, 0, 10, 0, 7); c.fill(); c.fillStyle = col; c.font = '600 14px Arial'; c.textAlign = 'center'; c.fillText(lab, 0, r * .62); c.restore(); };
+      dial(246, 110, 9, 20, 99, d.kmh / 20, 'km/h'); dial(500, 110, 8, 1, 6, d.rpm / 1000, 'x1000'); dial(68, 52, 4, 1, 99, 2.6, 'F'); dial(692, 52, 4, 1, 3.5, 1.7, '°C'); gt.needsUpdate = true;
+      c = sc.getContext('2d'); c.fillStyle = '#050608'; c.fillRect(0, 0, 320, 160); const f = d.rpm / 6500, hot = f > .86; c.lineWidth = 17; c.strokeStyle = '#2a2c30'; c.beginPath(); c.arc(160, 88, 58, PI * .85, PI * 2.15); c.stroke(); c.strokeStyle = hot ? '#ff2a1c' : '#ffb21e'; c.beginPath(); c.arc(160, 88, 58, PI * .85, PI * (.85 + 1.3 * min(f, 1))); c.stroke(); c.fillStyle = '#fff'; c.font = '700 62px Montserrat,Arial'; c.textAlign = 'center'; c.fillText(d.gear, 160, 110);
+      for (let i = 0; i < 10; i++) { c.fillStyle = f * 11 > i + 1 ? (i > 7 ? '#ff2a1c' : i > 5 ? '#ffb21e' : '#35c667') : '#202226'; c.fillRect(70 + i * 18, 6, 14, 9); } c.font = '600 19px Montserrat,Arial'; c.textAlign = 'left'; c.fillStyle = '#dfe3e8';[Math.round(d.rpm), Math.round(d.kmh) + ' km', d.psi + ' psi', d.drive].forEach((t, i) => c.fillText(t, 10, 42 + i * 30)); c.textAlign = 'right';[Math.round(86 + f * 8) + '°', '13.9v', d.boost.toFixed(1) + 'b', Math.round(d.hp) + 'hp'].forEach((t, i) => c.fillText(t, 310, 42 + i * 30)); st.needsUpdate = true;
+    }
+    let wt0 = 0, gT = 0, tv = 0, ta = 0;
+    return {
+      G, mir, rt, eye: new V3(DX, belt + .36, -.13), dust: dg.material, ledL,
+      update(dt, d) {
+        const ang = -d.steer * 2.5; sw.rotation.z = ang; // موجب يسار
+        for (const q of arms) {
+          const base = q.x > 0 ? .1 : PI - .1; let a = base + World.clamp(ang, q.x > 0 ? -.7 : -1.9, q.x > 0 ? 1.9 : .7); q.a += (a - q.a) * min(1, dt * 14) || 0; const out = q.x > 0 ? ang < -1 : ang > 1;
+          v.set(cos(q.a) * .19, sin(q.a) * .19, 0); col.updateMatrix(); v.applyMatrix4(col.matrix); q.h.position.copy(v); q.h.rotation.set(.38, 0, q.a - base, 'XYZ'); AX.copy(q.e); AX.y += max(0, v.y - belt) * .8; if (out) v.y -= 0; q.arm.position.copy(v); q.arm.position.z -= .035; q.arm.position.y -= .01; q.arm.position.x += q.x * .03 * cos(q.a - base);
+          q.arm.up.set(0, 1, 0); const e = AX.sub(q.arm.position); q.arm.rotation.set(-Math.atan2(e.y, hypot(e.x, e.z)), Math.atan2(e.x, e.z), 0, 'YXZ');
+        }
+        if (d.wipe || wt0 % 1 > .02) wt0 += dt * .85; const k = .5 - .5 * cos((wt0 % 1) * 2 * PI); for (const w of wp) w.rotation.z = 1.42 - k * 1.75;
+        ta += (-tv * 2 - ta * 60 - d.ax * 5) * dt; tv += 0; tag.rotation.z += ((World.clamp(-d.ay * .035, -.6, .6) + sin(performance.now() / 260) * .03 * min(1, d.kmh / 20)) - tag.rotation.z) * min(1, dt * 5); tag.rotation.x += (World.clamp(d.ax * .03, -.5, .5) - tag.rotation.x) * min(1, dt * 5);
+        ledL.intensity = d.led ? 1.6 : 0; gT -= dt; if (gT <= 0) { gT = .05; gauges(d); }
+      },
+      dispose() { rt.dispose(); gt.dispose(); st.dispose(); mdl.body.remove(G); }
+    };
+  }
+  const M0 = c => new T.MeshStandardMaterial({ color: c, roughness: .8 });
+
+  // ======= الفيزياء =======
+  const GEARS = [4.2, 2.45, 1.55, 1.05, .82], REV = -3.9, FINAL = 3.9, IDLE = 750, RED = 6200;
+  const tqShape = r => { const x = r / 1000; return max(.12, x < 3.8 ? .62 + .38 * (1 - ((3.8 - x) / 3.8) ** 2) : x < 5.2 ? 1 - .09 * (x - 3.8) / 1.4 : .91 - .28 * (x - 5.2)); };
+  const SHMAX = (() => { let m = 0; for (let r = 800; r <= 6000; r += 50) m = max(m, tqShape(r) * r); return m / 7127; })();
+  class Phys {
+    constructor(spec, tune) {
+      this.s = spec; this.tune = tune; this.p = new V3(); this.v = new V3(); this.w = new V3(); this.q = new T.Quaternion(); this.psi = 35; this.psiT = 35; this.drive = '2H'; this.gear = 0; this.auto = true; this.rpm = 0; this.on = false; this.sink = 0; this.shift = 0; this.air = 0; this.steer = 0; this.boost = 0; this.wm = 0; this.slip = 0; this.hit = 0; this.ax = this.ay = 0; this.tc = 0;
+      const hw = spec.W / 2 - .13; this.wh = [[hw, spec.zf], [-hw, spec.zf], [hw, spec.zr], [-hw, spec.zr]].map(([x, z], i) => ({ x, z, f: i < 2, om: 0, len: .34, rot: 0, N: 0, sl: 0, c: false, cx: 0, cz: 0, road: false }));
+      const L = spec.L, W = spec.W / 2; this.hull = []; for (const x of [-W, W]) { this.hull.push([x, -.3, L], [x, -.3, -L], [x, -.33, 0], [x, .3, L - .2], [x, .35, -L + .1], [x * .8, 1.0, spec.wsT], [x * .8, 1.0, spec.rT]); }
+      const m = spec.m; this.I = new V3(m * 2.2, m * 2.35, m * .78);
+    }
+    place(x, z, yaw) { this.p.set(x, World.height(x, z) + .9, z); this.v.set(0, 0, 0); this.w.set(0, 0, 0); const n = World.normal(x, z, new V3()); this.q.setFromUnitVectors(new V3(0, 1, 0), n).multiply(new T.Quaternion().setFromAxisAngle(new V3(0, 1, 0), yaw)); for (const w of this.wh) w.om = 0; this.sink = 0; }
+    torque(r) { const k = this.tune.hp / SHMAX; return tqShape(r) * k; }
+    step(dt, inp) {
+      const cont0 = this.cont, s = this.s, m = s.m, t = Phys.t, fwd = t[0].set(0, 0, 1).applyQuaternion(this.q), up = t[1].set(0, 1, 0).applyQuaternion(this.q), F = t[3].set(0, -9.81 * m, 0), TQ = t[4].set(0, 0, 0);
+      const vf = this.v.dot(fwd), spd = this.v.length(); this.vf = vf; const low = this.drive === '4L' ? 2.3 : 1, awd = this.drive !== '2H';
+      if (this.psi !== this.psiT) { const d = (this.psiT > this.psi ? 3.2 : 5) * dt; this.psi = abs(this.psiT - this.psi) < d ? this.psiT : this.psi + Math.sign(this.psiT - this.psi) * d; }
+      const sg = this.tune.grip, soft = World.clamp((this.psi - 11) / 24, 0, 1), muS = (.84 - .36 * soft) * sg, mst = (34 * PI / 180) / (1 + spd * spd / 260); this.steer += World.clamp(inp.steer * mst - this.steer, -2.6 * dt, 2.6 * dt);
+      // المكينة والقير
+      let om = 0, nd = 0; for (const w of this.wh) if (awd || !w.f) { om += w.om; nd++; } om /= nd; const g = this.gear === 0 ? 0 : this.gear < 0 ? REV : GEARS[this.gear - 1], ratio = g * FINAL * low, wr = abs(om * ratio) * 9.549; if (this.shift > 0) this.shift -= dt;
+      let thr = this.on ? inp.gas : 0, drv = 0; const clutch = g !== 0 && this.shift <= 0;
+      if (!this.on) { this.rpm = max(0, this.rpm - 2500 * dt); }
+      else if (!clutch) { const tr = IDLE + thr * 6000; this.rpm += (tr - this.rpm) * dt * (thr > .1 ? 4.5 : 2.5); if (this.rpm > RED) this.rpm = RED - 250; }
+      else { const launch = IDLE + thr * 2300, tr = max(wr, launch); this.rpm += (tr - this.rpm) * min(1, dt * 14); }
+      if (this.tune.turbo) { const b = thr * World.clamp((this.rpm - 1500) / 2000, 0, 1); this.boost += (b - this.boost) * dt * (b > this.boost ? 2.4 : 7); } else this.boost = 0;
+      if (this.on && clutch) { let T0 = this.rpm > RED - 60 ? 0 : this.torque(this.rpm) * thr * (this.tune.turbo ? .72 + .28 * this.boost : 1); if (wr > 1000) T0 -= (1 - thr) * (30 + wr * .011); drv = T0 * ratio * .88; if (wr > RED) drv = -Math.sign(om) * 1500; this.hp = T0 * this.rpm / 7127; } else this.hp = 0;
+      if (this.auto && cont0 > 1 && this.gear > 0 && this.shift <= 0 && this.on) { this.tc -= dt; const upR = 2500 + thr * 3000, dn = 1350 + thr * 1500; if (this.tc <= 0) { if (wr > upR && this.gear < 5 && !(abs(vf) < .55 * abs(om) * R && this.gear >= 2)) { this.gear++; this.shift = .18; this.tc = .7; this.ev = 'up'; } else if (wr < dn && this.gear > 1) { this.gear--; this.shift = .14; this.tc = .6; } } }
+      // العجلات
+      let cont = 0, slipM = 0, roadN = 0; const per = drv / nd;
+      for (let i = 0; i < 4; i++) {
+        const w = this.wh[i], r = t[5].set(w.x, -.11, w.z).applyQuaternion(this.q), P = t[6].copy(this.p).add(r), gy = World.height(P.x, P.z), n = World.normal(P.x, P.z, t[7]); const road = World.onRoad(P.x, P.z); w.road = road;
+        const d = (P.y - gy) * n.y, c = up.dot(n); let len = c > .25 ? d / c - R + (road ? 0 : this.sink * .26) : 9; w.c = len < .5; const pl = w.len; w.len = World.clamp(len, .1, .5); let fx = 0;
+        let brake = inp.brake * 2600 + (w.f ? 0 : inp.hand * 5200);
+        if (w.c) {
+          cont++; if (road) roadN++; const comp = .5 - len, vr = (w.len - pl) / dt, k = this.tune.spring * m * 9.81 / 4 / .16; let N = comp * k - World.clamp(vr, -4, 4) * 2 * .42 * Math.sqrt(k * m / 4); if (comp > .36) N += (comp - .36) * k * 5; const o = this.wh[i ^ 1]; N += (o.len - w.len) * k * .38; N = World.clamp(N, 0, m * 30); w.N = N;
+          const rc = t[8].copy(r).addScaledVector(up, -(w.len + R)), vc = t[9].copy(this.w).cross(rc).add(this.v);
+          const f = t[10].copy(fwd); if (w.f) f.applyAxisAngle(up, this.steer); f.addScaledVector(n, -f.dot(n)).normalize(); const l = t[11].copy(n).cross(f);
+          const vl = vc.dot(f), vs = vc.dot(l), mu = road ? 1.0 : muS, s0 = road ? .7 : 1.6, a = (w.om * R - vl) / s0, b = -vs / (max(abs(vl), 2.5) * (road ? .12 : .2)), mg = hypot(a, b) + 1e-6, th = Math.tanh(mg), FF = mu * N * th; fx = FF * a / mg; const fy = FF * b / mg;
+          const rr = road ? .013 + .0006 * max(0, 25 - this.psi) : .045 + .075 * soft + this.sink * .62, fr = -N * rr * Math.tanh(vl / .35); w.sl = w.om * R - vl; slipM += abs(w.sl);
+          const fo = t[12].copy(n).multiplyScalar(N).addScaledVector(f, fx + fr); F.add(fo); TQ.add(t[13].copy(rc).cross(fo)); fo.copy(l).multiplyScalar(fy); F.add(fo); rc.addScaledVector(up, .34); TQ.add(t[13].copy(rc).cross(fo));
+          w.cx = P.x - up.x * (w.len + R); w.cz = P.z - up.z * (w.len + R); const I = 3.2 + (awd || !w.f ? min(ratio * ratio * .012, 14) : 0), sl = mu * N * R * R / (s0 * I) * (1 - th * th + .05); let T1 = (awd || !w.f ? per : 0) - fx * R; w.om += dt * T1 / I / (1 + dt * sl);
+        } else { w.N = 0; w.sl = 0; const I = 3.2 + 6; w.om += dt * (awd || !w.f ? per : 0) / I; w.om *= 1 - .3 * dt; }
+        const bd = brake / 8 * dt; w.om = abs(w.om) <= bd ? 0 : w.om - Math.sign(w.om) * bd; w.rot += w.om * dt;
+      }
+      // قفل الدفرنس
+      const lk = (a, b, k) => { const A = this.wh[a], B = this.wh[b], e = (A.om + B.om) / 2; A.om += (e - A.om) * k; B.om += (e - B.om) * k; }; const kd = this.drive === '4L' ? .5 : .12; lk(2, 3, kd); if (awd) { lk(0, 1, kd); const fA = (this.wh[0].om + this.wh[1].om) / 2, rA = (this.wh[2].om + this.wh[3].om) / 2, e = (rA - fA) * .2; this.wh[0].om += e; this.wh[1].om += e; this.wh[2].om -= e; this.wh[3].om -= e; }
+      this.slip = slipM / 4; this.cont = cont; this.road = roadN > 1;
+      // التغريز
+      if (!this.road && cont > 1) { const sp = World.clamp(this.slip - 1.5, 0, 9), slow = World.clamp(1 - spd / 3.2, 0, 1); this.sink += dt * sp * slow * (.012 + .05 * soft); this.sink -= dt * World.clamp(spd - 1.2, 0, 8) * .09; } else this.sink -= dt; this.sink = World.clamp(this.sink, 0, 1);
+      // الهوا والاصطدام بالأرض
+      F.addScaledVector(this.v, -1.05 * spd); this.hit = 0;
+      for (const h of this.hull) { const r = t[5].set(h[0], h[1] + (this.sink * .18 * (h[1] < 0)), h[2]).applyQuaternion(this.q), P = t[6].copy(this.p).add(r), dp = World.height(P.x, P.z) - P.y; if (dp > 0) { const n = World.normal(P.x, P.z, t[7]), vc = t[9].copy(this.w).cross(r).add(this.v), vn = vc.dot(n), N = World.clamp(dp * 95000 - vn * 7000, 0, 90000); if (-vn > this.hit) this.hit = -vn; const tv = t[10].copy(vc).addScaledVector(n, -vn), tl = tv.length(); const fo = t[12].copy(n).multiplyScalar(N).addScaledVector(tv, tl > .01 ? -.42 * N * Math.tanh(tl / .4) / tl : 0); F.add(fo); TQ.add(t[13].copy(r).cross(fo)); } }
+      const av = t[2].copy(F).multiplyScalar(1 / m); this.v.addScaledVector(av, dt); const iq = Phys.q.copy(this.q).invert(), tl = TQ.applyQuaternion(iq); tl.set(tl.x / this.I.x, tl.y / this.I.y, tl.z / this.I.z).applyQuaternion(this.q); this.w.addScaledVector(tl, dt).multiplyScalar(1 - .55 * dt);
+      if (cont < 3 && up.y > -.2) { const n = World.normal(this.p.x, this.p.z, t[7]); n.y += .6; n.normalize(); t[13].copy(up).cross(n); this.w.addScaledVector(t[13], (4 - cont) * 1.5 * dt); this.w.multiplyScalar(1 - (4 - cont) * .45 * dt); }
+      const W = this.w.length(); if (W > 7) this.w.multiplyScalar(7 / W);
+      if (cont > 2 && spd < .35 && inp.gas < .05 && (inp.brake > .2 || inp.hand > .2)) { this.v.multiplyScalar(1 - min(1, 10 * dt)); this.w.multiplyScalar(1 - min(1, 6 * dt)); }
+      this.p.addScaledVector(this.v, dt); if (W > 1e-6) this.q.premultiply(Phys.q.setFromAxisAngle(t[5].copy(this.w).normalize(), min(W, 7) * dt)).normalize();
+      const al = av.dot(fwd) + 9.81 * fwd.y, as = av.dot(t[5].set(1, 0, 0).applyQuaternion(this.q)) + 9.81 * t[5].y; this.ax += (al - this.ax) * min(1, dt * 8); this.ay += (as - this.ay) * min(1, dt * 8);
+      this.air = cont === 0 ? this.air + dt : 0; this.up = up.y;
+      if (!(abs(this.p.x) < 1e6)) { this.place(0, 0, 0); }
+    }
+  }
+  Phys.t = Array.from({ length: 14 }, () => new V3()); Phys.q = new T.Quaternion();
+  return { merge, box, rbox, build, cockpit, Phys, SPECS, CG, R, IDLE, RED, tqShape, SHMAX };
+})();
