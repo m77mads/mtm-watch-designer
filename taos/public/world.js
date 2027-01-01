@@ -188,7 +188,7 @@ const World = (() => {
       }` });
     skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 20), skyMat); skyMesh.frustumCulled = false; skyMesh.renderOrder = -10; scene.add(skyMesh);
     sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 10, far: 420 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = .045;
+    Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 10, far: 420 }); sun.shadow.bias = -0.00035; sun.shadow.normalBias = .028; sun.shadow.radius = 1.4;
     hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1); scene.add(sun, sun.target, hemi);
   }
   let cur = 'day';
