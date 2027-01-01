@@ -80,7 +80,7 @@ const Car3D = (() => {
 
   // الصبغ: لمعة وورنيش للسيارة القريبة، وظل خفيف حول الكفرات وتحت الأبواب، وغبار ناعم
   function paintMat(color, W = [1.44, -1.42], gloss, D) {
-    const m = gloss ? new T.MeshPhysicalMaterial({ color, metalness: .1, roughness: .42, envMapIntensity: 1, clearcoat: 1, clearcoatRoughness: .06 }) : new T.MeshStandardMaterial({ color, metalness: .12, roughness: .33, envMapIntensity: 1 }), u = { value: .25 }; m.userData.dirt = u;
+    const m = gloss ? new T.MeshPhysicalMaterial({ color, metalness: .08, roughness: .27, envMapIntensity: 1.3, clearcoat: 1, clearcoatRoughness: .028 }) : new T.MeshStandardMaterial({ color, metalness: .12, roughness: .33, envMapIntensity: 1 }), u = { value: .25 }; m.userData.dirt = u;
     m.onBeforeCompile = s => {
       s.uniforms.uD = u; s.uniforms.uW = { value: new T.Vector2(W[0], W[1]) }; s.uniforms.uS = { value: new T.Vector4(...(D ? D.z : [9, 9, 9, 9])) }; s.uniforms.uB = { value: new T.Vector4(...(D ? D.b : [9, 9, 9, 9])) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL,vN;varying float vU;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;vU=normal.y;vN=normal;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -107,7 +107,7 @@ const Car3D = (() => {
     if (shared.blk) return shared; const S = (c, r, m = 0, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
     return Object.assign(shared, {
       blk: S(0x17181a, .75), rub: S(0x1a1a1b, .95), chr: S(0xd5d8da, .18, .95), rim: S(0xb9bcc0, .32, .85), disc: S(0x6d6a66, .45, .8), amb: S(0xe8871e, .2, .1), in: S(0x8b7355, .85), dark: S(0x0c0d0e, .6), under: S(0x121212, .95),
-      glass: new T.MeshStandardMaterial({ color: 0x10161a, roughness: .06, metalness: .3, transparent: true, opacity: .74, envMapIntensity: 1.8, side: T.DoubleSide, depthWrite: false, onBeforeCompile: q => { q.fragmentShader = q.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a=mix(.7,.97,pow(1.-abs(dot(normal,normalize(vViewPosition))),2.5));\n#include <opaque_fragment>'); } }),
+      glass: new T.MeshStandardMaterial({ color: 0x0d151b, roughness: .028, metalness: .25, transparent: true, opacity: .74, envMapIntensity: 2.3, side: T.DoubleSide, depthWrite: false, onBeforeCompile: q => { q.fragmentShader = q.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a=mix(.7,.97,pow(1.-abs(dot(normal,normalize(vViewPosition))),2.5));\n#include <opaque_fragment>'); } }),
       cloth: S(0xf1efe8, .95, 0, { side: T.DoubleSide }), skin: S(0x9a6a48, .7), red: S(0xa01820, .9),
     });
   }
