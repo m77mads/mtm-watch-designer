@@ -171,7 +171,7 @@ const World = (() => {
     scene.fog.color.set(T.hor); scene.fog.density = k === 'night' ? .0021 : .00135;
     // خريطة انعكاس بسيطة للصبغ والجام
     const s2 = new THREE.Scene(), m = skyMat.clone(); m.uniforms.top.value = sky.top; m.uniforms.hor.value = sky.hor; m.uniforms.glow.value = sky.glow; m.uniforms.sun.value = sky.sun;
-    s2.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), m)); const g = new THREE.Mesh(new THREE.CircleGeometry(49, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(T.hg).multiplyScalar(k === 'night' ? .25 : .9) })); g.rotation.x = -PI / 2; g.position.y = -2; s2.add(g);
+    s2.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), m)); const g = new THREE.Mesh(new THREE.CircleGeometry(49, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(T.hg).multiplyScalar(k === 'night' ? .25 : .6) })); g.rotation.x = -PI / 2; g.position.y = -2; s2.add(g);
     const pm = new THREE.PMREMGenerator(renderer); const old = scene.environment; scene.environment = pm.fromScene(s2, .02).texture; pm.dispose(); if (old) old.dispose();
   }
 
