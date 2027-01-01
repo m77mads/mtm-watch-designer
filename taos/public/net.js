@@ -33,7 +33,7 @@ const Net = (() => {
     const o = P.get(n); if (o) { if (o.car === car && o.col === col) return; gone(n); } const m = Car3D.build(car, col, true); m.paint.userData.dirt.value = .4; m.root.visible = false; g.scene.add(m.root);
     P.set(n, { n, name, car, col, m, tag: g.mkTag(name), buf: [], v: new V3(), spin: 0, s: { p: new V3(), q: new T.Quaternion(), steer: 0, wh: [0, 1, 2, 3].map(() => ({ len: .34, c: 1, rot: 0 })) } });
   }
-  function gone(n) { const o = P.get(n); if (!o) return; o.tag.e.remove(); g.scene.remove(o.m.root); o.m.root.traverse(x => { if (x.geometry) x.geometry.dispose(); }); P.delete(n); }
+  function gone(n) { const o = P.get(n); if (!o) return; o.tag.e.remove(); g.scene.remove(o.m.root); Car3D.drop(o.m.root); P.delete(n); }
   function got(m) {
     const p = P.get(m[1]); switch (m[0]) {
       case 'in': add(m.slice(1)); if (!p) g.say(`${m[2]} دخل`, '', 1600); g.redraw(); break; case 'out': if (p) { g.say(`${p.name} طلع`, '', 1400); gone(m[1]); g.redraw(); } break;
@@ -50,7 +50,7 @@ const Net = (() => {
     const at = now - 160; for (const p of P.values()) {
       const b = p.buf, h = hid.has(p.name); if (!b.length || h) { p.m.root.visible = false; g.tag(p.tag, p.s.p, false); continue; } let i = b.length - 1; while (i > 0 && b[i].t > at) i--; const A = b[i], B = b[i + 1], a = A.a, s = p.s; p.v.set(a[7], a[8], a[9]); qa.set(a[3], a[4], a[5], a[6]);
       if (B && B.t > A.t && A.t <= at) { const k = clamp((at - A.t) / (B.t - A.t), 0, 1), c = B.a, far = Math.hypot(c[0] - a[0], c[2] - a[2]) > 25; s.p.set(a[0] + (c[0] - a[0]) * (far ? 1 : k), a[1] + (c[1] - a[1]) * (far ? 1 : k), a[2] + (c[2] - a[2]) * (far ? 1 : k)); qa.slerp(qb.set(c[3], c[4], c[5], c[6]), k); } else { const e = clamp((at - A.t) / 1000, 0, .35); s.p.set(a[0], a[1], a[2]).addScaledVector(p.v, e); }
-      s.q.copy(qa).normalize(); s.steer = a[10]; for (const w of s.wh) { w.len = clamp(a[12], .1, .5); w.rot += a[11] * dt; } p.m.root.visible = show; g.pose(p.m, s); p.m.tail.emissiveIntensity = a[13] ? 2.2 : .2; p.m.head.emissiveIntensity = World.time === 'night' ? 3 : .2;
+      s.q.copy(qa).normalize(); s.steer = a[10]; for (const w of s.wh) { w.len = clamp(a[12], .1, .5); w.rot += a[11] * dt; } p.m.root.visible = show; g.pose(p.m, s); p.m.tail.emissiveIntensity = a[13] ? 2.2 : .2; p.m.head.emissiveIntensity = World.time === 'day' || World.time === 'asr' ? .2 : 3;
       const sp = p.v.length(); if (show && sp > 4 && Math.random() < .35 && !World.surf(s.p.x, s.p.z)) { const y = World.height(s.p.x, s.p.z); World.puff(s.p.x - p.v.x / sp * 1.5, y + .1, s.p.z - p.v.z / sp * 1.5, p.v.x * .3, 1, p.v.z * .3, .8, 1.5, .35); }
       const tp = p.tp || (p.tp = new V3()); tp.copy(s.p); tp.y += 2; g.tag(p.tag, tp, show);
     }

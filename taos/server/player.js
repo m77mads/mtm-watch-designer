@@ -1,9 +1,10 @@
 // مخزن خاص لكل حساب. الحساب ينفتح برمز سري، وما نخزّن الرمز نفسه، بس بصمته
 import { DurableObject } from "cloudflare:workers";
 import { okName } from "./names.js";
+import { CARS } from "./cars.js";
 import { TRACKS } from "./board.js";
 const YEAR = 365 * 864e5, ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-const CARS = ["fatk", "salon", "shas"], UPS = ["filter", "exhaust", "cams", "crank", "swap", "turbo", "tyres", "susp"];
+const UPS = ["filter", "exhaust", "cams", "crank", "swap", "turbo", "tyres", "susp"];
 const int = (v, m) => Number.isFinite(+v) ? Math.min(m, Math.max(0, Math.floor(+v))) : 0;
 const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 // ما ينحفظ إلا اللي نعرفه، مهما أرسل المتصفح

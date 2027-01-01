@@ -136,9 +136,11 @@ const World = (() => {
   const sky = { top: new THREE.Color(), hor: new THREE.Color(), sun: new THREE.Vector3(), glow: new THREE.Color() };
   let skyMesh, skyMat, sun, hemi, sunBase = 1;
   const TIMES = {
-    day: { ar: 'نهار', top: 0x7f95ac, hor: 0xdcd5ca, glow: 0xffe9c8, sun: [0.55, 0.50, 0.42], si: 3.1, sc: 0xfff0d8, hi: 1.15, hs: 0xc9d6e6, hg: 0xb07a52, cl: .85, ex: .95 },
-    sunset: { ar: 'غروب', top: 0x54658f, hor: 0xf3b583, glow: 0xff9a4a, sun: [0.72, 0.24, 0.5], si: 3.4, sc: 0xffc48a, hi: 1.6, hs: 0xa8a8d0, hg: 0xa0603c, cl: .6, ex: 1 },
-    night: { ar: 'ليل', top: 0x070b18, hor: 0x1b2338, glow: 0x6f86b8, sun: [-0.4, 0.55, 0.5], si: .55, sc: 0x9db4e8, hi: .32, hs: 0x5a6c98, hg: 0x3a2c28, cl: .25, ex: 1.15 },
+    dawn: { ar: 'الفجر', top: 0x46587e, hor: 0xd9b3a4, glow: 0xffb98e, sun: [-0.62, 0.13, 0.6], si: 1.7, sc: 0xffc9a4, hi: 1.35, hs: 0x98a6cc, hg: 0x8a6250, cl: .5, ex: 1.05 },
+    day: { ar: 'الظهر', top: 0x7f95ac, hor: 0xdcd5ca, glow: 0xffe9c8, sun: [0.55, 0.50, 0.42], si: 3.1, sc: 0xfff0d8, hi: 1.15, hs: 0xc9d6e6, hg: 0xb07a52, cl: .85, ex: .95 },
+    asr: { ar: 'العصر', top: 0x6d8bb0, hor: 0xecd0a8, glow: 0xffd79a, sun: [0.78, 0.36, 0.1], si: 3.5, sc: 0xffdda8, hi: 1.25, hs: 0xbccbe2, hg: 0xb4774a, cl: .6, ex: .97 },
+    sunset: { ar: 'المغرب', top: 0x54658f, hor: 0xf3b583, glow: 0xff9a4a, sun: [0.72, 0.24, 0.5], si: 3.4, sc: 0xffc48a, hi: 1.6, hs: 0xa8a8d0, hg: 0xa0603c, cl: .6, ex: 1 },
+    night: { ar: 'الليل', top: 0x070b18, hor: 0x1b2338, glow: 0x6f86b8, sun: [-0.4, 0.55, 0.5], si: .55, sc: 0x9db4e8, hi: .32, hs: 0x5a6c98, hg: 0x3a2c28, cl: .25, ex: 1.15 },
   };
   function initSky() {
     skyMat = new THREE.ShaderMaterial({
@@ -325,7 +327,7 @@ const World = (() => {
     clk += dt; if (!indoor) { tiles(focus.x, focus.z); props(focus.x, focus.z); } dustStep(dt); skyMesh.position.copy(cam.position); skyMat.uniforms.t.value = clk * .004;
     const q = 96 / 2048 * 8, sx = Math.round(focus.x / q) * q, sy = Math.round(focus.y / q) * q, sz = Math.round(focus.z / q) * q;
     sun.target.position.set(sx, sy, sz); sun.position.copy(sky.sun).multiplyScalar(190).add(sun.target.position); sun.target.updateMatrixWorld();
-    sun.intensity = indoor ? 0 : sunBase; const lum = cur === 'night' ? .12 : cur === 'sunset' ? .85 : 1; track.material.uniforms.lum.value = lum; dust.material.uniforms.lum.value = lum;
+    sun.intensity = indoor ? 0 : sunBase; const lum = cur === 'night' ? .12 : cur === 'sunset' ? .8 : cur === 'dawn' ? .62 : 1; track.material.uniforms.lum.value = lum; dust.material.uniforms.lum.value = lum;
     for (const f of flags) { const p = f.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 1.3; p.setZ(i, sin(x * 2.6 - clk * 7) * .16 * x); } p.needsUpdate = true; }
   }
   // أقرب شي نربط فيه الونش: شجرة أو صخرة قدام السيارة

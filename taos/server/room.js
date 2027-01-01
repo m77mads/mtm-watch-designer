@@ -1,7 +1,8 @@
 // غرفة خاصة للربع. السيرفر يمرر مكان السيارات، ويحسب وقت السباق، وينسى كل شي إذا فضت
 import { DurableObject } from "cloudflare:workers";
+import { CARS } from "./cars.js";
 import { TRACKS } from "./board.js";
-const MAX = 8, QUIET = 25000, CARS = ["fatk", "salon", "shas"];
+const MAX = 8, QUIET = 25000;
 const num = (v, m) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= m;
 export class Room extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.rate = new Map(); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); }
