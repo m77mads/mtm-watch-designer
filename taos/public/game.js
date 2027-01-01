@@ -18,11 +18,13 @@
   let R; try { R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); } catch { $('lt').textContent = 'متصفحك ما يدعم WebGL، جرّب متصفح ثاني'; return; }
   R.toneMapping = T.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(58, 2, .5, 2600), rear = new T.PerspectiveCamera(24, 3.2, .5, 500); let pr = min(devicePixelRatio || 1, 2), SW = 1, SH = 1, rot = false;
+  // تكبير المتصفح للصفحة ما يغيّر ترتيب الشاشة: نقيس الصفحة وهي بمقاسها الأصلي
+  let vw = 0, vh = 0; const zoomed = () => !!window.visualViewport && visualViewport.scale > 1.01;
   function size() {
-    const w = innerWidth, h = innerHeight; rot = touch && h > w && w < 820; SW = rot ? h : w; SH = rot ? w : h; stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.style.transform = rot ? `translateX(${w}px) rotate(90deg)` : ''; stage.classList.toggle('short', SH < 460); stage.classList.toggle('narrow', SW < 800); stage.classList.toggle('tiny', SW < 720); stage.classList.toggle('low', SH < 380);
+    const W = document.documentElement.clientWidth || innerWidth; if (!zoomed()) { vw = W; vh = innerHeight; } else if (abs(W - vw) > 2 || !vw) { vw = W; vh = document.documentElement.clientHeight; } const w = vw, h = vh; rot = touch && h > w && w < 820; SW = rot ? h : w; SH = rot ? w : h; stage.style.width = SW + 'px'; stage.style.height = SH + 'px'; stage.style.transform = rot ? `translateX(${w}px) rotate(90deg)` : ''; stage.classList.toggle('short', SH < 460); stage.classList.toggle('narrow', SW < 800); stage.classList.toggle('tiny', SW < 720); stage.classList.toggle('low', SH < 380);
     R.setPixelRatio(pr); R.setSize(SW, SH, false); cam.aspect = SW / SH; cam.updateProjectionMatrix(); World.dust && (World.dust.material.uniforms.k.value = SH * pr * .9);
   }
-  const loc = e => rot ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+  const loc = e => rot ? [e.clientY, vw - e.clientX] : [e.clientX, e.clientY];
 
   // ---- الحالة
   let mode = 'load', view = 0, mdl, phys, pit, led = false, wipe = false, winT = 0, winD = false, snd = true, dustG = 0, inside = false, orbY = .6, orbP = .25, orbD = 7, dyno = null, autoRev = false, rigY = 0, rigV = 0, digs = 0, airT = 0, acc = 0, clock = 0, near = null, shake = 0;
@@ -97,6 +99,18 @@
   hold('gas', v => tch.gas = v); hold('brk', v => tch.brake = v); $('gu').onclick = () => gear(1); $('gd').onclick = () => gear(-1);
   { let t0 = 0; const e = $('hb'); e.addEventListener('pointerdown', ev => { try { e.setPointerCapture(ev.pointerId); } catch { } t0 = performance.now(); tch.hand = 1; e.classList.add('on'); }); const up = () => { if (!tch.hand) return; tch.hand = 0; if (performance.now() - t0 < 230) park = !park; e.classList.toggle('on', park); }; e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); }
   { const e = $('pad'); let id = null; const mv = ev => { const x = loc(ev)[0], c = e.offsetLeft + e.offsetWidth / 2; tch.steer = -clamp((x - c) / 92, -1, 1); }; e.addEventListener('pointerdown', ev => { id = ev.pointerId; try { e.setPointerCapture(id); } catch { } tch.pad = true; Snd.start(); mv(ev); }); e.addEventListener('pointermove', ev => { if (ev.pointerId === id) mv(ev); }); const up = ev => { if (ev.pointerId === id) { id = null; tch.pad = false; tch.steer = 0; } }; e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); }
+  { // سفاري يكبّر الصفحة بطقتين أو بإصبعين حتى لو منعناه من الإعدادات، فنوقفه هنا
+    const DRAG = '#c,#pad,#gas,#brk,#hb', no = { passive: false }, T0 = new Map(); let last = -1e4; const at = e => e.target.closest ? e.target : document.body;
+    const unzoom = () => { const m = document.querySelector('meta[name=viewport]'), b = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'; m.content = b + ',minimum-scale=1'; setTimeout(() => { m.content = b; scrollTo(0, 0); size(); }, 60); };
+    document.addEventListener('touchstart', e => { if (zoomed()) { if (e.touches.length === 1) unzoom(); return; } for (const t of e.changedTouches) T0.set(t.identifier, [t.clientX, t.clientY]); if (at(e).closest(DRAG) && e.cancelable) e.preventDefault(); }, no);
+    document.addEventListener('touchend', e => {
+      const t = e.changedTouches[0], o = T0.get(t.identifier), now = performance.now(), fast = now - last < 500; for (const q of e.changedTouches) T0.delete(q.identifier); last = now; const n = at(e); if (zoomed() || !fast || !e.cancelable || n.closest('input,a,label,' + DRAG)) return;
+      e.preventDefault(); if (o && hypot(t.clientX - o[0], t.clientY - o[1]) < 12) n.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    }, no);
+    document.addEventListener('touchcancel', e => { for (const q of e.changedTouches) T0.delete(q.identifier); });
+    for (const k of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(k, e => { if (!zoomed()) e.preventDefault(); }, no);
+    if (window.visualViewport) visualViewport.addEventListener('resize', size);
+  }
   { // سحب الشاشة يلف الكاميرا، إصبعين يقرّب
     const ps = new Map(), c = $('c'); let pd = 0; c.addEventListener('pointerdown', e => { ps.set(e.pointerId, loc(e)); try { c.setPointerCapture(e.pointerId); } catch { } $('air').hidden = true; pd = 0; });
     c.addEventListener('pointermove', e => { const o = ps.get(e.pointerId); if (!o) return; const n = loc(e), dx = n[0] - o[0], dy = n[1] - o[1]; ps.set(e.pointerId, n); if (ps.size === 2) { const [a, b] = [...ps.values()], d = hypot(a[0] - b[0], a[1] - b[1]); if (pd) orbD = clamp(orbD * pd / d, 3.6, 16); pd = d; return; } lookT = 2.2; const ins = mode === 'garage' ? inside : mode === 'drive' && view === 1; if (ins) { lookY = clamp(lookY + dx * .005, -2.3, 2.3); lookP = clamp(lookP + dy * .004, -.7, .6); } else { orbY -= dx * .006; lookY -= dx * .006; orbP = clamp(orbP + dy * .004, -.08, 1.2); lookP = clamp(lookP + dy * .003, -.25, .8); } });
