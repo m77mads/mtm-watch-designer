@@ -57,7 +57,7 @@ const Net = (() => {
   }
 
   // ---- الواجهة
-  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), link = () => `${location.origin}/#r-${code}`, offl = '<p>هذي نسخة تجربة، تلعب فيها كضيف وتقدمك محفوظ بجهازك. الحسابات والغرف تشتغل من موقع اللعبة.</p>', legal = '<p class="lg"><a href="privacy.html" target="_blank">الخصوصية</a> · <a href="terms.html" target="_blank">الشروط</a> · <a href="delete.html" target="_blank">حذف الحساب</a></p>', msg = () => note ? `<p class="nt" role="status">${esc(note)}</p>` : '';
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), link = () => `${location.origin}/#r-${code}`, offl = '<p>هذي نسخة تجربة، تلعب فيها كضيف وتقدمك محفوظ بجهازك. الحسابات والغرف ما انفتحت للحين.</p>', legal = '<p class="lg"><a href="privacy.html" target="_blank">الخصوصية</a> · <a href="terms.html" target="_blank">الشروط</a> · <a href="delete.html" target="_blank">حذف الحساب</a></p>', msg = () => note ? `<p class="nt" role="status">${esc(note)}</p>` : '';
   function crewHtml() {
     if (!srv) return `<div class="in"><div><h2>الربع</h2>${offl}</div></div>`; if (!me) return `<div class="in"><div><h2>الربع</h2><p>سجّل اسمك أول، وبعدها افتح غرفة وادعُ ربعك.</p><button class="it main" data-net="me">سجّل اسمك</button></div></div>`;
     if (!code) return `<div class="in"><div><h2>غرفة جديدة</h2>${msg()}<p>لين 8 سيارات. يدخلها بس اللي معه الكود أو الرابط.</p><button class="it main" data-net="open">افتح غرفة</button></div><div><h2>عندك كود؟</h2><div class="fl"><input id="jc" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="كود الغرفة" placeholder="000000"><button class="it main" data-net="join">ادخل</button></div></div></div>`;

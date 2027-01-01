@@ -27,7 +27,7 @@ function eq(a, b, what) { const x = JSON.stringify(a), y = JSON.stringify(b); if
 function yes(v, what) { if (!v) throw new Error(what); }
 
 /* ---------- local server ---------- */
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.css': 'text/css', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
@@ -358,6 +358,9 @@ const suites = {
     await check('taos: each engine has its own sound, clean and loud enough on a phone speaker', async () => {
       const p = await game(); const r = await p.evaluate(async () => { window.requestAnimationFrame = () => 0; await new Promise((f) => setTimeout(f, 100)); const o = {}; for (const k in Snd.ENG) { const c = new OfflineAudioContext(1, 66150, 22050); Snd.start(c); const R = Math.random; Math.random = () => .5; Snd.engine({ snd: k, rpm: 3000, thr: .8, on: true, speed: 10, boost: 0, sand: 0, road: 0, exh: 0 }); Math.random = R; const b = (await c.startRendering()).getChannelData(0).subarray(22050); let e = 0, h = 0, y = 0, pk = 0; const a = Math.exp(-2 * Math.PI * 350 / 22050); let px = 0; for (const x of b) { y = a * (y + x - px); px = x; e += x * x; h += y * y; pk = Math.max(pk, Math.abs(x)); } const f = Snd.ENG[k].c * 25, g = (w) => { let s = 0, q = 0; b.forEach((x, i) => { s += x * Math.cos(w * i); q += x * Math.sin(w * i); }); return Math.hypot(s, q) / b.length; }, W = 2 * Math.PI / 22050; o[k] = { rms: Math.sqrt(e / b.length), hi: h / e, pk, tone: g(f * W) / g(f * 1.13 * W), sig: [2, 3, 4, 6, 8, 9, 12].map((n) => g(n * 25 * W)) }; } return o; });
       for (const k in r) yes(r[k].rms > .035 && r[k].pk <= 1 && r[k].hi > .06 && r[k].tone > 4, k + ' ' + JSON.stringify(r[k])); const ks = Object.keys(r), av = ks.reduce((q, k) => q + r[k].hi, 0) / ks.length; yes(av > .28, 'too little above 350 Hz for a phone speaker: ' + av.toFixed(2)); for (const a of ks) for (const b of ks) if (a < b) { const n = (v) => v.map((x) => x / Math.hypot(...v)), A = n(r[a].sig), B = n(r[b].sig), d = Math.hypot(...A.map((x, i) => x - B[i])); yes(d > .1, a + ' and ' + b + ' sound alike: ' + d.toFixed(3)); } eq(p.problems, [], 'problems'); await done(p); return ks.length + ' engines, above 350 Hz ' + ks.map((k) => Math.round(r[k].hi * 100) + '%').join(' ');
+    });
+    await check('taos: the short link opens the game and carries a picture for sharing', async () => {
+      const p = await open('taos/?x=1'); await p.waitForURL('**/taos/public/?x=1', { timeout: 5000 }); await p.waitForFunction(() => window.__taos, null, { timeout: 30000 }); for (const f of ['taos/index.html', 'taos/public/index.html']) { const m = read(f).match(/og:image" content="https:\/\/m77mads\.github\.io\/mtm-watch-designer\/([^"]+)"/); yes(m && fs.existsSync(path.join(ROOT, m[1])), f + ' sharing picture'); } eq(p.problems, [], 'problems'); await done(p);
     });
     await check('taos: on an upright phone the picture turns and the wheel still follows the finger', async () => {
       const p = await game({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true }); await p.evaluate(() => __taos.start(150, 90, 1)); const s = await p.locator('#pad').boundingBox(); yes(s.height > s.width, 'steering pad did not turn');
