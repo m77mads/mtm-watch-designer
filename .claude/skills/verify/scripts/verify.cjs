@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Local checks for the Maalik site. Usage:
- *   node .claude/skills/verify/scripts/verify.cjs [--root DIR] [--out DIR] [--only static,pages,studio,designer,nakhla,teardown,taos] [--part 1/3]
+ *   node .claude/skills/verify/scripts/verify.cjs [--root DIR] [--out DIR] [--only static,pages,studio,designer,nakhla,teardown,taos,shoot] [--part 1/3]
  *
  * Safe by construction: serves the working tree on 127.0.0.1 and gives the browser no route to
  * anything else, so the live Meta pixel, WhatsApp and the published site are never contacted.
@@ -310,6 +310,30 @@ const suites = {
       await btn(0); eq(await off(), 1, 'after one step'); await btn(1); eq(await off(), 0, 'after undo');
       await btn(2); eq(await off(), total, 'after taking all off'); yes(await p.locator('.ui .btn').first().isDisabled(), 'next should be disabled'); await btn(2); eq(await off(), 0, 'after refitting');
       await p.screenshot({ path: path.join(OUT, 'teardown.png'), timeout: 60000 }); eq(p.problems, [], 'problems'); await done(p); return total + ' parts';
+    });
+  },
+  async shoot() {
+    const game = (o) => open('shoot/index.html', { viewport: { width: 390, height: 844 }, ...o });
+    const play = (p) => p.evaluate(() => { const t = __shoot; for (let i = 0; i < 9000 && t.X; i++) { if (L.grade(L.needle(t.X.t)) === 2 && t.X.me.wind > 30) t.hit(); t.step(1); } });
+    await check('shoot: rules (race balance, breeding, selling, broken saves) pass their own tests', async () => {
+      const r = require('child_process').spawnSync(process.execPath, ['--test', path.join(ROOT, 'shoot/test/logic.test.js')], { encoding: 'utf8' }); eq(r.status, 0, 'node --test'); return r.stdout.match(/pass \d+/)[0];
+    });
+    await check('shoot: first race pays, opens the next one and survives a reload', async () => {
+      const p = await game(); await p.click('#quest'); await p.click('#start'); await p.click('#whip'); await p.waitForFunction(() => __shoot.X.pre <= 0, null, { timeout: 15000 }); await play(p);
+      yes(await p.isVisible('#again'), 'no result'); const s = await p.evaluate(() => ({ c: __shoot.S.coins, w: __shoot.S.wins[0], t: __shoot.S.tier })); eq(s, { c: 600, w: 1, t: 1 }, 'after the race'); await p.click('#home'); await p.click('#quest'); eq(await p.textContent('#coins'), '700', 'quest reward');
+      await p.reload(); eq(await p.textContent('#coins'), '700', 'coins after reload'); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('shoot: breed, wait, get a calf, train, rename safely', async () => {
+      const p = await game(); await p.click('#bBreed'); await p.click('#doB'); await p.evaluate(() => { __shoot.S.herd.find((c) => c.due).due = Date.now() - 1; __shoot.tick(); }); eq(await p.locator('#herd .cam').count(), 3, 'herd'); yes(/يكبر/.test(await p.textContent('#herd')), 'no growing calf');
+      await p.click('#herd .cam'); const c = await p.evaluate(() => __shoot.S.coins); await p.click('[data-k=speed]'); yes(await p.evaluate((c) => __shoot.S.coins < c && __shoot.S.herd[0].now.speed === 43, c), 'training'); await p.fill('#nm', '<b>x</b>'); await p.click('[data-x]'); eq(await p.locator('#herd b b').count(), 0, 'name became markup'); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('shoot: save code restores the herd, a wrong code changes nothing, a broken save falls back', async () => {
+      const p = await game(); await p.click('#bSave'); const code = await p.inputValue('#code'); await p.fill('#code', 'abc'); await p.click('#paste'); yes(/غلط/.test(await p.textContent('#msg')), 'wrong code accepted'); await p.click('[data-x]');
+      await p.evaluate(() => { __shoot.S.coins = 5; }); await p.click('#bSave'); await p.fill('#code', code); await p.click('#paste'); await p.click('#paste'); eq(await p.textContent('#coins'), '300', 'restored coins');
+      await p.reload(); await p.evaluate(() => localStorage.setItem('shoot-v1', '{"v":1,"coins":9')); await p.reload(); eq(await p.textContent('#coins'), '300', 'coins from the backup'); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('shoot: fits phone, landscape and desktop without sideways scroll', async () => {
+      for (const [w, h] of [[360, 640], [844, 390], [1280, 800]]) { const p = await game({ viewport: { width: w, height: h } }); eq(await p.evaluate(() => document.documentElement.scrollWidth), w, 'width'); const b = await p.locator('#bRace').boundingBox(); yes(b.y + b.height <= h, w + 'x' + h + ': race button is cut'); await p.screenshot({ path: path.join(OUT, `shoot-${w}.png`) }); eq(p.problems, [], 'problems'); await done(p); }
     });
   },
   async taos() {
