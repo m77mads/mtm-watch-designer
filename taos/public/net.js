@@ -19,7 +19,9 @@ const Net = (() => {
   function invited() { if (!want) return; if (!srv) { want = ''; return; } if (me) { const c = want; want = ''; join(c); } g.menu(true, me ? 'crew' : 'me'); }
 
   // ---- الغرفة
+  // آخر رقم بالكود هو الخريطة، فكل اللي بالغرفة على نفس الأرض
   function join(c) {
+    const k = MAPS.keys[+c[5]]; if (!k) { note = 'الكود مو صحيح.'; g.redraw(); return; } if (k !== World.k) { g.map(k, '', '#r-' + c); return; }
     leave(); code = c; tries = 0; note = 'ندخل الغرفة…'; dial(); g.redraw();
   }
   function dial() {
@@ -51,7 +53,7 @@ const Net = (() => {
       const b = p.buf, h = hid.has(p.name); if (!b.length || h) { p.m.root.visible = false; g.tag(p.tag, p.s.p, false); continue; } let i = b.length - 1; while (i > 0 && b[i].t > at) i--; const A = b[i], B = b[i + 1], a = A.a, s = p.s; p.v.set(a[7], a[8], a[9]); qa.set(a[3], a[4], a[5], a[6]);
       if (B && B.t > A.t && A.t <= at) { const k = clamp((at - A.t) / (B.t - A.t), 0, 1), c = B.a, far = Math.hypot(c[0] - a[0], c[2] - a[2]) > 25; s.p.set(a[0] + (c[0] - a[0]) * (far ? 1 : k), a[1] + (c[1] - a[1]) * (far ? 1 : k), a[2] + (c[2] - a[2]) * (far ? 1 : k)); qa.slerp(qb.set(c[3], c[4], c[5], c[6]), k); } else { const e = clamp((at - A.t) / 1000, 0, .35); s.p.set(a[0], a[1], a[2]).addScaledVector(p.v, e); }
       s.q.copy(qa).normalize(); s.steer = a[10]; for (const w of s.wh) { w.len = clamp(a[12], .1, .5); w.rot += a[11] * dt; } p.m.root.visible = show; g.pose(p.m, s); p.m.tail.emissiveIntensity = a[13] ? 2.2 : .2; p.m.head.emissiveIntensity = World.time === 'day' || World.time === 'asr' ? .2 : 3;
-      const sp = p.v.length(); if (show && sp > 4 && Math.random() < .35 && !World.surf(s.p.x, s.p.z)) { const y = World.height(s.p.x, s.p.z); World.puff(s.p.x - p.v.x / sp * 1.5, y + .1, s.p.z - p.v.z / sp * 1.5, p.v.x * .3, 1, p.v.z * .3, .8, 1.5, .35); }
+      const sp = p.v.length(); if (show && sp > 4 && Math.random() < .35 && World.surf(s.p.x, s.p.z) % 4 === 0) { const y = World.height(s.p.x, s.p.z); World.puff(s.p.x - p.v.x / sp * 1.5, y + .1, s.p.z - p.v.z / sp * 1.5, p.v.x * .3, 1, p.v.z * .3, .8, 1.5, .35); }
       const tp = p.tp || (p.tp = new V3()); tp.copy(s.p); tp.y += 2; g.tag(p.tag, tp, show);
     }
   }
@@ -60,7 +62,7 @@ const Net = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), link = () => `${location.origin}/#r-${code}`, offl = '<p>هذي نسخة تجربة، تلعب فيها كضيف وتقدمك محفوظ بجهازك. الحسابات والغرف ما انفتحت للحين.</p>', legal = '<p class="lg"><a href="privacy.html" target="_blank">الخصوصية</a> · <a href="terms.html" target="_blank">الشروط</a> · <a href="delete.html" target="_blank">حذف الحساب</a></p>', msg = () => note ? `<p class="nt" role="status">${esc(note)}</p>` : '';
   function crewHtml() {
     if (!srv) return `<div class="in"><div><h2>الربع</h2>${offl}</div></div>`; if (!me) return `<div class="in"><div><h2>الربع</h2><p>سجّل اسمك أول، وبعدها افتح غرفة وادعُ ربعك.</p><button class="it main" data-net="me">سجّل اسمك</button></div></div>`;
-    if (!code) return `<div class="in"><div><h2>غرفة جديدة</h2>${msg()}<p>لين 8 سيارات. يدخلها بس اللي معه الكود أو الرابط.</p><button class="it main" data-net="open">افتح غرفة</button></div><div><h2>عندك كود؟</h2><div class="fl"><input id="jc" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="كود الغرفة" placeholder="000000"><button class="it main" data-net="join">ادخل</button></div></div></div>`;
+    if (!code) return `<div class="in"><div><h2>غرفة جديدة</h2>${msg()}<p>لين 8 سيارات. يدخلها بس اللي معه الكود أو الرابط، وتكون على ${World.M.ar}.</p><button class="it main" data-net="open">افتح غرفة</button></div><div><h2>عندك كود؟</h2><div class="fl"><input id="jc" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="كود الغرفة" placeholder="000000"><button class="it main" data-net="join">ادخل</button></div></div></div>`;
     return `<div class="in"><div><h2>غرفة <span class="n">${code}</span></h2>${msg()}<button class="it main" data-net="share">ادعُ ربعك</button><button class="it" data-net="races">ابدأ سباق</button><button class="it" data-net="leave">اطلع من الغرفة</button></div><div><h2>بالغرفة ${P.size + 1}</h2><div class="it st"><span>${esc(me.name)}<small>أنت</small></span></div>${[...P.values()].map(p => `<div class="it st"><span>${esc(p.name)}</span><span class="ac"><button data-hide="${p.n}">${hid.has(p.name) ? 'أظهره' : 'أخفه'}</button><button data-rep="${p.n}">بلّغ</button></span></div>${sure === 'rep' + p.n ? `<div class="seg">${WHY.map((w, i) => `<button data-why="${i}" data-who="${p.n}">${w}</button>`).join('')}</div>` : ''}`).join('')}<div class="ph">${PHR.map((t, i) => `<button data-q="${i}">${t}</button>`).join('')}</div></div></div>`;
   }
   function meHtml() {
@@ -73,7 +75,7 @@ const Net = (() => {
     if (d.q) { phrase(+d.q); g.menu(false); return; } if (d.hide) { const p = P.get(+d.hide); if (p) hid.has(p.name) ? hid.delete(p.name) : hid.add(p.name); } if (d.rep) sure = S === 'rep' + d.rep ? '' : 'rep' + d.rep; if (d.why) { const p = P.get(+d.who); if (p) { hid.add(p.name); tell(['rep', p.n, +d.why]); } }
     try {
       switch (d.net) {
-        case 'me': case 'races': g.menu(true, d.net === 'me' ? 'me' : 'race'); return; case 'open': join(String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000)); return;
+        case 'me': case 'races': g.menu(true, d.net === 'me' ? 'me' : 'race'); return; case 'open': join(String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000) + World.M.i); return;
         case 'join': { const c = $('jc').value.replace(/[٠-٩]/g, x => x.charCodeAt(0) - 1632).replace(/\D/g, ''); if (c.length === 6) { join(c); return; } note = 'الكود 6 أرقام.'; break; }
         case 'leave': leave(); break; case 'share': { const o = { title: 'طعوس', text: `تعال نطعّس، كود الغرفة ${code}`, url: link() }; if (navigator.share) { try { await navigator.share(o); } catch { } } else try { await navigator.clipboard.writeText(o.text + '\n' + o.url); note = 'انتسخ الرابط. أرسله لربعك.'; } catch { note = link(); } break; }
         case 'new': if (!$('ok').checked) { note = 'علّم على الموافقة أول.'; break; } take(await call('new', { name: $('nn').value, ok: true })); if (want) { invited(); return; } note = 'تم. تقدمك الحين محفوظ بحسابك.'; break;

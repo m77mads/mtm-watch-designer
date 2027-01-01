@@ -1,6 +1,8 @@
 // السيارات: المجسم، المقصورة، الفيزياء
 'use strict';
 const Car3D = (() => {
+  const GD = World.M.dirt === null ? '194,144,100' : ['>>16', '>>8', ''].map((_, i) => Math.min(255, (World.M.dust >> (16 - i * 8)) & 255)).join();
+  const DIRT = World.M.dirt === null ? '.5,.31,.18' : new THREE.Color(World.M.dirt).toArray().map(v => v.toFixed(3)).join();
   const { sin, cos, abs, PI, min, max, hypot } = Math, T = THREE, V3 = T.Vector3;
   const CG = .87, R = .42;
 
@@ -87,7 +89,7 @@ const Car3D = (() => {
         {vec2 q=vec2(vL.z+vL.x*.7,vL.y);float wd=min(length(vec2(vL.z-uW.x,vL.y-.44)),length(vec2(vL.z-uW.y,vL.y-.44)));
         float n=ns(q*vec2(9.,7.))*.5+ns(q*31.)*.3+ns(q*90.)*.2,low=smoothstep(1.25,.5,vL.y),sp=smoothstep(1.05,.5,wd);
         dA=clamp((low*.75+sp*.5)*(.35+n*1.1)*smoothstep(0.,1.,uD)*1.5+uD*(.1+.3*max(vU,0.))*(.6+n*.6),0.,.9);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.31,.18),dA);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${DIRT}),dA);
         diffuseColor.rgb*=mix(.5,1.,smoothstep(.5,.72,wd))*mix(.6,1.,smoothstep(.44,.74,vL.y))*mix(.7,1.,smoothstep(-.9,-.1,vU));
         // فواصل الأبواب والكبوت والباب الخلفي وغطا البترول. uS: الأبواب، uB: خط الجام، الجام، نص عرض الكبوت، المقدمة
         float g=0.,ax=abs(vL.x);if(abs(vN.x)>.55){float v=wi(vL.y,.585,uB.x);g=max(max(ln(vL.z-uS.x),ln(vL.z-uS.y)),max(ln(vL.z-uS.z),ln(vL.z-uS.w)))*v;g=max(g,ln(vL.y-.585)*wi(vL.z,min(uS.y,min(uS.z,uS.w)),uS.x));
@@ -286,7 +288,7 @@ const Car3D = (() => {
       const arm = new T.Group(); G.add(arm); add([new T.CylinderGeometry(.027, .034, .1, 12).rotateX(PI / 2).translate(0, 0, .05)], skin, arm); add([new T.CylinderGeometry(.047, .068, .5, 14).rotateX(PI / 2).translate(0, 0, .33)], cloth, arm); if (x > 0) add([new T.TorusGeometry(.0335, .008, 6, 18).translate(0, 0, .065)], blk, arm); arms.push({ x, h, arm, e: new V3(DX + x * .2, belt - .34, -.02), a: 0 });
     }
     // الجام والغبار والمساحات
-    const gy = y => wsB + .01 + (wsT - wsB) * (y - belt) / (ry - belt); const dustT = World.tex(512, 256, (c, w, h) => { const r = World.rng(44); for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(190,140,96,${r() * .35})`; c.beginPath(); c.arc(r() * w, r() * h, r() * r() * 7 + .6, 0, 7); c.fill(); } const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(196,146,102,.35)'); g.addColorStop(1, 'rgba(196,146,102,.6)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+    const gy = y => wsB + .01 + (wsT - wsB) * (y - belt) / (ry - belt); const dustT = World.tex(512, 256, (c, w, h) => { const r = World.rng(44); for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${GD},${r() * .35})`; c.beginPath(); c.arc(r() * w, r() * h, r() * r() * 7 + .6, 0, 7); c.fill(); } const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, `rgba(${GD},.35)`); g.addColorStop(1, `rgba(${GD},.6)`); c.fillStyle = g; c.fillRect(0, 0, w, h); });
     const dg = new T.Mesh(quad([wb, belt, gy(belt)], [-wb, belt, gy(belt)], [-wt, ry, gy(ry)], [wt, ry, gy(ry)]), new T.MeshLambertMaterial({ map: dustT, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })); dg.renderOrder = 6; G.add(dg);
     const wp = [.55, -.18].map(x => { const g = new T.Group(); g.position.set(x, belt + .01, gy(belt) + .03); g.rotation.x = -Math.atan2(wsB - wsT, ry - belt); const k = new T.Group(); g.add(k); add([box(.014, .3, .01, 0, .15, .012), box(.02, .5, .014, 0, .36, 0)], blk, k); k.rotation.z = 1.42; G.add(g); return k; });
     const ledL = new T.PointLight(0x2b4dff, 0, 3, 1.4); ledL.position.set(.5, belt - .1, .35); G.add(ledL); const cab = new T.PointLight(0xffe2bd, .25, 2.5, 1.5); cab.position.set(0, ry - .1, .1); G.add(cab);
@@ -345,17 +347,17 @@ const Car3D = (() => {
       if (this.on && clutch) { let T0 = this.rpm > RED - 60 ? 0 : this.torque(this.rpm) * thr * (this.tune.turbo ? .72 + .28 * this.boost : 1); if (wr > 1000) T0 -= (1 - thr) * (30 + wr * .011); drv = T0 * ratio * PULL; if (wr > RED) drv = -Math.sign(om) * 1500; this.hp = T0 * this.rpm / 7127; } else this.hp = 0;
       if (this.auto && cont0 > 1 && this.gear > 0 && this.shift <= 0 && this.on) { this.tc -= dt; const upR = 2500 + thr * 3000, dn = 1350 + thr * 1500; if (this.tc <= 0) { if (wr > upR && this.gear < 5 && !(abs(vf) < .55 * abs(om) * R && this.gear >= 2)) { this.gear++; this.shift = .1; this.tc = .4; this.ev = 'up'; } else if (wr < dn && this.gear > 1) { this.gear--; this.shift = .09; this.tc = .4; } } }
       // العجلات
-      let cont = 0, slipM = 0, roadN = 0; for (const w of this.wh) w.pl = w.len; const per = drv / nd;
+      const E = World.env; let cont = 0, slipM = 0, roadN = 0, iceN = 0, mudN = 0; for (const w of this.wh) w.pl = w.len; const per = drv / nd;
       for (let i = 0; i < 4; i++) {
-        const w = this.wh[i], r = t[5].set(w.x, -.11, w.z).applyQuaternion(this.q), P = t[6].copy(this.p).add(r), gy = World.height(P.x, P.z), n = World.normal(P.x, P.z, t[7]); const sf = World.surf(P.x, P.z), road = sf > 0; w.road = road; w.sf = sf;
+        const w = this.wh[i], r = t[5].set(w.x, -.11, w.z).applyQuaternion(this.q), P = t[6].copy(this.p).add(r), gy = World.height(P.x, P.z), n = World.normal(P.x, P.z, t[7]); const sf = World.surf(P.x, P.z, gy), road = sf > 0 && sf < 4; w.road = road; w.sf = sf;
         const d = (P.y - gy) * n.y, c = up.dot(n); let len = c > .25 ? d / c - R + (road ? 0 : this.sink * .26) : 9; w.c = len < .5; const pl = w.len; w.len = World.clamp(len, .1, .5); let fx = 0;
         let brake = inp.brake * (w.f ? 3100 : 1500) * (w.ab ? .1 : 1) + (w.f ? 0 : inp.hand * 5200);
         if (w.c) {
-          cont++; if (road) roadN++; const comp = .5 - len, vr = (w.len - pl) / dt, k = this.tune.spring * m * 9.81 / 4 / .16; let N = comp * k - World.clamp(vr, -4, 4) * 2 * .42 * Math.sqrt(k * m / 4); if (comp > .36) N += (comp - .36) * k * 5; const o = this.wh[i ^ 1]; N += (o.pl - w.pl) * k * .38; N = World.clamp(N, 0, m * 30); w.N = N;
+          cont++; if (road) roadN++; if (sf === 3) iceN++; else if (sf === 4) mudN++; const comp = .5 - len, vr = (w.len - pl) / dt, k = this.tune.spring * m * 9.81 / 4 / .16; let N = comp * k - World.clamp(vr, -4, 4) * 2 * .42 * Math.sqrt(k * m / 4); if (comp > .36) N += (comp - .36) * k * 5; const o = this.wh[i ^ 1]; N += (o.pl - w.pl) * k * .38; N = World.clamp(N, 0, m * 30); w.N = N;
           const rc = t[8].copy(r).addScaledVector(up, -(w.len + R)), vc = t[9].copy(this.w).cross(rc).add(this.v);
           const f = t[10].copy(fwd); if (w.f) f.applyAxisAngle(up, this.steer); f.addScaledVector(n, -f.dot(n)).normalize(); const l = t[11].copy(n).cross(f);
-          const vl = vc.dot(f), vs = vc.dot(l), mu = sf === 1 ? 1 : sf === 2 ? .8 + .22 * (1 - soft) : this.plank > 0 ? 1.1 : muS, s0 = road ? .7 : 1.6, a = (w.om * R - vl) / s0, b = -vs / (max(abs(vl), 2.5) * (road ? .1 : .14)), mg = hypot(a, b) + 1e-6, th = Math.tanh(mg), FF = mu * N * th; fx = FF * a / mg * 1.1; const fy = FF * b / mg * 1.34;
-          const rr = sf === 2 ? .035 : this.plank > 0 ? .05 : road ? .013 + .0006 * max(0, 25 - this.psi) : .045 + .075 * soft + this.sink * (.16 + .5 * soft), fr = -N * rr * Math.tanh(vl / .35); w.sl = w.om * R - vl; w.ab = road && abs(vl) > 2.5 && inp.hand < .1 && w.sl * Math.sign(vl) < (w.f ? -.08 : -.035) * abs(vl); slipM += abs(w.sl);
+          const vl = vc.dot(f), vs = vc.dot(l), mu = sf === 1 ? E.road : sf === 3 ? E.ice * sg : sf === 2 ? .8 + .22 * (1 - soft) : this.plank > 0 ? 1.1 : muS * (sf === 4 ? E.mud : E.grip), s0 = road ? .7 : 1.6, a = (w.om * R - vl) / s0, b = -vs / (max(abs(vl), 2.5) * (road ? .1 : .14)), mg = hypot(a, b) + 1e-6, th = Math.tanh(mg), FF = mu * N * th; fx = FF * a / mg * 1.1; const fy = FF * b / mg * 1.34;
+          const rr = sf === 2 ? .035 : this.plank > 0 ? .05 : road ? .013 + .0006 * max(0, 25 - this.psi) : .045 * E.rr + .075 * soft * E.rr * (sf === 4 ? 1.5 : 1) + (sf === 4 ? .055 * E.deep : 0) + this.sink * (.16 + .5 * soft), fr = -N * rr * Math.tanh(vl / .35); w.sl = w.om * R - vl; w.ab = road && abs(vl) > 2.5 && inp.hand < .1 && w.sl * Math.sign(vl) < (w.f ? -.08 : -.035) * abs(vl); slipM += abs(w.sl);
           const fo = t[12].copy(n).multiplyScalar(N).addScaledVector(f, fx + fr); F.add(fo); TQ.add(t[13].copy(rc).cross(fo)); fo.copy(l).multiplyScalar(fy); F.add(fo); rc.addScaledVector(up, .34); TQ.add(t[13].copy(rc).cross(fo));
           w.cx = P.x - up.x * (w.len + R); w.cz = P.z - up.z * (w.len + R); const I = 3.2 + (awd || !w.f ? min(ratio * ratio * .012, 14) : 0), sl = mu * N * R * R / (s0 * I) * (1 - th * th + .05); let T1 = (awd || !w.f ? per : 0) - fx * R; w.om += dt * T1 / I / (1 + dt * sl);
         } else { w.N = 0; w.sl = 0; const I = 3.2 + 6; w.om += dt * (awd || !w.f ? per : 0) / I; w.om *= 1 - .3 * dt; }
@@ -363,23 +365,25 @@ const Car3D = (() => {
       }
       // قفل الدفرنس
       const lk = (a, b, k) => { const A = this.wh[a], B = this.wh[b], e = (A.om + B.om) / 2; A.om += (e - A.om) * k; B.om += (e - B.om) * k; }; const kd = this.drive === '4L' ? .5 : .12; lk(2, 3, kd); if (awd) { lk(0, 1, kd); const fA = (this.wh[0].om + this.wh[1].om) / 2, rA = (this.wh[2].om + this.wh[3].om) / 2, e = (rA - fA) * .2; this.wh[0].om += e; this.wh[1].om += e; this.wh[2].om -= e; this.wh[3].om -= e; }
-      this.slip = slipM / 4; this.cont = cont; this.road = roadN > 1;
+      this.slip = slipM / 4; this.cont = cont; this.road = roadN > 1; this.ice = iceN > 1; this.wet = mudN > 0;
       // التغريز
-      if (this.plank > 0) { this.plank -= dt; this.sink = max(0, this.sink - dt * .22); } else if (!this.road && cont > 1) { const sp = World.clamp(this.slip - 1.5, 0, 9), slow = World.clamp(1 - spd / 3.2, 0, 1); this.sink += dt * sp * slow * (.004 + .058 * soft * soft ** .5); this.sink -= dt * World.clamp(spd - 1.2, 0, 8) * .09; } else this.sink -= dt; this.sink = World.clamp(this.sink, 0, 1);
+      if (this.plank > 0) { this.plank -= dt; this.sink = max(0, this.sink - dt * .22); } else if (!this.road && cont > 1) { const sp = World.clamp(this.slip - 1.5, 0, 9), slow = World.clamp(1 - spd / 3.2, 0, 1); this.sink += dt * sp * slow * (.004 + .058 * soft * soft ** .5) * (mudN > 1 ? E.sink + E.deep * .5 : E.sink); this.sink -= dt * World.clamp(spd - 1.2, 0, 8) * .09; } else this.sink -= dt; this.sink = World.clamp(this.sink, 0, 1);
       // تفشيش الهوا يوسّع الكفر ويرفعه من الحفرة
       if (this.sink > 0 && !this.road) this.sink = max(0, this.sink - dt * (this.psi > this.psiT ? .09 : 0) - dt * max(0, .6 - soft) * .55 * (awd ? 1 : .55));
       // حبل أو ونش: قوة من برا على نقطة السحب
       if (this.pull) { const r = t[5].set(0, -.15, this.pull.z).applyQuaternion(this.q); F.add(this.pull.f); TQ.add(t[13].copy(r).cross(this.pull.f).multiplyScalar(.5)); this.sink = max(0, this.sink - dt * this.pull.f.length() / 1.1e5); }
       // الهوا والاصطدام بالأرض
       F.addScaledVector(this.v, -1.05 * spd); this.hit = 0;
+      // الماي يوقف السيارة كل ما غزر
+      this.wade = 0; if (World.W > -1e8 && !World.M.ice && this.p.y < World.W + 1.4 && cont) { const dp = World.W - World.height(this.p.x, this.p.z); if (dp > .04) { this.wade = dp; F.addScaledVector(this.v, -m * dp * (.4 + .11 * spd)); } }
       if (World.rocky(this.p.x, this.p.z) > 0) for (const k of World.rocks) { const dx = this.p.x - k[0], dz = this.p.z - k[2]; if (dx * dx + dz * dz > 20) continue; for (const o of [1.3, 0, -1.3]) { const c = t[5].set(0, -.05, o).applyQuaternion(this.q), e = t[6].copy(this.p).add(c); e.x -= k[0]; e.y -= k[1]; e.z -= k[2]; const l = e.length() || .01, pn = k[3] + .85 - l; if (pn > 0) { e.multiplyScalar(1 / l); const vn = t[9].copy(this.w).cross(c).add(this.v).dot(e), N = World.clamp(pn * 90000 - vn * 9000, 0, 9e4); if (-vn > this.hit) this.hit = -vn; const fo = t[12].copy(e).multiplyScalar(N); F.add(fo); TQ.add(t[13].copy(c).cross(fo)); } } }
       for (const h of this.hull) { const r = t[5].set(h[0], h[1] + (this.sink * .18 * (h[1] < 0)), h[2]).applyQuaternion(this.q), P = t[6].copy(this.p).add(r), dp = World.height(P.x, P.z) - P.y; if (dp > 0) { const n = World.normal(P.x, P.z, t[7]), vc = t[9].copy(this.w).cross(r).add(this.v), vn = vc.dot(n), N = World.clamp(dp * 95000 - vn * 7000, 0, 90000); if (-vn > this.hit) this.hit = -vn; const tv = t[10].copy(vc).addScaledVector(n, -vn), tl = tv.length(); const fo = t[12].copy(n).multiplyScalar(N).addScaledVector(tv, tl > .01 ? -.42 * N * Math.tanh(tl / .4) / tl : 0); F.add(fo); TQ.add(t[13].copy(r).cross(fo)); } }
       const av = t[2].copy(F).multiplyScalar(1 / m); this.v.addScaledVector(av, dt); const iq = Phys.q.copy(this.q).invert(), tl = TQ.applyQuaternion(iq); tl.set(tl.x / this.I.x, tl.y / this.I.y, tl.z / this.I.z).applyQuaternion(this.q); this.w.addScaledVector(tl, dt).multiplyScalar(1 - .55 * dt);
       if (cont < 3 && up.y > -.2) { const n = World.normal(this.p.x, this.p.z, t[7]); n.y += .6; n.normalize(); t[13].copy(up).cross(n); this.w.addScaledVector(t[13], (4 - cont) * 1.5 * dt); this.w.multiplyScalar(1 - (4 - cont) * .45 * dt); }
       // ثبات بالشارع: إذا لفت أكثر من الدركسون ترجع، إلا مع الهاندبريك
-      if (this.road && cont > 2 && inp.hand < .1 && vf > 8) { const lim = 13 / vf, want = World.clamp(vf * Math.tan(this.steer) / (this.wh[0].z - this.wh[2].z), -lim, lim), e = this.w.dot(up) - want; if (abs(e) > .015) this.w.addScaledVector(up, -(e - Math.sign(e) * .015) * min(1, 9 * dt)); }
+      if (this.road && !this.ice && cont > 2 && inp.hand < .1 && vf > 8) { const lim = 13 * E.road / vf, want = World.clamp(vf * Math.tan(this.steer) / (this.wh[0].z - this.wh[2].z), -lim, lim), e = this.w.dot(up) - want; if (abs(e) > .015) this.w.addScaledVector(up, -(e - Math.sign(e) * .015) * min(1, 9 * dt)); }
       // على الرمل: السيارة تطيع السكان أسرع بدون ما تفر
-      if (!this.road && cont > 2 && inp.hand < .1 && vf > 2.5 && abs(this.steer) > .02) { const lim = 11 / vf, want = World.clamp(vf * Math.tan(this.steer) / (this.wh[0].z - this.wh[2].z), -lim, lim), e = want - this.w.dot(up); if (e * want > 0) this.w.addScaledVector(up, e * min(1, 5 * dt)); }
+      if (!this.road && cont > 2 && inp.hand < .1 && vf > 2.5 && abs(this.steer) > .02) { const lim = 11 * E.grip / vf, want = World.clamp(vf * Math.tan(this.steer) / (this.wh[0].z - this.wh[2].z), -lim, lim), e = want - this.w.dot(up); if (e * want > 0) this.w.addScaledVector(up, e * min(1, 5 * E.turn * dt)); }
       const W = this.w.length(); if (W > 7) this.w.multiplyScalar(7 / W);
       if (cont > 2 && spd < .35 && inp.gas < .05 && (inp.brake > .2 || inp.hand > .2)) { this.v.multiplyScalar(1 - min(1, 10 * dt)); this.w.multiplyScalar(1 - min(1, 6 * dt)); }
       this.p.addScaledVector(this.v, dt); if (W > 1e-6) this.q.premultiply(Phys.q.setFromAxisAngle(t[5].copy(this.w).normalize(), min(W, 7) * dt)).normalize();

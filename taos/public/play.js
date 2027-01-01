@@ -8,6 +8,8 @@ const Play = (() => {
     trail: { ar: 'درب الجبل', note: 'طريق ضيق يلف على جبل الريم لين القمة', pay: 30000, r: 11, v: 15, path: [], every: 9 },
     climb: { ar: 'تحدي الطلعة', note: 'طلعة وحدة لقمة طعس الذيب، الأسرع يفوز', pay: 22000, r: 15, v: 24, path: [[-505, -386], [-592, -453], [-680, -520]] },
   };
+  // باقي الخرايط نفس السباقات على تلالها
+  const WM = World.M, rid = t => WM.key === 'desert' ? t : WM.key + '.' + t; if (WM.paths) { for (const k in WM.paths) World.keepClear(TRACKS[k].path = WM.paths[k]); const [a, , c, d, , m] = PEAKS; TRACKS.sand.ar = WM.race; TRACKS.dunes.ar = WM.over; TRACKS.sand.note = 'لفة كاملة حول ' + a.name; TRACKS.dunes.note = `فوق ${a.name}، وبعدها ${c.name}`; TRACKS.trail.note = `طريق ضيق يلف على ${m.name} لين القمة`; TRACKS.climb.note = `طلعة وحدة إلى ${d.name}، الأسرع يفوز`; }
   for (let u = -.015; u < MT.N; u += 14 / (2 * PI * max(30, MT.R - (MT.R - MT.T) * u / MT.N))) TRACKS.trail.path.push(mtPoint(u)); TRACKS.trail.path.push(mtPoint(MT.N), [MT.x - 12, MT.z - 4], [MT.x, MT.z]); for (const k in TRACKS) World.keepClear(TRACKS[k].path);
   let rest = false, g, gate, beam, rope, stake, boards, gTag, race = null, tool = null, rockD = 0, rockT = 0, wasStuck = false;
   const v1 = new V3(), v2 = new V3(), v3 = new V3(), UP = new V3(0, 1, 0);
@@ -21,7 +23,7 @@ const Play = (() => {
     stake = new T.Mesh(new T.CylinderGeometry(.05, .02, 1.5, 6), dark); stake.visible = false; boards = new T.Group(); for (let i = 0; i < 2; i++) { const b = new T.Mesh(new T.BoxGeometry(.34, .04, 1.9), new T.MeshStandardMaterial({ color: 0xd9692a, roughness: .7 })); b.castShadow = true; boards.add(b); } boards.visible = false;
     g.scene.add(gate, rope, stake, boards); gTag = g.mkTag('النقطة', 'pk'); g.tag(gTag, v1, false);
     $('rX').onclick = () => { stop(); g.say('وقفنا السباق', '', 1400); }; $('rB').onclick = back;
-    $('dig').onclick = dig; $('tAir').onclick = () => { g.air(12); g.say('12 psi', 'التاير المرخي يفرش على الرمل. عط بترول خفيف', 3200); }; $('tBrd').onclick = plank; $('tWin').onclick = winch; $('tTow').onclick = tow; $('tOff').onclick = drop;
+    $('dig').onclick = dig; $('tAir').onclick = () => { g.air(12); g.say('12 psi', 'التاير المرخي يفرش على ' + WM.soil + '. عط بترول خفيف', 3200); }; $('tBrd').onclick = plank; $('tWin').onclick = winch; $('tTow').onclick = tow; $('tOff').onclick = drop;
   }
 
   // ---- السباق
@@ -41,9 +43,9 @@ const Play = (() => {
   const prog = (r, i, p) => i * 1000 - hypot(r.tr.path[i][0] - p.x, r.tr.path[i][1] - p.z);
   function place() { let n = 1; const me = race.done ? 1e9 : prog(race, race.cp, g.phys.p); if (race.vs) for (const [b, s] of race.bots) if (s.fin || prog(race, nextCp(race, s.i), b.p.p) > me) n++; if (race.online) for (const q of Net.players()) if (race.out.some(o => o.n === q.n)) n++; return n; }
   function finish() {
-    const r = race; r.done = true; const el = r.el, n = place(), tr = r.tr, S = g.S, was = S.rt[r.t], rec = !was || el < was; r.mine = el; gate.visible = false; if (rec) S.rt[r.t] = round(el * 100) / 100;
-    if (r.t === 'daily') { r.day = Life.done(el); delete S.rt.daily; g.pay(r.day.prize); r.prize = r.day.prize; r.place = 1; r.top = null; results(); return; } const win = r.vs && n === 1, prize = round(tr.pay * (r.vs || r.online ? [1, .6, .4, .25][min(n, 4) - 1] : rec ? .5 : .2) / 100) * 100; g.pay(prize); r.prize = prize; r.place = n; if (!r.online) r.out.push({ me: 1, name: 'أنت', s: el }); else Net.fin(r.t); r.out.sort((a, b) => a.s - b.s); r.top = null; results();
-    Net.score(r.t, round(el * 1000), win).then(l => { if (race === r) { r.top = l; results(); } });
+    const r = race; r.done = true; const el = r.el, n = place(), tr = r.tr, S = g.S, was = S.rt[rid(r.t)], rec = !was || el < was; r.mine = el; gate.visible = false; if (rec && r.t !== 'daily') S.rt[rid(r.t)] = round(el * 100) / 100;
+    if (r.t === 'daily') { r.day = Life.done(el); g.pay(r.day.prize); r.prize = r.day.prize; r.place = 1; r.top = null; results(); return; } const win = r.vs && n === 1, prize = round(tr.pay * (r.vs || r.online ? [1, .6, .4, .25][min(n, 4) - 1] : rec ? .5 : .2) / 100) * 100; g.pay(prize); r.prize = prize; r.place = n; if (!r.online) r.out.push({ me: 1, name: 'أنت', s: el }); else Net.fin(r.t); r.out.sort((a, b) => a.s - b.s); r.top = null; results();
+    Net.score(rid(r.t), round(el * 1000), win).then(l => { if (race === r) { r.top = l; results(); } });
   }
   function results() {
     const r = race; if (!r || !r.done) return; const e = $('res'); if (e.hidden) $('msg').classList.remove('v'); e.hidden = false; $('rc').hidden = true; const row = (a, b, me) => { const d = document.createElement('div'); d.className = 'rw' + (me ? ' me' : ''); const x = document.createElement('span'), y = document.createElement('span'); x.textContent = a; y.textContent = b; y.className = 'n'; d.append(x, y); return d; };
@@ -78,7 +80,7 @@ const Play = (() => {
   function line(a, b) { const l = a.distanceTo(b); rope.visible = true; rope.position.copy(a).add(b).multiplyScalar(.5); rope.scale.set(1, l, 1); rope.quaternion.setFromUnitVectors(UP, v3.copy(b).sub(a).multiplyScalar(1 / l)); }
   function winch() {
     drop(); rest = false; const P = g.phys, a = World.anchor(P.p.x, P.p.z, g.fwd.x, g.fwd.z), h = new V3(); if (a) h.set(a[0], a[1] + .7, a[2]); else { const x = P.p.x + g.fwd.x * 24, z = P.p.z + g.fwd.z * 24; h.set(x, World.height(x, z) + .5, z); stake.position.copy(h); stake.rotation.set(-g.fwd.z * .4, 0, g.fwd.x * .4); stake.visible = true; }
-    P.pull = { f: new V3(), z: 2.3 }; tool = { k: 'winch', h, t: 16, x0: P.p.clone() }; $('tOff').hidden = false; g.say('الونش يسحب', a ? (a[3] ? 'ربطناه بالصخرة' : 'ربطناه بالشجرة') : 'ما فيه شجرة قريبة، دقينا وتد بالرمل', 3000);
+    P.pull = { f: new V3(), z: 2.3 }; tool = { k: 'winch', h, t: 16, x0: P.p.clone() }; $('tOff').hidden = false; g.say('الونش يسحب', a ? (a[3] ? 'ربطناه بالصخرة' : 'ربطناه بالشجرة') : 'ما فيه شجرة قريبة، دقينا وتد بالأرض', 3000);
   }
   function tow() {
     drop(); const P = g.phys, f = Net.near(P.p, 30); if (f) { P.pull = { f: new V3(), z: 2.3 }; tool = { k: 'friend', f, t: 60, x0: P.p.clone() }; $('tOff').hidden = false; g.say(`ربطنا السلب بسيارة ${f.name}`, 'قول له يمشي قدام شوي شوي', 3500); Net.phrase(1); return; }
@@ -93,14 +95,14 @@ const Play = (() => {
     P.pull.f.copy(dir).multiplyScalar(F); if (o.b) { o.w -= dt; o.b.p.sink = 0; o.b.p.pull = { f: P.pull.f.clone().multiplyScalar(-.45), z: -2.4 }; } line(a, b);
     if (o.t <= 0 || d > 42 || (o.k === 'winch' ? d < 5 || (moved > 7 && P.sink < .05) : moved > 11 && P.sink < .05)) { const ok = P.sink < .2; rest = o.k === 'winch'; drop(); if (ok) g.say('طلعت', o.b ? `كفو ${o.b.n}` : 'خفيف على البترول'); }
   }
-  // هز السيارة: قدام وورا بسرعة يفك الرمل
+  // هز السيارة: قدام وورا بسرعة يفك السيارة
   function rock(dt) { const P = g.phys, i = g.inp, d = i.gas > .35 && abs(P.gear) ? Math.sign(P.gear) : 0; rockT += dt; if (d && d !== rockD) { if (rockD && rockT < 2.4 && P.sink > .1 && P.v.length() < 3) { P.sink = max(0, P.sink - .1); dust(1); } rockD = d; rockT = 0; } }
   function tick(dt) { const P = g.phys; if (race) raceTick(dt); toolTick(dt); rock(dt); const s = P.sink > .55 && P.v.length() < 1.2 && !tool, show = s || (wasStuck && P.sink > .15 && P.v.length() < 2 && !tool && P.plank <= 0); if (show !== wasStuck) { wasStuck = show; $('rec').hidden = $('dig').hidden = !show; g.stage.classList.toggle('stuck', show); if (s) { $('air').hidden = true; g.say('غرّزت', 'اختر حل، أو هزها: قدام وورا ورا بعض', 4200); } } }
   function botTool(b, dt) { if (!tool || tool.b !== b) return false; const p = b.p, f = v1.set(0, 0, 1).applyQuaternion(p.q); let e = tool.y - Math.atan2(f.x, f.z); e = Math.atan2(sin(e), cos(e)); b.i.steer = clamp(e * 1.5, -1, 1); b.i.hand = 0; b.i.brake = tool.w > 0 ? 1 : 0; b.i.gas = tool.w > 0 ? 0 : clamp((3.4 - p.vf) * .7, 0, 1); return true; }
   // نعدلها شوي شوي بدل ما تنط فجأة
   let up = null; function right() { const P = g.phys; if (up) return; drop(); const n = World.normal(P.p.x, P.p.z, new V3()), y = Math.atan2(g.fwd.x, g.fwd.z); up = { t: 0, a: P.q.clone(), b: new T.Quaternion().setFromUnitVectors(UP, n).multiply(new T.Quaternion().setFromAxisAngle(UP, y)), x: P.p.x, z: P.p.z, y: P.p.y }; Snd.hiss(); }
   function righting(dt) { if (!up) return false; const P = g.phys; up.t = min(1, up.t + dt / 1.5); const k = up.t * up.t * (3 - 2 * up.t); P.q.slerpQuaternions(up.a, up.b, k); P.p.set(up.x, max(up.y + (World.height(up.x, up.z) + .95 - up.y) * k, World.height(up.x, up.z) + .7) + sin(k * PI) * .5, up.z); P.v.set(0, 0, 0); P.w.set(0, 0, 0); if (up.t >= 1) { up = null; P.gear = 1; P.sink = 0; } return true; }
-  const html = () => `<div class="in"><div><h2>السباقات</h2>${Life.html()}${Object.entries(TRACKS).filter(e => e[0] !== 'daily').map(([k, t]) => `<button class="it" data-race="${k}"><span>${t.ar}<small>${t.note}${g.S.rt[k] ? ` · أفضل وقت ${time(g.S.rt[k])}` : ''}</small></span><span class="n">${g.fmt(t.pay)}</span></button>`).join('')}</div><div><h2>${Net.on ? 'سباق مع ربعك' : 'ضد مين؟'}</h2>${Net.on ? '<p>اضغط السباق ويبدأ عند كل اللي بالغرفة بنفس الوقت.</p>' : `<div class="seg" data-n="vs">${[['1', 'الشلة'], ['0', 'ضد الوقت']].map(([k, t]) => `<button data-k="${k}" class="${(g.S.vs !== 0) === (k === '1') ? 'on' : ''}">${t}</button>`).join('')}</div><p>الأول ياخذ الجايزة كاملة. وإذا تبي تسابق ربعك، افتح غرفة من «الربع».</p>`}</div></div>`;
+  const html = () => `<div class="in"><div><h2>السباقات</h2>${Life.html()}${Object.entries(TRACKS).filter(e => e[0] !== 'daily').map(([k, t]) => `<button class="it" data-race="${k}"><span>${t.ar}<small>${t.note}${g.S.rt[rid(k)] ? ` · أفضل وقت ${time(g.S.rt[rid(k)])}` : ''}</small></span><span class="n">${g.fmt(t.pay)}</span></button>`).join('')}</div><div><h2>${Net.on ? 'سباق مع ربعك' : 'ضد مين؟'}</h2>${Net.on ? '<p>اضغط السباق ويبدأ عند كل اللي بالغرفة بنفس الوقت.</p>' : `<div class="seg" data-n="vs">${[['1', 'الشلة'], ['0', 'ضد الوقت']].map(([k, t]) => `<button data-k="${k}" class="${(g.S.vs !== 0) === (k === '1') ? 'on' : ''}">${t}</button>`).join('')}</div><p>الأول ياخذ الجايزة كاملة. وإذا تبي تسابق ربعك، افتح غرفة من «الربع».</p>`}</div></div>`;
   function click(d) { if (d.life) return Life.click(d); if (d.race) { if (Net.on) { Net.race(d.race); g.menu(false); } else g.go(() => begin(d.race, g.S.vs !== 0)); return true; } return false; }
   return { init, tick, begin, stop, drop, right, righting, html, click, friendFin, TRACKS, time, bot: (b, dt) => botTool(b, dt) || botDrive(b, dt), get race() { return race; }, get hold() { return !!race && (race.go > 0 || (race.done && !$('res').hidden)); }, resting(gas) { if (gas > .1) rest = false; return rest; }, get tool() { return tool; }, close() { $('res').hidden = true; stop(); } };
 })();
