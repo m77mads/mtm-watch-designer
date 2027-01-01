@@ -161,7 +161,7 @@ const World = (() => {
       }` });
     skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 20), skyMat); skyMesh.frustumCulled = false; skyMesh.renderOrder = -10; scene.add(skyMesh);
     sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 10, far: 420 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = .06;
+    Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 10, far: 420 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = .045;
     hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1); scene.add(sun, sun.target, hemi);
   }
   let cur = 'day';
@@ -304,19 +304,29 @@ const World = (() => {
   }
 
   // ---- الغبار
-  const DN = 700; let dust, dH = 0; const dv = new Float32Array(DN * 3), dl = new Float32Array(DN), dm = new Float32Array(DN), ds = new Float32Array(DN);
+  // سحابة الغبار من رسمة وحدة تلف وتذوب، والشمس تنوّرها من جهتها. وحبيبات الرمل لحالها ثقيلة وتنزل بسرعة
+  const DN = 620, GN = 640; let dust, grit, dH = 0, gH = 0; const dv = new Float32Array(DN * 3), dl = new Float32Array(DN), dm = new Float32Array(DN), ds = new Float32Array(DN), gv = new Float32Array(GN * 3), gl = new Float32Array(GN), gy = new Float32Array(GN), SV = new THREE.Vector3();
+  const pts = (n, o) => { const g = new THREE.BufferGeometry(); for (const k in o) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * o[k]), o[k])); return g; };
   function initDust() {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DN * 3), 3)); g.setAttribute('s', new THREE.BufferAttribute(new Float32Array(DN), 1)); g.setAttribute('a', new THREE.BufferAttribute(new Float32Array(DN), 1));
-    dust = new THREE.Points(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(0xdcae84) }, k: { value: 800 }, lum: { value: 1 } },
-      vertexShader: 'attribute float s;attribute float a;varying float A;uniform float k;void main(){vec4 m=modelViewMatrix*vec4(position,1.);A=a*smoothstep(.6,3.5,-m.z);gl_Position=projectionMatrix*m;gl_PointSize=min(s*k/max(-m.z,.1),420.);}',
-      fragmentShader: 'varying float A;uniform vec3 c;uniform float lum;void main(){vec2 p=gl_PointCoord-.5;float r=length(p)*2.;float f=smoothstep(1.,.05,r);gl_FragColor=vec4(c*lum*(1.05-p.y*.5),f*A);if(gl_FragColor.a<.003)discard;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); dust.frustumCulled = false; dust.renderOrder = 5; scene.add(dust);
+    const cloud = tex(128, 128, (c, w, h) => { const r = rng(5), im = c.createImageData(w, h), L = [5, 10, 21, 43].map(n => ({ n, v: Float32Array.from({ length: (n + 2) ** 2 }, () => r()) })); const at = (l, x, y) => { const X = x * l.n, Y = y * l.n, i = floor(X), j = floor(Y), f = X - i, g = Y - j, F = f * f * (3 - 2 * f), G = g * g * (3 - 2 * g), q = (a, b) => l.v[(j + b) * (l.n + 2) + i + a]; return lerp(lerp(q(0, 0), q(1, 0), F), lerp(q(0, 1), q(1, 1), F), G); }; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / w, v = y / h, d = hypot(u - .5, v - .5) * 2, n = at(L[0], u, v) * .26 + at(L[1], u, v) * .34 + at(L[2], u, v) * .25 + at(L[3], u, v) * .15, e = clamp((1 - d) * 1.3 - .1 + (n - .5) * 1.3 * (1 - d * .5), 0, 1) * clamp((1 - d) * 5, 0, 1), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = e * 255; im.data[i + 3] = 255; } c.putImageData(im, 0, 0); });
+    const un = { c: { value: new THREE.Color(0xdba273) }, k: { value: 800 }, lum: { value: 1 }, sv: { value: SV }, mx: { value: 420 }, m: { value: cloud } };
+    dust = new THREE.Points(pts(DN, { position: 3, s: 1, a: 1, e: 2 }), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: un,
+      vertexShader: 'attribute float s;attribute float a;attribute vec2 e;varying float A,E;varying mat2 O;uniform float k,mx;void main(){vec4 m=modelViewMatrix*vec4(position,1.);A=a*smoothstep(.6,3.5,-m.z);E=e.y;float r=e.x*6.283+e.y*(e.x-.5)*2.5;O=mat2(cos(r),-sin(r),sin(r),cos(r));gl_Position=projectionMatrix*m;gl_PointSize=min(s*k/max(-m.z,.1),mx);if(a<=0.)gl_Position=vec4(2.,2.,2.,1.);}',
+      fragmentShader: 'varying float A,E;varying mat2 O;uniform vec3 c,sv;uniform float lum;uniform sampler2D m;void main(){vec2 p=gl_PointCoord-.5;float d=texture2D(m,O*p+.5).r,f=smoothstep(E*.22,E*.22+.95,d)*1.35;if(f*A<.004)discard;vec3 n=vec3(p.x*2.,-p.y*2.,.75);float l=.62+.42*max(dot(normalize(n+(d-.5)*.6),sv),0.)+.12*d;gl_FragColor=vec4(c*lum*l,f*A);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); dust.frustumCulled = false; dust.renderOrder = 5; scene.add(dust);
+    grit = new THREE.Points(pts(GN, { position: 3, s: 1, a: 1 }), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(0xd99a63) }, k: un.k, lum: un.lum },
+      vertexShader: 'attribute float s;attribute float a;varying float A;uniform float k;void main(){vec4 m=modelViewMatrix*vec4(position,1.);A=a;gl_Position=projectionMatrix*m;gl_PointSize=clamp(s*k/max(-m.z,.1),2.,14.);if(a<=0.)gl_Position=vec4(2.,2.,2.,1.);}',
+      fragmentShader: 'varying float A;uniform vec3 c;uniform float lum;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(c*lum*(1.15-gl_PointCoord.y*.5),A*smoothstep(.5,.25,r));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); grit.frustumCulled = false; grit.renderOrder = 4; scene.add(grit);
   }
-  function puff(x, y, z, vx, vy, vz, size, life, al) { const i = dH; dH = (dH + 1) % DN; dust.geometry.attributes.position.setXYZ(i, x, y, z); dv.set([vx, vy, vz], i * 3); dl[i] = dm[i] = life; ds[i] = size; dust.geometry.attributes.a.array[i] = al; dv[i * 3] += (Math.random() - .5); dust.userData[i] = al; }
+  function puff(x, y, z, vx, vy, vz, size, life, al) { const i = dH, g = dust.geometry.attributes; dH = (dH + 1) % DN; g.position.setXYZ(i, x, y, z); g.e.array[i * 2] = Math.random(); dv.set([vx + Math.random() - .5, vy, vz], i * 3); dl[i] = dm[i] = life; ds[i] = size; dust.userData[i] = al; }
+  function grain(x, y, z, vx, vy, vz, size) { const i = gH, g = grit.geometry.attributes; gH = (gH + 1) % GN; g.position.setXYZ(i, x, y, z); g.s.array[i] = size; g.a.array[i] = .9; gv.set([vx, vy, vz], i * 3); gl[i] = 1.5; gy[i] = y - .12; }
   function dustStep(dt) {
-    const p = dust.geometry.attributes.position, s = dust.geometry.attributes.s, a = dust.geometry.attributes.a;
-    for (let i = 0; i < DN; i++) { if (dl[i] <= 0) { a.array[i] = 0; continue; } dl[i] -= dt; const t = 1 - dl[i] / dm[i], j = i * 3; dv[j + 1] -= 3.2 * dt * (1 - t); dv[j] *= 1 - 1.3 * dt; dv[j + 2] *= 1 - 1.3 * dt; p.array[j] += (dv[j] + 1.1) * dt; p.array[j + 1] += dv[j + 1] * dt; p.array[j + 2] += dv[j + 2] * dt; s.array[i] = ds[i] * (.5 + t * 2.2); a.array[i] = dust.userData[i] * (1 - t) * min(1, t * 9); }
-    p.needsUpdate = s.needsUpdate = a.needsUpdate = true;
+    const { position: p, s, a, e } = dust.geometry.attributes; let live = false;
+    for (let i = 0; i < DN; i++) { if (dl[i] <= 0) { a.array[i] = 0; continue; } live = true; dl[i] -= dt; const t = 1 - max(dl[i], 0) / dm[i], j = i * 3, dr = 1 - 1.5 * dt; dv[j + 1] = dv[j + 1] * dr - 1.3 * dt * (1 - t); dv[j] = (dv[j] - 1.6) * dr + 1.6; dv[j + 2] *= dr; p.array[j] += dv[j] * dt; p.array[j + 1] += dv[j + 1] * dt; p.array[j + 2] += dv[j + 2] * dt; s.array[i] = ds[i] * (.9 + Math.sqrt(t) * 4); e.array[i * 2 + 1] = t; a.array[i] = dust.userData[i] * (1 - t * t) * min(1, t * 9); }
+    if (live || dust.userData.was) for (const q of [p, s, a, e]) q.needsUpdate = true; dust.userData.was = live;
+    const { position: P, a: B, s: Z } = grit.geometry.attributes; let g = false; for (let i = 0; i < GN; i++) { if (gl[i] <= 0) continue; g = true; gl[i] -= dt; const j = i * 3; gv[j + 1] -= 9.8 * dt; gv[j] *= 1 - .6 * dt; gv[j + 2] *= 1 - .6 * dt; for (let k = 0; k < 3; k++) P.array[j + k] += gv[j + k] * dt; if (P.array[j + 1] < gy[i] && gv[j + 1] < 0) gl[i] = 0; B.array[i] = gl[i] > 0 ? min(.9, gl[i] * 2) : 0; }
+    if (g || grit.userData.was) for (const q of [P, B, Z]) q.needsUpdate = true; grit.userData.was = g;
   }
 
   // ---- بيارق فوق الطعوس
@@ -349,12 +359,12 @@ const World = (() => {
   function setLite(v) { lite = v; LV[0].r = v ? 2 : 3; LV[1].r = v ? 4 : 5; if (sun) { sun.shadow.mapSize.set(v ? 1024 : 2048, v ? 1024 : 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
   function update(dt, focus, cam, indoor) {
     clk += dt; if (!indoor) { tiles(focus.x, focus.z); props(focus.x, focus.z); } dustStep(dt); falling(dt); skyMesh.position.copy(cam.position); skyMat.uniforms.t.value = clk * .004;
-    const q = 96 / 2048 * 8, sx = Math.round(focus.x / q) * q, sy = Math.round(focus.y / q) * q, sz = Math.round(focus.z / q) * q;
+    const q = 76 / 2048 * 8, sx = Math.round(focus.x / q) * q, sy = Math.round(focus.y / q) * q, sz = Math.round(focus.z / q) * q;
     sun.target.position.set(sx, sy, sz); sun.position.copy(sky.sun).multiplyScalar(190).add(sun.target.position); sun.target.updateMatrixWorld();
-    sun.intensity = indoor ? 0 : sunBase; const lum = cur === 'night' ? .12 : cur === 'sunset' ? .8 : cur === 'dawn' ? .62 : 1; track.material.uniforms.lum.value = lum; dust.material.uniforms.lum.value = lum;
+    SV.copy(sky.sun).transformDirection(cam.matrixWorldInverse); sun.intensity = indoor ? 0 : sunBase; const lum = cur === 'night' ? .12 : cur === 'sunset' ? .8 : cur === 'dawn' ? .62 : 1; track.material.uniforms.lum.value = lum; dust.material.uniforms.lum.value = lum;
     for (const f of flags) { const p = f.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 1.3; p.setZ(i, sin(x * 2.6 - clk * 7) * .16 * x); } p.needsUpdate = true; }
   }
   // أقرب شي نربط فيه الونش: شجرة أو صخرة قدام السيارة
   function anchor(x, z, fx, fz) { let b = null, m = 38; const t = (X, Y, Z, rk) => { const dx = X - x, dz = Z - z, d = hypot(dx, dz); if (d > 9 && d < m && (dx * fx + dz * fz) / d > .8) { m = d; b = [X, Y, Z, rk]; } }; const e = trees.instanceMatrix.array; for (let i = 0; i < trees.count; i++) t(e[i * 16 + 12], e[i * 16 + 13], e[i * 16 + 14], 0); if (rocky(x, z) > 0) for (const k of rockList) if (k[3] > .8) t(k[0], k[1], k[2], 1); return b; }
-  return { init, update, setLite, anchor, solids, fell, trample, keepClear, camNear, surf, rocky, mtPoint, MT, rocks: rockList, get sun() { return sun; }, tiles, props, setTime, TIMES, get time() { return cur; }, get hemi() { return hemi; }, get dust() { return dust; }, height, normal, onRoad, roadX, PEAKS, SHOP, addTrack, puff, tex, rng, clamp, lerp, sstep };
+  return { init, update, setLite, anchor, solids, fell, trample, keepClear, camNear, surf, rocky, mtPoint, MT, rocks: rockList, get sun() { return sun; }, tiles, props, setTime, TIMES, get time() { return cur; }, get hemi() { return hemi; }, get dust() { return dust; }, height, normal, onRoad, roadX, PEAKS, SHOP, addTrack, puff, grain, tex, rng, clamp, lerp, sstep };
 })();
