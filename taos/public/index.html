@@ -66,6 +66,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #dy{right:22px;bottom:160px;height:62px;padding:0 26px;border-radius:14px;background:var(--r);font-weight:800;font-size:18px}#dy.on{background:var(--w);color:var(--k)}
 /* التصوير */
 #ph{inset:0;pointer-events:none}#ph .b{position:absolute;pointer-events:auto;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:var(--p);padding:6px;border-radius:16px;transition:opacity .3s}#ph.hide .b{opacity:0}#ph button{height:48px;padding:0 17px;border-radius:11px;font-weight:600}#ph button.on{background:var(--w);color:var(--k)}#ph .wm{position:absolute;left:24px;top:18px;font-weight:800;font-size:22px;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+#tk{left:50%;transform:translateX(-50%);top:84px;display:flex;align-items:stretch;background:var(--w);color:var(--k);border-radius:12px;overflow:hidden;pointer-events:none;z-index:5;animation:tk .25s ease-out}#tk[hidden]{display:none}#tk canvas{width:184px;height:104px;display:block}#tk>div{padding:10px 16px;display:flex;flex-direction:column;justify-content:center;min-width:128px}#tk b{font-weight:800}#tk strong{font-size:22px;color:#96151f;direction:ltr;text-align:right}@keyframes tk{from{opacity:0;transform:translate(-50%,-14px)}}
+#fl{inset:0;background:#fff;opacity:0;pointer-events:none}#fl.v{animation:fl .32s ease-out}@keyframes fl{0%{opacity:.75}100%{opacity:0}}@media (prefers-reduced-motion:reduce){#fl.v,#tk{animation:none}}
 #fade{inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
 .short #bar button{min-width:52px;height:48px}.short #gr{bottom:154px}.short #hb{bottom:116px}.short #menu{padding-top:12px}.short #air{top:70px}.short #its button{min-height:72px}.short #dy{bottom:148px}
 .narrow #bar{left:auto;right:82px;transform:none}.narrow #bar button{min-width:46px;font-size:13px;padding:0 2px}.narrow #menu .in{grid-template-columns:1fr}.narrow #gm{top:70px}.narrow #spd b{font-size:38px}.narrow #rb{width:104px}.narrow #air{left:auto;right:82px;transform:none}
@@ -121,6 +123,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <div id="msg" role="status"><b></b><span></span></div>
   <div id="title" hidden><h1>طعوس</h1><p>نزّل هوا التواير، عشّق الدبل، واطلع فوق الطعس.</p><div class="row"><button class="cta" id="tGo">ابدأ التطعيس</button><button class="cta b" id="tMe">مع الربع</button><button class="cta b" id="tGa">الورشة</button></div><div id="keys"></div><p class="lg"><a href="privacy.html" target="_blank">الخصوصية</a> · <a href="terms.html" target="_blank">الشروط</a> · لعمر 13 وفوق</p></div>
   <div id="menu" hidden></div>
+  <div id="tk" hidden><canvas id="tkc" width="320" height="180"></canvas><div><b>صادتك الكاميرا</b><span><span class="n" id="tkv"></span> كم/س</span><strong class="n" id="tkn"></strong></div></div>
+  <div id="fl"></div>
   <div id="fade"></div>
   <div id="load"><span id="lt">نجهّز البر</span><div><i></i></div></div>
 </div>

@@ -208,6 +208,30 @@ const World = (() => {
     wires = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 2 * 8 * 6), 3)), new THREE.LineBasicMaterial({ color: 0x3a342f })); wires.frustumCulled = false; scene.add(wires);
   }
   const hash = (i, j, k) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  // أماكن ما ينبت فيها شجر: مسارات السباق
+  const clear = new Set(), ck = (x, z) => floor(x / 8) + ',' + floor(z / 8), pk = (x, z) => Math.round(x * 4) + ',' + Math.round(z * 4), felled = new Map(), crushed = new Set(), trim = m => { if (m.size > 400) for (const k of m.keys()) { m.delete(k); if (m.size <= 300) break; } }, Q2 = new THREE.Quaternion(), FM = new THREE.Matrix4();
+  function keepClear(path) { for (let i = 1; i < path.length; i++) { const [a, b] = path[i - 1], [c, d] = path[i], n = Math.ceil(hypot(c - a, d - b) / 5); for (let k = 0; k <= n; k++) for (const o of [-8, 0, 8]) for (const e of [-8, 0, 8]) clear.add(ck(lerp(a, c, k / n) + o, lerp(b, d, k / n) + e)); } lastCell = ''; }
+  // الأشياء الصلبة قريب من نقطة: [س، ص، نص القطر، شجرة؟، رقمها]
+  const near = [];
+  function solids(x, z) {
+    near.length = 0; const e = trees.instanceMatrix.array; for (let i = 0; i < trees.count; i++) { const X = e[i * 16 + 12], Z = e[i * 16 + 14]; if (abs(X - x) < 6 && abs(Z - z) < 6 && !felled.has(pk(X, Z))) near.push([X, Z, .32 * hypot(e[i * 16], e[i * 16 + 2]) + .12, 1, i]); }
+    const k = Math.round(z / 46) * 46, rx = roadX(k) + 17; if (abs(rx - x) < 6 && abs(k - z) < 6) near.push([rx, k, .2, 0, 0]);
+    const si = Math.round((z - 180) / 700) * 700 + 180; if (abs(si - z) < 6) for (const o of [-10.5, -7.5]) near.push([roadX(si) + o, si, .12, 0, 0]);
+    const c = camNear(z); if (abs(c - z) < 6) near.push([roadX(c) + 7, c, .25, 0, 0]); return near;
+  }
+  function fell(i, dx, dz) { const e = trees.instanceMatrix.array, X = e[i * 16 + 12], Z = e[i * 16 + 14]; trim(felled); trees.getMatrixAt(i, FM); felled.set(pk(X, Z), { i, a: 0, v: .6, q0: new THREE.Quaternion().setFromRotationMatrix(FM.extractRotation(FM)), ax: new THREE.Vector3(dz, 0, -dx).normalize() }); }
+  function falling(dt) { let ch = false; for (const f of felled.values()) { if (f.a >= 1.42) continue; f.v += dt * 6; f.a = min(1.42, f.a + f.v * dt); trees.getMatrixAt(f.i, FM); FM.decompose(V1, Q2, V2); trees.setMatrixAt(f.i, FM.compose(V1, Q2.setFromAxisAngle(f.ax, f.a).multiply(f.q0), V2)); ch = true; } if (ch) trees.instanceMatrix.needsUpdate = true; }
+  // حشيشة تحت السيارة: تنداس وما ترجع
+  function trample(x, z) { const e = bushes.instanceMatrix.array; let n = 0; for (let i = 0; i < bushes.count; i++) { const o = i * 16, X = e[o + 12], Z = e[o + 14]; if (abs(X - x) > 2 || abs(Z - z) > 2 || hypot(X - x, Z - z) > 1.7) continue; const k = pk(X, Z); if (crushed.has(k)) continue; trim(crushed); crushed.add(k); e[o + 5] *= .3; n++; } if (n) bushes.instanceMatrix.needsUpdate = true; return n; }
+  // كاميرات السرعة على الشارع
+  const CG = 1400, camNear = z => Math.round((z - 420) / CG) * CG + 420; let cams;
+  function initCams() {
+    const M = (c, e) => new THREE.MeshStandardMaterial({ color: c, roughness: .5, metalness: .2, emissive: e || 0, emissiveIntensity: e ? 1.5 : 0 }), g = new THREE.Group(), q = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; g.add(o); return o; };
+    q(Car3D.merge([new THREE.CylinderGeometry(.09, .12, 3.4, 8).translate(0, 1.7, 0), Car3D.rbox(.75, .95, .6, .08, 0, 3.6, 0)]), M(0xd9dadb)); q(Car3D.merge([-1, 1].flatMap(s => [Car3D.rbox(.56, .34, .04, .02, 0, 3.8, s * .31), Car3D.rbox(.56, .22, .04, .02, 0, 3.42, s * .31)])), M(0x0d1014)); g.userData.fl = q(Car3D.merge([-1, 1].map(s => Car3D.rbox(.4, .12, .05, .01, 0, 3.42, s * .32))), M(0xffffff, 0xff4a2a));
+    const sm = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .5, map: tex(128, 128, (c) => { c.fillStyle = '#c8202c'; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 47, 0, 7); c.fill(); c.fillStyle = '#111'; c.font = '800 50px Montserrat,Arial'; c.textAlign = 'center'; c.fillText('100', 64, 82); }) });
+    cams = [0, 1, 2].map(() => { const G = new THREE.Group(), a = g.clone(); G.add(a); for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), sm), b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 6), g.children[0].material); o.position.set(0, 3, s * 110); o.rotation.y = s < 0 ? PI : 0; b.position.set(0, 1.5, s * 110 - s * .05); b.castShadow = true; G.add(o, b); G.userData[s] = [o, b]; } scene.add(G); return G; });
+  }
+  function placeCams(pz) { const c = camNear(pz); cams.forEach((G, k) => { const z = c + (k - 1) * CG, x = roadX(z) + 7, y = height(x, z); if (G.position.z === z && G.position.y === y) return; G.position.set(x, y, z); for (const s of [-1, 1]) { const Z = z + s * 110, X = roadX(Z) + 6.5, Y = height(X, Z); for (const o of G.userData[s]) { o.position.x = X - x; o.position.y = Y - y + (o === G.userData[s][0] ? 3 : 1.5); } } }); }
   function props(px, pz) {
     const S = 34, ci = floor(px / S), cj = floor(pz / S), key = ci + ',' + cj; if (key === lastCell) return; lastCell = key;
     let b = 0, t = 0; const R = 10;
@@ -215,8 +239,8 @@ const World = (() => {
       const a = ci + i, c = cj + j, cnt = floor(hash(a, c, 1) * 3.2 * (noise(a / 7, c / 7) * .5 + .7));
       for (let k = 0; k < cnt && b < NB; k++) {
         const x = (a + hash(a, c, k * 5 + 2)) * S, z = (c + hash(a, c, k * 5 + 3)) * S; if (abs(x - roadX(z)) < 10 || rocky(x, z) > .05 || (abs(x + 50) < 50 && abs(z) < 24)) continue;
-        const big = hash(a, c, k * 5 + 4), s = .55 + big * 1.1; Q.setFromAxisAngle(UP, big * 30); const y = height(x, z);
-        if (big > .87 && t < NT) trees.setMatrixAt(t++, M4.compose(V1.set(x, y, z), Q, V2.setScalar(.6 + hash(a, c, k + 77) * .6))); else bushes.setMatrixAt(b++, M4.compose(V1.set(x, y, z), Q, V2.set(s, s * (.7 + .5 * hash(a, c, k + 50)), s)));
+        if (clear.size && clear.has(ck(x, z))) continue; const big = hash(a, c, k * 5 + 4), s = .55 + big * 1.1; Q.setFromAxisAngle(UP, big * 30); const y = height(x, z), fl = felled.get(pk(x, z)), cr = crushed.has(pk(x, z));
+        if (big > .87 && t < NT) { if (fl) { fl.i = t; fl.q0 = Q.clone(); Q.premultiply(Q2.setFromAxisAngle(fl.ax, fl.a)); } trees.setMatrixAt(t++, M4.compose(V1.set(x, y, z), Q, V2.setScalar(.6 + hash(a, c, k + 77) * .6))); } else bushes.setMatrixAt(b++, M4.compose(V1.set(x, y, z), Q, V2.set(s, s * (cr ? .25 : .7 + .5 * hash(a, c, k + 50)), s)));
       }
     }
     bushes.count = b; trees.count = t; bushes.instanceMatrix.needsUpdate = trees.instanceMatrix.needsUpdate = true;
@@ -227,7 +251,7 @@ const World = (() => {
       const a = P0(k), e = P0(k + 1); poles.setMatrixAt(k, M4.compose(V1.set(...a), Q, V2.setScalar(1)));
       for (const o of [-1.1, 1.1]) for (let s = 0; s < 8; s++) for (const f of [s / 8, (s + 1) / 8]) wp.setXYZ(w++, lerp(a[0], e[0], f) + o, lerp(a[1], e[1], f) + 8.55 - 1.3 * 4 * f * (1 - f), lerp(a[2], e[2], f));
     }
-    poles.instanceMatrix.needsUpdate = true; wp.needsUpdate = true; roadUpdate(pz);
+    poles.instanceMatrix.needsUpdate = true; wp.needsUpdate = true; roadUpdate(pz); placeCams(pz);
     for (let k = 0; k < signs.length; k++) { const zi = floor(pz / 700) + k - 1, z = zi * 700 + 180, x = roadX(z) - 9; signs[k].position.set(x, height(x, z), z); }
   }
 
@@ -319,12 +343,12 @@ const World = (() => {
     sandMat.onBeforeCompile = rockShade(false);
     farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, envMapIntensity: .25 });
     farMat.onBeforeCompile = rockShade(true); farMat.customProgramCacheKey = () => 'far';
-    initSky(); initProps(); initRoad(); initTracks(); initDust(); initFlags();
+    initSky(); initProps(); initCams(); initRoad(); initTracks(); initDust(); initFlags();
   }
   let clk = 0, lite = false;
   function setLite(v) { lite = v; LV[0].r = v ? 2 : 3; LV[1].r = v ? 4 : 5; if (sun) { sun.shadow.mapSize.set(v ? 1024 : 2048, v ? 1024 : 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
   function update(dt, focus, cam, indoor) {
-    clk += dt; if (!indoor) { tiles(focus.x, focus.z); props(focus.x, focus.z); } dustStep(dt); skyMesh.position.copy(cam.position); skyMat.uniforms.t.value = clk * .004;
+    clk += dt; if (!indoor) { tiles(focus.x, focus.z); props(focus.x, focus.z); } dustStep(dt); falling(dt); skyMesh.position.copy(cam.position); skyMat.uniforms.t.value = clk * .004;
     const q = 96 / 2048 * 8, sx = Math.round(focus.x / q) * q, sy = Math.round(focus.y / q) * q, sz = Math.round(focus.z / q) * q;
     sun.target.position.set(sx, sy, sz); sun.position.copy(sky.sun).multiplyScalar(190).add(sun.target.position); sun.target.updateMatrixWorld();
     sun.intensity = indoor ? 0 : sunBase; const lum = cur === 'night' ? .12 : cur === 'sunset' ? .8 : cur === 'dawn' ? .62 : 1; track.material.uniforms.lum.value = lum; dust.material.uniforms.lum.value = lum;
@@ -332,5 +356,5 @@ const World = (() => {
   }
   // أقرب شي نربط فيه الونش: شجرة أو صخرة قدام السيارة
   function anchor(x, z, fx, fz) { let b = null, m = 38; const t = (X, Y, Z, rk) => { const dx = X - x, dz = Z - z, d = hypot(dx, dz); if (d > 9 && d < m && (dx * fx + dz * fz) / d > .8) { m = d; b = [X, Y, Z, rk]; } }; const e = trees.instanceMatrix.array; for (let i = 0; i < trees.count; i++) t(e[i * 16 + 12], e[i * 16 + 13], e[i * 16 + 14], 0); if (rocky(x, z) > 0) for (const k of rockList) if (k[3] > .8) t(k[0], k[1], k[2], 1); return b; }
-  return { init, update, setLite, anchor, surf, rocky, mtPoint, MT, rocks: rockList, get sun() { return sun; }, tiles, props, setTime, TIMES, get time() { return cur; }, get hemi() { return hemi; }, get dust() { return dust; }, height, normal, onRoad, roadX, PEAKS, SHOP, addTrack, puff, tex, rng, clamp, lerp, sstep };
+  return { init, update, setLite, anchor, solids, fell, trample, keepClear, camNear, surf, rocky, mtPoint, MT, rocks: rockList, get sun() { return sun; }, tiles, props, setTime, TIMES, get time() { return cur; }, get hemi() { return hemi; }, get dust() { return dust; }, height, normal, onRoad, roadX, PEAKS, SHOP, addTrack, puff, tex, rng, clamp, lerp, sstep };
 })();
