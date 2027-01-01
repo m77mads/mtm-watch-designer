@@ -1,0 +1,7 @@
+@import url(fonts.css);
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#20130c;color:#f7ebdf;font:400 17px/1.85 Alexandria,Montserrat,Tahoma,sans-serif;overflow-wrap:anywhere}
+header{background:#b3572a;color:#fff}header div,main{max-width:720px;margin:auto;padding:26px 20px}
+h1{font-weight:800;font-size:38px;line-height:1.25;margin:0}header p{margin:6px 0 0}h2{font-size:21px;line-height:1.4;margin:30px 0 4px}p,ul{margin:0 0 10px}ul{padding-inline-start:22px}
+a{color:#ffb98c}header a{color:#fff}section[lang=en]{margin-top:50px;padding-top:20px;border-top:1px solid #6b4128;font-family:Montserrat,Alexandria,sans-serif}
+input,button{font:inherit;width:100%;min-height:52px;border-radius:12px;border:0;padding:0 14px;margin-top:8px}input{direction:ltr;background:#f7ebdf;color:#20130c}button{background:#c8202c;color:#fff;font-weight:600}#say{min-height:1.9em;font-weight:600}

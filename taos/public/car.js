@@ -27,9 +27,9 @@ const Car3D = (() => {
   function deform(g, f) { const p = g.attributes.position, v = new V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; }
 
   const SPECS = {
-    fatk: { ar: 'فتك', sub: '4.8 · 6 سلندر', hp: 280, tq: 400, m: 2450, price: 0, L: 2.42, W: 1.9, roof: 1.87, belt: 1.24, hood: 1.16, zf: 1.46, zr: -1.5, wsB: .98, wsT: .38, rT: -2.2, kind: 'suv', spare: 1, snd: 3, plate: '3554', color: '#eceae4' },
-    salon: { ar: 'صالون', sub: '4.7 · 8 سلندر', hp: 235, tq: 430, m: 2500, price: 180000, L: 2.44, W: 1.94, roof: 1.89, belt: 1.25, hood: 1.18, zf: 1.44, zr: -1.42, wsB: 1.02, wsT: .28, rT: -2.18, kind: 'suv', ant: 1, snd: 4, plate: '30752', color: '#e6e2d8' },
-    shas: { ar: 'شاص', sub: '4.0 · 6 سلندر', hp: 228, tq: 360, m: 2150, price: 120000, L: 2.5, W: 1.86, roof: 1.92, belt: 1.27, hood: 1.2, zf: 1.6, zr: -1.56, wsB: 1.02, wsT: .58, rT: -.5, kind: 'pickup', snd: 3, plate: '79', color: '#d9cfb8' },
+    fatk: { ar: 'الشامخ', sub: 'متوازن للرمل', hp: 280, tq: 400, m: 2450, price: 0, L: 2.42, W: 1.9, roof: 1.87, belt: 1.24, hood: 1.16, zf: 1.46, zr: -1.5, wsB: .98, wsT: .38, rT: -2.2, kind: 'suv', spare: 1, snd: 3, plate: '3554', color: '#eceae4' },
+    salon: { ar: 'الوسيع', sub: 'ثقيل وعزمه قوي', hp: 235, tq: 430, m: 2500, price: 180000, L: 2.44, W: 1.94, roof: 1.89, belt: 1.25, hood: 1.18, zf: 1.44, zr: -1.42, wsB: 1.02, wsT: .28, rT: -2.18, kind: 'suv', ant: 1, snd: 4, plate: '30752', color: '#e6e2d8' },
+    shas: { ar: 'الحمّال', sub: 'وانيت خفيف', hp: 228, tq: 360, m: 2150, price: 120000, L: 2.5, W: 1.86, roof: 1.92, belt: 1.27, hood: 1.2, zf: 1.6, zr: -1.56, wsB: 1.02, wsT: .58, rT: -.5, kind: 'pickup', snd: 3, plate: '79', color: '#d9cfb8' },
   };
 
   function paintMat(color) {
@@ -59,9 +59,9 @@ const Car3D = (() => {
     const bk = [new T.CylinderGeometry(.236, .236, .02, 24).rotateZ(PI / 2).translate(.02, 0, 0), new T.CylinderGeometry(.236, .236, .02, 24).rotateZ(PI / 2).translate(-.1, 0, 0)];
     for (const [g, m] of [[tr, M.rub], [rm, M.rim], [bk, M.dark]]) { const q = new T.Mesh(merge(g), m); q.castShadow = m === M.rub; G.add(q); } return G;
   }
-  function plateTex(n) { return World.tex(256, 128, (c, w, h) => { c.fillStyle = '#f6f4ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#c0161f'; c.fillRect(0, 0, 62, h); c.strokeStyle = '#111'; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#fff'; c.font = '700 44px Montserrat,Arial'; c.textAlign = 'center'; c.fillText('17', 33, 80); c.fillStyle = '#111'; c.font = '700 62px Montserrat,Arial'; c.fillText(n, 156, 86); }); }
+  function plateTex(n) { return World.tex(256, 128, (c, w, h) => { c.fillStyle = '#f6f4ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#b3572a'; c.fillRect(0, 0, 62, h); c.strokeStyle = '#111'; c.lineWidth = 6; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#fff'; c.font = '700 44px Montserrat,Arial'; c.textAlign = 'center'; c.font = '700 20px Alexandria,Tahoma'; c.fillText('طعوس', 31, 72); c.fillStyle = '#111'; c.font = '700 62px Montserrat,Arial'; c.fillText(n, 156, 86); }); }
 
-  function build(key, color) {
+  function build(key, color, lo) {
     const s = SPECS[key], M = mats(), root = new T.Group(), body = new T.Group(); body.position.y = -CG; root.add(body);
     const paint = paintMat(color || s.color), P = [], B = [], K = [], C = [], IN = [], CL = [], HL = [], TL = [], U = [];
     const { L, W, belt, hood, roof, zf, zr, wsB, wsT, rT } = s, hw = W / 2, pk = s.kind === 'pickup', ar = .55, ay = .44, by = .53;
@@ -84,7 +84,7 @@ const Car3D = (() => {
     P.push(deform(rbox(W, .22, .2, .06, 0, .69, -L - .02), v => { v.z += .12 * (v.x / hw) ** 4; })); K.push(box(W * .7, .02, .14, 0, .805, -L - .03));
     if (!pk) for (const x of [-1, 1]) K.push(rbox(.14, .05, 1.62, .02, x * (hw + .01), .46, (zf + zr) / 2));
     // الواجهة
-    K.push(rbox(W * .56, .25, .05, .02, 0, hood - .2, L - .045)); for (let i = 0; i < (s.ant ? 4 : 3); i++) C.push(box(W * .52, .018, .03, 0, hood - .28 + i * .055, L - .01)); if (!s.ant) for (const x of [-.14, .14]) C.push(box(.03, .24, .035, x, hood - .2, L - .01)); C.push(rbox(W * .58, .03, .045, .01, 0, hood - .07, L - .03));
+    K.push(rbox(W * .56, .25, .05, .02, 0, hood - .2, L - .045)); for (let i = 0; i < 9; i++) P.push(box(.035, .2, .03, (i - 4) * W * .058, hood - .2, L - .012)); HL.push(rbox(W * .5, .022, .03, .008, 0, hood - .075, L - .012));
     for (const x of [-1, 1]) {
       if (pk) { HL.push(new T.CylinderGeometry(.115, .115, .05, 20).rotateX(PI / 2).translate(x * hw * .72, hood - .2, L - .03)); C.push(new T.TorusGeometry(.12, .015, 8, 22).translate(x * hw * .72, hood - .2, L - .005)); }
       else { HL.push(rbox(.3, .2, .05, .03, x * hw * .745, hood - .195, L - .045).rotateY(0)); C.push(rbox(.33, .016, .05, .006, x * hw * .745, hood - .31, L - .04)); }
@@ -129,6 +129,7 @@ const Car3D = (() => {
     const led = new T.Mesh(new T.PlaneGeometry(4.2, 7).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0x2a50ff, transparent: true, opacity: .75, blending: T.AdditiveBlending, depthWrite: false, map: World.tex(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }) })); led.position.y = .2; led.visible = false; ext.add(led);
     const bar = new T.Mesh(rbox(1.15, .07, .07, .02, 0, roof + .07, wsT + .02), new T.MeshStandardMaterial({ color: 0x222222, emissive: 0xdfe9ff, emissiveIntensity: 0 })); bar.visible = false; ext.add(bar);
     const wheels = [[hw - .13, zf], [-hw + .13, zf], [hw - .13, zr], [-hw + .13, zr]].map(([x, z]) => { const piv = new T.Group(), w = wheel(s), sp = new T.Group(); w.rotation.y = x > 0 ? 0 : PI; sp.add(w); piv.add(sp); root.add(piv); return { piv, sp, x, z }; });
+    if (lo) for (const w of wheels) w.sp.children[0].children[2].visible = false;
     return { key, spec: s, root, body, ext, drv, paint, head, tail, glassF: gF, led, bar, wheels, setLed(on) { led.visible = bar.visible = on; bar.material.emissiveIntensity = on ? 3 : 0; } };
   }
 
@@ -157,7 +158,7 @@ const Car3D = (() => {
     // العدادات
     const gc = document.createElement('canvas'); gc.width = 768; gc.height = 256; const gt = new T.CanvasTexture(gc); gt.colorSpace = T.SRGBColorSpace; const clus = new T.Mesh(new T.PlaneGeometry(.42, .14), new T.MeshBasicMaterial({ map: gt, toneMapped: false })); clus.position.set(DX, belt + .035, .715); clus.rotation.set(-.14, PI, 0, 'YXZ'); G.add(clus);
     const sc = document.createElement('canvas'); sc.width = 320; sc.height = 160; const st = new T.CanvasTexture(sc); st.colorSpace = T.SRGBColorSpace; const scr = new T.Mesh(new T.PlaneGeometry(.2, .1), new T.MeshBasicMaterial({ map: st, toneMapped: false })); scr.position.set(-.0, belt + .085, .72); scr.rotation.set(-.12, PI + .22, 0, 'YXZ'); G.add(scr); const sb = add([rbox(.222, .12, .025, .012, 0, 0, -.016)], blk); sb.position.copy(scr.position); sb.rotation.copy(scr.rotation);
-    const stereo = new T.Mesh(new T.PlaneGeometry(.26, .15), new T.MeshBasicMaterial({ toneMapped: false, map: World.tex(256, 150, (c, w, h) => { c.fillStyle = '#0b0d12'; c.fillRect(0, 0, w, h); c.fillStyle = '#3a1016'; c.fillRect(0, 96, w, 54); c.fillStyle = '#b9bec6'; c.font = '600 24px Alexandria,Tahoma'; c.textAlign = 'right'; c.fillText('شلّة بر', w - 16, 36); c.fillStyle = '#7e848e'; c.font = '18px Alexandria,Tahoma'; c.fillText('إذاعة الطعوس 98.7', w - 16, 66); c.fillStyle = '#c0161f'; c.fillRect(16, 80, 130, 4); c.fillStyle = '#d9dce2'; for (const x of [70, 128, 186]) { c.beginPath(); c.arc(x, 122, 11, 0, 7); c.fill(); } }) })); stereo.position.set(-.05, belt - .24, .607); stereo.rotation.y = PI; G.add(stereo);
+    const stereo = new T.Mesh(new T.PlaneGeometry(.26, .15), new T.MeshBasicMaterial({ toneMapped: false, map: World.tex(256, 150, (c, w, h) => { c.fillStyle = '#0b0d12'; c.fillRect(0, 0, w, h); c.fillStyle = '#3a1016'; c.fillRect(0, 96, w, 54); c.fillStyle = '#b9bec6'; c.font = '600 24px Alexandria,Tahoma'; c.textAlign = 'right'; c.fillText('سوالف بر', w - 16, 36); c.fillStyle = '#7e848e'; c.font = '18px Alexandria,Tahoma'; c.fillText('إذاعة الطعوس 98.7', w - 16, 66); c.fillStyle = '#c0161f'; c.fillRect(16, 80, 130, 4); c.fillStyle = '#d9dce2'; for (const x of [70, 128, 186]) { c.beginPath(); c.arc(x, 122, 11, 0, 7); c.fill(); } }) })); stereo.position.set(-.05, belt - .24, .607); stereo.rotation.y = PI; G.add(stereo);
     // الدركسون واليدين
     const col = new T.Group(); col.position.set(DX, belt - .035, .49); col.rotation.x = .38; G.add(col); const sw = new T.Group(); col.add(sw);
     add([new T.TorusGeometry(.19, .0165, 12, 44)], S(0x2b211a, .6), sw); add([new T.TorusGeometry(.19, .0172, 12, 20, 1.5).rotateZ(PI / 2 - .75)], wood, sw);
@@ -205,7 +206,7 @@ const Car3D = (() => {
   const SHMAX = (() => { let m = 0; for (let r = 800; r <= 6000; r += 50) m = max(m, tqShape(r) * r); return m / 7127; })();
   class Phys {
     constructor(spec, tune) {
-      this.s = spec; this.tune = tune; this.p = new V3(); this.v = new V3(); this.w = new V3(); this.q = new T.Quaternion(); this.psi = 35; this.psiT = 35; this.drive = '2H'; this.gear = 0; this.auto = true; this.rpm = 0; this.on = false; this.sink = 0; this.shift = 0; this.air = 0; this.steer = 0; this.boost = 0; this.wm = 0; this.slip = 0; this.hit = 0; this.ax = this.ay = 0; this.tc = 0;
+      this.s = spec; this.tune = tune; this.p = new V3(); this.v = new V3(); this.w = new V3(); this.q = new T.Quaternion(); this.psi = 35; this.psiT = 35; this.drive = '2H'; this.gear = 0; this.auto = true; this.rpm = 0; this.on = false; this.sink = 0; this.shift = 0; this.air = 0; this.steer = 0; this.boost = 0; this.wm = 0; this.slip = 0; this.hit = 0; this.ax = this.ay = 0; this.plank = 0; this.pull = null; this.tc = 0;
       const hw = spec.W / 2 - .13; this.wh = [[hw, spec.zf], [-hw, spec.zf], [hw, spec.zr], [-hw, spec.zr]].map(([x, z], i) => ({ x, z, f: i < 2, om: 0, len: .34, rot: 0, N: 0, sl: 0, c: false, cx: 0, cz: 0, road: false }));
       const L = spec.L, W = spec.W / 2; this.hull = []; for (const x of [-W, W]) { this.hull.push([x, -.3, L], [x, -.3, -L], [x, -.33, 0], [x, .3, L - .2], [x, .35, -L + .1], [x * .8, 1.0, spec.wsT], [x * .8, 1.0, spec.rT]); }
       const m = spec.m; this.I = new V3(m * 2.2, m * 2.35, m * .78);
@@ -229,15 +230,15 @@ const Car3D = (() => {
       // العجلات
       let cont = 0, slipM = 0, roadN = 0; const per = drv / nd;
       for (let i = 0; i < 4; i++) {
-        const w = this.wh[i], r = t[5].set(w.x, -.11, w.z).applyQuaternion(this.q), P = t[6].copy(this.p).add(r), gy = World.height(P.x, P.z), n = World.normal(P.x, P.z, t[7]); const road = World.onRoad(P.x, P.z); w.road = road;
+        const w = this.wh[i], r = t[5].set(w.x, -.11, w.z).applyQuaternion(this.q), P = t[6].copy(this.p).add(r), gy = World.height(P.x, P.z), n = World.normal(P.x, P.z, t[7]); const sf = World.surf(P.x, P.z), road = sf > 0; w.road = road; w.sf = sf;
         const d = (P.y - gy) * n.y, c = up.dot(n); let len = c > .25 ? d / c - R + (road ? 0 : this.sink * .26) : 9; w.c = len < .5; const pl = w.len; w.len = World.clamp(len, .1, .5); let fx = 0;
         let brake = inp.brake * 2600 + (w.f ? 0 : inp.hand * 5200);
         if (w.c) {
           cont++; if (road) roadN++; const comp = .5 - len, vr = (w.len - pl) / dt, k = this.tune.spring * m * 9.81 / 4 / .16; let N = comp * k - World.clamp(vr, -4, 4) * 2 * .42 * Math.sqrt(k * m / 4); if (comp > .36) N += (comp - .36) * k * 5; const o = this.wh[i ^ 1]; N += (o.len - w.len) * k * .38; N = World.clamp(N, 0, m * 30); w.N = N;
           const rc = t[8].copy(r).addScaledVector(up, -(w.len + R)), vc = t[9].copy(this.w).cross(rc).add(this.v);
           const f = t[10].copy(fwd); if (w.f) f.applyAxisAngle(up, this.steer); f.addScaledVector(n, -f.dot(n)).normalize(); const l = t[11].copy(n).cross(f);
-          const vl = vc.dot(f), vs = vc.dot(l), mu = road ? 1.0 : muS, s0 = road ? .7 : 1.6, a = (w.om * R - vl) / s0, b = -vs / (max(abs(vl), 2.5) * (road ? .12 : .2)), mg = hypot(a, b) + 1e-6, th = Math.tanh(mg), FF = mu * N * th; fx = FF * a / mg; const fy = FF * b / mg;
-          const rr = road ? .013 + .0006 * max(0, 25 - this.psi) : .045 + .075 * soft + this.sink * .62, fr = -N * rr * Math.tanh(vl / .35); w.sl = w.om * R - vl; slipM += abs(w.sl);
+          const vl = vc.dot(f), vs = vc.dot(l), mu = sf === 1 ? 1 : sf === 2 ? .8 + .22 * (1 - soft) : this.plank > 0 ? 1.1 : muS, s0 = road ? .7 : 1.6, a = (w.om * R - vl) / s0, b = -vs / (max(abs(vl), 2.5) * (road ? .12 : .2)), mg = hypot(a, b) + 1e-6, th = Math.tanh(mg), FF = mu * N * th; fx = FF * a / mg; const fy = FF * b / mg;
+          const rr = sf === 2 ? .035 : this.plank > 0 ? .05 : road ? .013 + .0006 * max(0, 25 - this.psi) : .045 + .075 * soft + this.sink * .62, fr = -N * rr * Math.tanh(vl / .35); w.sl = w.om * R - vl; slipM += abs(w.sl);
           const fo = t[12].copy(n).multiplyScalar(N).addScaledVector(f, fx + fr); F.add(fo); TQ.add(t[13].copy(rc).cross(fo)); fo.copy(l).multiplyScalar(fy); F.add(fo); rc.addScaledVector(up, .34); TQ.add(t[13].copy(rc).cross(fo));
           w.cx = P.x - up.x * (w.len + R); w.cz = P.z - up.z * (w.len + R); const I = 3.2 + (awd || !w.f ? min(ratio * ratio * .012, 14) : 0), sl = mu * N * R * R / (s0 * I) * (1 - th * th + .05); let T1 = (awd || !w.f ? per : 0) - fx * R; w.om += dt * T1 / I / (1 + dt * sl);
         } else { w.N = 0; w.sl = 0; const I = 3.2 + 6; w.om += dt * (awd || !w.f ? per : 0) / I; w.om *= 1 - .3 * dt; }
@@ -247,9 +248,12 @@ const Car3D = (() => {
       const lk = (a, b, k) => { const A = this.wh[a], B = this.wh[b], e = (A.om + B.om) / 2; A.om += (e - A.om) * k; B.om += (e - B.om) * k; }; const kd = this.drive === '4L' ? .5 : .12; lk(2, 3, kd); if (awd) { lk(0, 1, kd); const fA = (this.wh[0].om + this.wh[1].om) / 2, rA = (this.wh[2].om + this.wh[3].om) / 2, e = (rA - fA) * .2; this.wh[0].om += e; this.wh[1].om += e; this.wh[2].om -= e; this.wh[3].om -= e; }
       this.slip = slipM / 4; this.cont = cont; this.road = roadN > 1;
       // التغريز
-      if (!this.road && cont > 1) { const sp = World.clamp(this.slip - 1.5, 0, 9), slow = World.clamp(1 - spd / 3.2, 0, 1); this.sink += dt * sp * slow * (.012 + .05 * soft); this.sink -= dt * World.clamp(spd - 1.2, 0, 8) * .09; } else this.sink -= dt; this.sink = World.clamp(this.sink, 0, 1);
+      if (this.plank > 0) { this.plank -= dt; this.sink = max(0, this.sink - dt * .22); } else if (!this.road && cont > 1) { const sp = World.clamp(this.slip - 1.5, 0, 9), slow = World.clamp(1 - spd / 3.2, 0, 1); this.sink += dt * sp * slow * (.012 + .05 * soft); this.sink -= dt * World.clamp(spd - 1.2, 0, 8) * .09; } else this.sink -= dt; this.sink = World.clamp(this.sink, 0, 1);
+      // حبل أو ونش: قوة من برا على نقطة السحب
+      if (this.pull) { const r = t[5].set(0, -.15, this.pull.z).applyQuaternion(this.q); F.add(this.pull.f); TQ.add(t[13].copy(r).cross(this.pull.f).multiplyScalar(.5)); this.sink = max(0, this.sink - dt * this.pull.f.length() / 1.1e5); }
       // الهوا والاصطدام بالأرض
       F.addScaledVector(this.v, -1.05 * spd); this.hit = 0;
+      if (World.rocky(this.p.x, this.p.z) > 0) for (const k of World.rocks) { const dx = this.p.x - k[0], dz = this.p.z - k[2]; if (dx * dx + dz * dz > 20) continue; for (const o of [1.3, 0, -1.3]) { const c = t[5].set(0, -.05, o).applyQuaternion(this.q), e = t[6].copy(this.p).add(c); e.x -= k[0]; e.y -= k[1]; e.z -= k[2]; const l = e.length() || .01, pn = k[3] + .85 - l; if (pn > 0) { e.multiplyScalar(1 / l); const vn = t[9].copy(this.w).cross(c).add(this.v).dot(e), N = World.clamp(pn * 90000 - vn * 9000, 0, 9e4); if (-vn > this.hit) this.hit = -vn; const fo = t[12].copy(e).multiplyScalar(N); F.add(fo); TQ.add(t[13].copy(c).cross(fo)); } } }
       for (const h of this.hull) { const r = t[5].set(h[0], h[1] + (this.sink * .18 * (h[1] < 0)), h[2]).applyQuaternion(this.q), P = t[6].copy(this.p).add(r), dp = World.height(P.x, P.z) - P.y; if (dp > 0) { const n = World.normal(P.x, P.z, t[7]), vc = t[9].copy(this.w).cross(r).add(this.v), vn = vc.dot(n), N = World.clamp(dp * 95000 - vn * 7000, 0, 90000); if (-vn > this.hit) this.hit = -vn; const tv = t[10].copy(vc).addScaledVector(n, -vn), tl = tv.length(); const fo = t[12].copy(n).multiplyScalar(N).addScaledVector(tv, tl > .01 ? -.42 * N * Math.tanh(tl / .4) / tl : 0); F.add(fo); TQ.add(t[13].copy(r).cross(fo)); } }
       const av = t[2].copy(F).multiplyScalar(1 / m); this.v.addScaledVector(av, dt); const iq = Phys.q.copy(this.q).invert(), tl = TQ.applyQuaternion(iq); tl.set(tl.x / this.I.x, tl.y / this.I.y, tl.z / this.I.z).applyQuaternion(this.q); this.w.addScaledVector(tl, dt).multiplyScalar(1 - .55 * dt);
       if (cont < 3 && up.y > -.2) { const n = World.normal(this.p.x, this.p.z, t[7]); n.y += .6; n.normalize(); t[13].copy(up).cross(n); this.w.addScaledVector(t[13], (4 - cont) * 1.5 * dt); this.w.multiplyScalar(1 - (4 - cont) * .45 * dt); }

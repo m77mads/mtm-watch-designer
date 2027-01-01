@@ -27,10 +27,11 @@ function eq(a, b, what) { const x = JSON.stringify(a), y = JSON.stringify(b); if
 function yes(v, what) { if (!v) throw new Error(what); }
 
 /* ---------- local server ---------- */
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.css': 'text/css', '.mp4': 'video/mp4' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
+  if (p === '/api/me') { r.writeHead(200, { 'content-type': 'application/json' }); return r.end('{}'); }   // taos without its server: guest play
   if (p === '/favicon.ico') { r.writeHead(204); return r.end(); }
   const f = path.join(ROOT, p);
   if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); }
@@ -310,7 +311,7 @@ const suites = {
     });
   },
   async taos() {
-    const game = async (o) => { const p = await open('taos/index.html', { viewport: { width: 844, height: 390 }, ...o }); await p.waitForFunction(() => window.__taos && !document.getElementById('load'), null, { timeout: 60000, polling: 200 }); await p.evaluate(() => { __taos.R.render = () => {}; }); return p; };
+    const game = async (o) => { const p = await open('taos/public/index.html', { viewport: { width: 844, height: 390 }, ...o }); await p.waitForFunction(() => window.__taos && !document.getElementById('load'), null, { timeout: 60000, polling: 200 }); await p.evaluate(() => { __taos.R.render = () => {}; }); return p; };
     await check('taos: start, get stuck, dig out, climb a dune and get paid', async () => {
       const p = await game(); await p.click('#tGo'); await p.waitForFunction(() => __taos.mode === 'drive', null, { polling: 100 });
       const r = await p.evaluate(() => {
@@ -320,11 +321,25 @@ const suites = {
         for (let i = 0; i < 1200 && !t.S.done[0]; i++) { const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q().q); let e = Math.atan2(k.x - q().p.x, k.z - q().p.z) - Math.atan2(f.x, f.z); e = Math.atan2(Math.sin(e), Math.cos(e)); t.key.l = e > .05; t.key.r = e < -.05; t.tick(.033); }
         return { stuck, sink, paid: t.S.money - m, saved: JSON.parse(localStorage['taos-v1']).done[0] };
       });
-      yes(r.stuck, 'dig button did not appear at 35 psi in 2H'); eq(r.sink, 0, 'sink after digging'); yes(r.paid >= 10000, 'dune reward was ' + r.paid); eq(r.saved, 1, 'saved progress'); eq(p.problems, [], 'problems'); await done(p); return '+' + r.paid + ' AED';
+      yes(r.stuck, 'dig button did not appear at 35 psi in 2H'); eq(r.sink, 0, 'sink after digging'); yes(r.paid >= 10000, 'dune reward was ' + r.paid); eq(r.saved, 1, 'saved progress'); eq(p.problems, [], 'problems'); await done(p); return '+' + r.paid + ' points';
     });
     await check('taos: workshop takes the price, adds the power and runs the dyno', async () => {
       const p = await game(); await p.click('#tGa'); await p.waitForFunction(() => __taos.mode === 'garage', null, { polling: 100 }); await p.click('[data-i=filter]'); eq(await p.textContent('#ghp'), '294', 'hp'); eq(await p.textContent('#gcash'), '21,000', 'cash');
       await p.click('[data-i=turbo]'); eq(await p.textContent('#ghp'), '294', 'hp after a part that costs too much'); await p.click('#dy'); await p.evaluate(() => { for (let i = 0; i < 320; i++) __taos.tick(.033); }); yes(/29[34] حصان/.test(await p.textContent('#msg')), 'dyno result: ' + await p.textContent('#msg')); eq(p.problems, [], 'problems'); await done(p);
+    });
+    await check('taos: boards, winch and a friend each free a stuck car', async () => {
+      const p = await game(), out = []; for (const id of ['tBrd', 'tWin', 'tTow']) {
+        await p.evaluate(() => { const t = __taos; t.start(150, 90, 1); t.phys.psi = t.phys.psiT = 35; t.phys.drive = '2H'; t.key.u = 1; for (let i = 0; i < 400; i++) t.tick(.033); t.key.u = 0; t.tick(.033); }); yes(await p.isVisible('#rec'), 'no recovery choices'); await p.click('#' + id); if (id === 'tTow') await p.waitForFunction(() => Play.tool, null, { polling: 50 });
+        const r = await p.evaluate((id) => { const t = __taos, a = t.phys.p.clone(), s = t.phys.sink; t.key.u = id === 'tWin' ? 0 : .35; for (let i = 0; i < 420; i++) t.tick(.033); t.key.u = 0; return { s, e: t.phys.sink, m: a.distanceTo(t.phys.p) }; }, id); yes(r.s > .5 && r.e < .2 && r.m > 2, id + ': ' + JSON.stringify(r)); out.push(id + ' ' + r.m.toFixed(0) + 'm'); }
+      eq(p.problems, [], 'problems'); await done(p); return out.join(', ');
+    });
+    await check('taos: a race against the crew up the mountain trail ends with a result and a prize', async () => {
+      const p = await game(); await p.click('#tGo'); await p.waitForFunction(() => __taos.mode === 'drive', null, { polling: 100 }); await p.click('#bMenu'); await p.click('[data-tab=race]'); await p.click('[data-race=trail]'); await p.waitForFunction(() => Play.race, null, { polling: 50 });
+      const r = await p.evaluate(() => { const t = __taos, pa = Play.TRACKS.trail.path, m = t.S.money; let i = 1, n = 0; for (; n < 8000 && !Play.race.done; n++) { const P = t.phys, f = new THREE.Vector3(0, 0, 1).applyQuaternion(P.q); while (i < pa.length - 1 && Math.hypot(pa[i][0] - P.p.x, pa[i][1] - P.p.z) < 9) i++; let e = Math.atan2(pa[i][0] - P.p.x, pa[i][1] - P.p.z) - Math.atan2(f.x, f.z); e = Math.atan2(Math.sin(e), Math.cos(e)); const w = Math.max(5, 15 * (1 - Math.abs(e) * .75)); t.key.l = e > .06; t.key.r = e < -.06; t.key.u = P.vf < w ? 1 : 0; t.key.d = P.vf > w + 3 ? 1 : 0; t.tick(.033); } return { done: Play.race.done, el: Play.race.el, won: t.S.money - m, y: t.phys.p.y, best: t.S.rt.trail, place: Play.race.place, row: Play.race.out.findIndex((o) => o.me) + 1 }; });
+      yes(r.done, 'did not reach the top: ' + JSON.stringify(r)); yes(r.y > 140, 'top height ' + r.y); yes(r.won > 0 && r.best > 60, 'prize/time: ' + JSON.stringify(r)); yes(await p.isVisible('#res'), 'no result panel'); eq(r.place, r.row, 'place in the heading against the list'); eq(p.problems, [], 'problems'); await p.screenshot({ path: path.join(OUT, 'taos-result.png') }); await done(p); return r.best + 's, +' + r.won;
+    });
+    await check('taos: guest play says where accounts work, policies open, and no outside request is made', async () => {
+      const p = await game(); const before = JSON.stringify(blocked); await p.click('#tMe'); yes(/كضيف/.test(await p.textContent('#menu')), 'no guest note'); for (const f of ['privacy', 'terms', 'delete']) { const t = read('taos/public/' + f + '.html'); yes(/saqqarwargame@gmail\.com/.test(t) && /id="english"/.test(t), f + ' page is missing contact or English'); } eq(JSON.stringify(blocked), before, 'outside requests'); eq(p.problems, [], 'problems'); await done(p);
     });
     await check('taos: on an upright phone the picture turns and the wheel still follows the finger', async () => {
       const p = await game({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true }); await p.evaluate(() => __taos.start(150, 90, 1)); const s = await p.locator('#pad').boundingBox(); yes(s.height > s.width, 'steering pad did not turn');

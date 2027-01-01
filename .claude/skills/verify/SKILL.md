@@ -45,6 +45,7 @@ Answer in the user's language, short, in this order:
    - The real fonts: Google Fonts is blocked, so screenshots use a fallback font.
    - Safari, Instagram's in-app browser and real phones: only Chromium runs here.
    - The published site, which may differ from these files.
+   - The taos server (accounts, rooms): this script covers guest play only. After a change in `taos/server/` or `taos/public/net.js`, also run `npm test` in `taos/`, and say so if it was not run.
    - Whether `teardown/watch-teardown.html` and the film match their source: they are not rebuilt.
 
 Do not say the work is finished if the last run failed or did not run.

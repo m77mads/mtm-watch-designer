@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>طعوس</title>
-<meta name="claude:search" content="Arabic 3D off-road desert driving game (تطعيس) for phone and desktop. Drive a white 4x4 over sand dunes, lower tyre pressure, switch to four-wheel drive, dig out when stuck, reach flags on dune tops for money, and tune the engine on a dyno in a workshop. Outside and in-cabin views with steering wheel, hands and gauges.">
+<meta name="claude:search" content="Arabic 3D off-road desert driving game (تطعيس) for phone and desktop. Drive a white 4x4 over sand dunes, lower tyre pressure, switch to four-wheel drive, dig out when stuck, or use sand boards, a winch or a friend's tow rope, climb a rocky mountain trail, race checkpoints against bots or friends, and tune the engine on a dyno in a workshop. Outside and in-cabin views with steering wheel, hands and gauges.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17120e">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;800&family=Montserrat:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:dark;--p:rgba(22,20,19,.62);--w:#f5f4f1;--k:#151412;--r:#d11f2c;--y:#f4b92e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -39,7 +39,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #gas,#brk{bottom:24px;background:var(--p);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px;gap:8px;font-weight:600;font-size:14px}
 #gas{right:26px;width:86px;height:128px}#brk{right:122px;width:86px;height:96px}#gas.on,#brk.on{background:var(--w);color:var(--k)}
 #gr{right:26px;bottom:162px;width:64px;background:var(--p);border-radius:16px;display:flex;flex-direction:column;align-items:center;direction:ltr}#gr button{width:64px;height:44px;display:grid;place-items:center}#gr b{font:800 27px/34px Montserrat,Arial}
-#dig,#flip,#ent{bottom:136px;right:122px;height:56px;padding:0 18px;border-radius:15px;background:var(--y);color:var(--k);font-weight:800;display:flex;align-items:center;gap:9px}#ent{background:var(--r);color:#fff}
+#flip,#ent{bottom:136px;right:122px;height:56px;padding:0 18px;border-radius:15px;background:var(--y);color:var(--k);font-weight:800;display:flex;align-items:center;gap:9px}#ent{background:var(--r);color:#fff}
 #msg{left:0;right:0;top:27%;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;text-shadow:0 2px 14px rgba(0,0,0,.5)}#msg.v{opacity:1}#msg b{display:block;font-size:40px;font-weight:800;line-height:1.25}#msg span{display:inline-block;background:var(--p);border-radius:9px;padding:5px 15px;margin-top:5px;font-weight:600;text-shadow:none}#msg span:empty{display:none}
 #air{top:78px;left:50%;transform:translateX(-50%);background:var(--p);border-radius:15px;padding:6px;display:flex;gap:4px;direction:ltr}#air button{width:58px;height:50px;border-radius:11px;font:700 18px Montserrat,Arial}#air button.on{background:var(--w);color:var(--k)}
 /* البداية */
@@ -49,7 +49,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .row{display:flex;gap:10px;flex-wrap:wrap}#keys{font-size:13px;opacity:.85;max-width:390px}
 #load{inset:0;background:#17120e;display:grid;place-content:center;justify-items:center;gap:14px;font-weight:600}#load div{width:190px;height:5px;border-radius:3px;background:#3a2c22;overflow:hidden}#load i{display:block;height:100%;width:5%;background:var(--r);transition:width .2s}
 /* القائمة */
-#menu{inset:0;background:rgba(15,11,9,.8);overflow-y:auto;touch-action:pan-y;padding:22px 5%}#menu .in{max-width:900px;margin:auto;display:grid;grid-template-columns:1fr 1.25fr;gap:26px}
+#menu{inset:0;background:rgba(18,12,9,.93);overflow-y:auto;touch-action:pan-y;padding:22px 5%}#menu .in{max-width:900px;margin:auto;display:grid;grid-template-columns:1fr 1.25fr;gap:26px}
 #menu h2{font-size:26px;margin:0 0 12px;line-height:1.2}#menu .it{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:7px 15px;border-radius:12px;background:rgba(255,255,255,.1);margin-bottom:7px;font-weight:600;text-align:start;gap:10px;touch-action:pan-y}#menu .it.main{background:var(--r)}#menu .it small{display:block;font-weight:400;font-size:13px;opacity:.85}
 .seg{display:flex;background:rgba(255,255,255,.1);border-radius:12px;padding:4px;margin-bottom:7px}.seg button{flex:1;height:42px;border-radius:9px;font-weight:600}.seg button.on{background:var(--w);color:var(--k)}
 /* الورشة */
@@ -66,7 +66,16 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .short #bar button{min-width:52px;height:48px}.short #gr{bottom:154px}.short #hb{bottom:116px}.short #menu{padding-top:12px}.short #air{top:70px}.short #its button{min-height:72px}.short #dy{bottom:148px}
 .narrow #bar{left:auto;right:82px;transform:none}.narrow #bar button{min-width:46px;font-size:13px;padding:0 2px}.narrow #menu .in{grid-template-columns:1fr}.narrow #gm{top:70px}.narrow #spd b{font-size:38px}.narrow #rb{width:104px}.narrow #air{left:auto;right:82px;transform:none}
 .tiny #bar button{min-width:38px;height:42px;padding:0}.tiny #bar button span{display:none}.tiny #mon{top:66px}
-.low #gr{bottom:24px;right:218px}.low #dig,.low #flip,.low #ent{bottom:166px;right:26px}.low #its button{min-height:64px}.low #gb{padding-top:20px}
+.low #gr{bottom:24px;right:218px}.low #flip,.low #ent{bottom:166px;right:26px}.low #its button{min-height:64px}.low #gb{padding-top:20px}
+/* السباق والتغريز */
+#rc{top:78px;left:50%;transform:translateX(-50%);height:46px;display:flex;align-items:center;gap:11px;background:var(--p);border-radius:13px;padding:0 6px 0 14px;direction:ltr;white-space:nowrap}#rc b{font-size:20px;min-width:72px}#rc span{direction:rtl;font-weight:600;font-size:14px}#rc button{width:40px;height:40px;display:grid;place-items:center}#rA{color:var(--y)}
+#rec{top:78px;left:50%;transform:translateX(-50%);display:flex;gap:5px}#rec button{width:82px;height:62px;border-radius:13px;background:var(--y);color:var(--k);font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#rec button:active{background:var(--w)}.stuck #msg{top:40%}.stuck #rc{display:none}
+#tOff{bottom:136px;right:122px;height:50px;padding:0 18px;border-radius:14px;background:var(--w);color:var(--k);font-weight:700}
+#res{right:50%;top:50%;transform:translate(50%,-50%);width:min(430px,88%);max-height:94%;overflow-y:auto;touch-action:pan-y;background:rgba(21,15,12,.93);border-radius:20px;padding:18px 22px}#res h2{margin:0;font-size:30px;line-height:1.3}#res p{margin:0 0 10px;font-weight:600}#res .rw{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.13)}#res .rw.me{color:var(--y);font-weight:800}#resL>b{display:block;margin:12px 0 2px}#res .row{margin-top:14px}#res .cta{height:48px;padding:0 20px;font-size:16px}
+#menu .top{max-width:900px;margin:0 auto 14px;display:flex;gap:4px;align-items:center}#menu .top button{height:46px;padding:0 16px;border-radius:12px;font-weight:600;font-size:16px}#menu .top .on{background:var(--w);color:var(--k)}#menu .top .x{padding:0 11px}
+#menu p{margin:0 0 12px;line-height:1.7}#menu a,#title a{color:#ffc39b}#menu input:not([type=checkbox]){font:600 17px Alexandria,Montserrat,Tahoma,sans-serif;width:100%;height:50px;border-radius:12px;border:0;padding:0 14px;margin-bottom:8px;background:var(--w);color:var(--k);user-select:text;-webkit-user-select:text}#menu .fl{display:flex;gap:7px}#menu .fl .it{width:auto;flex:none}#menu .ck{display:flex;gap:10px;align-items:center;min-height:46px;margin-bottom:8px}#menu .ck input{width:24px;height:24px;flex:none;accent-color:var(--r)}
+#menu .nt{background:rgba(244,185,46,.18);border-radius:10px;padding:8px 12px}#menu .lg,#title .lg{font-size:13px;margin:6px 0 0}#menu .cd{font-size:17px;font-weight:700;user-select:text;-webkit-user-select:text}#menu .ac{display:flex;gap:4px}#menu .ac button{height:38px;padding:0 12px;border-radius:9px;background:rgba(255,255,255,.14);font-size:14px}#menu .ph{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#menu .ph button{height:42px;padding:0 13px;border-radius:11px;background:rgba(255,255,255,.14)}
+.narrow #rec,.narrow #rc{left:auto;right:82px;transform:none}.narrow #rec button{width:70px;font-size:12px}.tiny #rec{top:62px}.tiny #rc{top:62px}.short #rc,.short #rec{top:70px}.tiny .hud:has(#rc:not([hidden])) #mon,.tiny .hud:has(#rec:not([hidden])) #mon{display:none}.low #tOff{bottom:166px;right:26px}.short #title p{margin-bottom:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -77,7 +86,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <div class="hud" id="hud" hidden>
     <div id="spd"><b id="kmh">0</b><i>km/h</i><div id="rb"><div></div></div><div id="inf"></div></div>
     <div id="bar"></div>
-    <div id="mon"><span class="n" id="cash"></span><small>AED</small></div>
+    <div id="mon"><span class="n" id="cash"></span><small>نقطة</small></div>
     <button id="cam" class="sq" aria-label="تغيير الكاميرا"></button>
     <div id="air" hidden></div>
     <button id="hb" class="sq" aria-label="هاند بريك"></button>
@@ -85,19 +94,28 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <div id="gr"><button id="gu" aria-label="قير أعلى"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><b id="gn">1</b><button id="gd" aria-label="قير أقل"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div>
     <button id="brk"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="11" rx="3"/><path d="M9 9v5M12 9v5M15 9v5"/></svg>بريك</button>
     <button id="gas"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="M10 7h4M10 11h4M10 15h4"/></svg>بترول</button>
-    <button id="dig" hidden><svg viewBox="0 0 24 24"><path d="M12 3v10M9 3h6M8 13h8v3a4 5 0 01-8 0z"/></svg>احفر</button>
+    <div id="rc" hidden><svg id="rA" viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z" fill="currentColor"/></svg><b id="rT" class="n">0:00.0</b><span id="rI"></span><button id="rB" aria-label="رجّعني لآخر نقطة"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H6M9 1L6 4l3 3"/></svg></button><button id="rX" aria-label="وقّف السباق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="rec" hidden>
+      <button id="dig" hidden><svg viewBox="0 0 24 24"><path d="M12 3v10M9 3h6M8 13h8v3a4 5 0 01-8 0z"/></svg>احفر</button>
+      <button id="tAir"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>نزّل الهوا</button>
+      <button id="tBrd"><svg viewBox="0 0 24 24"><path d="M4 18L16 4l4 3L8 21zM9 13l3 3M13 9l3 3"/></svg>صاجات</button>
+      <button id="tWin"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><path d="M11 12h7M18 9a3 3 0 110 6"/></svg>ونش</button>
+      <button id="tTow"><svg viewBox="0 0 24 24"><path d="M2 15h6v-4h3l2 4M13 13h9M16 10l-3 3 3 3"/></svg>نادِ خويك</button>
+    </div>
+    <button id="tOff" hidden>فك الحبل</button>
     <button id="flip" hidden>اعدل السيارة</button>
     <button id="ent" hidden>ادخل الورشة</button>
   </div>
+  <div id="res" hidden><h2 id="resT"></h2><p id="resP"></p><div id="resL"></div><div class="row"><button class="cta" id="resA">مرة ثانية</button><button class="cta b" id="resX">رجوع للبر</button></div></div>
   <div id="gar" hidden>
     <div id="gt"><button class="go" id="gGo">اطلع البر</button><button id="gIn">داخل</button></div>
-    <div id="gm"><div class="m"><span id="gcash"></span> AED</div><div class="hp"><span id="ghp"></span><small>hp</small></div><div class="s"><span id="gst"></span><span id="gtq"></span></div></div>
+    <div id="gm"><div class="m"><span id="gcash"></span> نقطة</div><div class="hp"><span id="ghp"></span><small>hp</small></div><div class="s"><span id="gst"></span><span id="gtq"></span></div></div>
     <button id="dy">شغّل الدينو</button>
     <div id="gb"><div id="tabs"></div><div id="its"></div></div>
   </div>
   <div id="ph" hidden><div class="wm">طعوس</div><div class="b" id="phb"></div></div>
   <div id="msg" role="status"><b></b><span></span></div>
-  <div id="title" hidden><h1>طعوس</h1><p>نزّل هوا التواير، عشّق الدبل، واطلع فوق الطعس.</p><div class="row"><button class="cta" id="tGo">ابدأ التطعيس</button><button class="cta b" id="tGa">الورشة</button></div><div id="keys"></div></div>
+  <div id="title" hidden><h1>طعوس</h1><p>نزّل هوا التواير، عشّق الدبل، واطلع فوق الطعس.</p><div class="row"><button class="cta" id="tGo">ابدأ التطعيس</button><button class="cta b" id="tMe">مع الربع</button><button class="cta b" id="tGa">الورشة</button></div><div id="keys"></div><p class="lg"><a href="privacy.html" target="_blank">الخصوصية</a> · <a href="terms.html" target="_blank">الشروط</a> · لعمر 13 وفوق</p></div>
   <div id="menu" hidden></div>
   <div id="fade"></div>
   <div id="load"><span id="lt">نجهّز البر</span><div><i></i></div></div>
@@ -107,6 +125,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <script src="car.js"></script>
 <script src="audio.js"></script>
 <script src="garage.js"></script>
+<script src="play.js"></script>
+<script src="net.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
