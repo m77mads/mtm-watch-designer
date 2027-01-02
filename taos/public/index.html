@@ -105,6 +105,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* الخرايط */
 .mps{max-width:900px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mps button{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#2b211a center/cover;text-align:start;touch-action:pan-y}.mps button span{position:absolute;inset:auto 0 0;padding:34px 13px 10px;background:linear-gradient(transparent,rgba(12,8,6,.88));font-weight:800;font-size:19px;line-height:1.3}.mps small{display:block;font-weight:500;font-size:12px;line-height:1.5;opacity:.92}.mps .on{outline:3px solid var(--y);outline-offset:-3px}.mps i{position:absolute;top:9px;right:9px;background:var(--y);color:var(--k);font-style:normal;font-weight:700;font-size:12px;border-radius:7px;padding:2px 9px}.narrow .mps{grid-template-columns:1fr 1fr;gap:9px}#menu .top{overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#menu .top button{flex:none}
 .mph{max-width:900px;margin:18px auto 9px}.mph b{font-size:18px}.mph small{display:block;font-size:13px;opacity:.85}.mpc{max-width:900px;margin:10px auto;font-size:11px;line-height:1.6;opacity:.7}
+/* يد التحكم */
+.pf{outline:3px solid var(--y)!important;outline-offset:2px}#its .pf,.mps .pf,#ph .pf,.seg .pf{outline-offset:-3px!important}.padon #pad,.padon #gas,.padon #brk,.padon #hb,.padon #cam,.padon.auto #gr{display:none}
 /* أول دقيقة */
 #goal{top:78px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(22,18,15,.82);border-radius:15px;padding:8px 8px 8px 8px;padding-inline-start:16px;max-width:min(430px,62%)}#goal b{display:block;font-weight:800;font-size:17px;line-height:1.35}#goal span{display:block;font-size:13px;line-height:1.45;opacity:.9}#goal i{font-style:normal;font-weight:700;font-size:14px;color:var(--y)}#goal i:empty{display:none}#goA{color:#ffa02e;flex:none;width:28px;height:28px}#goX{width:38px;height:38px;flex:none;display:grid;place-items:center;opacity:.75}#goX svg{width:18px;height:18px}#goG{background:var(--r);height:40px;padding:0 20px;border-radius:11px;font-weight:800;flex:none}
 .touch #goal{top:62px;max-width:64%}.touch #goal b{font-size:15px}.touch #goal span{font-size:12px}#hud:has(#air:not([hidden])) #goal{top:136px}.touch #hud:has(#air:not([hidden])) #goal{top:122px}
@@ -165,6 +167,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <script src="audio.js"></script>
 <script src="garage.js"></script>
 <script src="traffic.js"></script>
+<script src="pad.js"></script>
 <script src="play.js"></script>
 <script src="life.js"></script>
 <script src="net.js"></script>
