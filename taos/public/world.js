@@ -388,7 +388,7 @@ const World = (() => {
     initSky(); initWater(); initFall(); initProps(); initCams(); initRoad(); initTracks(); initDust(); initFlags();
   }
   let clk = 0, lite = false;
-  function setLite(v) { lite = v; LV[0].r = v ? 2 : 3; LV[1].r = v ? 4 : 5; if (sun) { sun.shadow.mapSize.set(v ? 1024 : 2048, v ? 1024 : 2048); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
+  function setLite(v, top) { lite = v; LV[0].r = v ? 2 : top ? 4 : 3; LV[1].r = v ? 4 : top ? 7 : 5; if (sun) { const s = v ? 1024 : top ? 4096 : 2048; sun.shadow.mapSize.set(s, s); sun.shadow.radius = top && !v ? 2 : 1.4; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
   // ---- الماي والجليد: سطح واحد فوق الأرض القريبة، والبعيد ملوّن في الأرض نفسها
   function initWater() {
     if (!M.water) return; const o = M.water, N = 128, w = [[1, 2, .9], [2, -1, .7], [3, 2, .45], [-2, 4, .4], [5, 1, .2], [1, -6, .2]], f = (x, y) => w.reduce((a, [i, j, k], n) => a + k * sin((x * i + y * j) / N * 2 * PI + n * 1.7), 0);
