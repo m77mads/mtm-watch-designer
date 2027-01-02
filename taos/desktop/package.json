@@ -1,0 +1,9 @@
+{
+  "name": "taos-desktop",
+  "productName": "Taos",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "start": "electron .", "build": "node build.mjs" },
+  "devDependencies": { "@electron/fuses": "2.1.3", "@electron/packager": "20.3.1", "electron": "45.8.3" }
+}
